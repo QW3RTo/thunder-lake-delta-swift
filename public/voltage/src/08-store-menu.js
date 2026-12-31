@@ -14,7 +14,9 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     h.save(),h.translate(220,130),h.rotate(v*.75),h.drawImage(n[g.index],-122,-122,244,244),h.restore()
   }
   function x(h,g){
-    g||=u.matches,!(!o||g&&r===g||h-i<40&&r===g)&&(i=h,r=g,y(c,o,g?0:h/1e3))
+    g||=u.matches;
+    if(cosmOpen&&!g&&h-i>=45){i=h;let tm=h/1e3;for(let p of cosmPreviewCanvases)drawCosmPreview(p.cv,p.kind,p.item,tm);return}
+    !(!o||g&&r===g||h-i<40&&r===g)&&(i=h,r=g,y(c,o,g?0:h/1e3))
   }
   function k(h,g=0,v=!1){
     o=d[h.kind]=h;
@@ -64,12 +66,113 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
   }
   _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
-  let boothOpen=false;
+  let boothOpen=false,cosmOpen=false,cosmPreviewCanvases=[];
   function boothView(h){
     boothOpen=h;
-    _("shelf").hidden=h;
+    if(h)cosmOpen=false;
+    _("shelf").hidden=h||cosmOpen;
     _("boothShop").hidden=!h;
+    _("cosmeticsShop").hidden=!cosmOpen;
     if(h)renderBooth();
+  }
+  function cosmeticsView(h){
+    cosmOpen=h;
+    if(h)boothOpen=false;
+    _("shelf").hidden=h||boothOpen;
+    _("boothShop").hidden=!boothOpen;
+    _("cosmeticsShop").hidden=!h;
+    if(h)renderCosmetics();
+  }
+  function drawCosmPreview(cv,kind,item,tm){
+    let ctx=cv.getContext("2d"),W=cv.width,H0=cv.height;
+    ctx.clearRect(0,0,W,H0);
+    ctx.fillStyle="#090306";ctx.fillRect(0,0,W,H0);
+    let reduce=!!document.getElementById("stage")?.hasAttribute("data-reduce");
+    let fl=document.getElementById("stage")?.hasAttribute("data-no-flash")?.35:1;
+    let tt=reduce?.35:tm;
+    if(kind==="tap"){
+      // Draw mini glowing pad + tap burst preview
+      ctx.save();
+      ctx.strokeStyle=item.color;ctx.lineWidth=2;
+      ctx.fillStyle="#16090e";
+      ctx.beginPath();ctx.roundRect(W*.22,H0*.54,W*.56,H0*.34,8);ctx.fill();ctx.stroke();
+      let u=(tt*.9)%1,inv=1-u;
+      let cx=W*.5,cy=H0*.64;
+      ctx.globalCompositeOperation="lighter";
+      let pal=tapFxColors(item.id,3,tt);
+      ctx.globalAlpha=inv*.9*fl;
+      ctx.strokeStyle=pal.rip;ctx.lineWidth=2.5;
+      if(item.id==="electric"){
+        ctx.beginPath();
+        for(let k=0;k<=10;k++){let a=k/10*Math.PI*2,r=(12+u*42)*(k%2?1.15:.85);k?ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.55):ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.55);}
+        ctx.stroke();
+      }else if(item.id==="glitch"){
+        ctx.strokeRect(cx-16-u*38,cy-8-u*20,32+u*76,16+u*40);
+      }else{
+        ctx.beginPath();ctx.ellipse(cx,cy,14+u*42,8+u*22,0,0,Math.PI*2);ctx.stroke();
+      }
+      for(let k=0;k<8;k++){
+        let ang=-Math.PI*.15-(k/7)*Math.PI*.7;
+        let dist=10+u*46*(.65+(k%3)*.22);
+        let px=cx+Math.cos(ang)*dist,py=cy+Math.sin(ang)*dist;
+        ctx.globalAlpha=inv*.95*fl;
+        ctx.fillStyle=k%2?pal.sp1:pal.sp2;
+        if(item.id==="gold"){ctx.beginPath();ctx.arc(px,py,3.8,0,Math.PI*2);ctx.fill();}
+        else if(item.id==="glitch"){ctx.fillRect(px-3.5,py-2.5,7,5);}
+        else{ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();}
+      }
+      ctx.restore();
+    }else{
+      // Draw mini stylized DJ hand silhouette + live Hand FX preview
+      ctx.save();
+      ctx.translate(W*.66,H0*.22);
+      ctx.scale(.54,.54);
+      // Simple low-poly hand silhouette
+      ctx.fillStyle="#241016";ctx.strokeStyle="rgba(255,210,195,0.45)";ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(-165,105);ctx.lineTo(-142,74);ctx.lineTo(-118,50);ctx.lineTo(-96,36);ctx.lineTo(-73,26);ctx.lineTo(-54,25);ctx.lineTo(-42,40);ctx.lineTo(-68,58);ctx.lineTo(-46,96);ctx.lineTo(-75,112);ctx.lineTo(-148,118);ctx.closePath();
+      ctx.fill();ctx.stroke();
+      if(item.id!=="none")drawHandFx(ctx,item.id,tt,.65,.7,reduce,fl);
+      ctx.restore();
+    }
+  }
+  function renderCosmetics(){
+    _("shopCredits").textContent=jt(t.credits);
+    _("shopFame").textContent=jt(t.fame);
+    _("cosmGemsNow").textContent=jt(t.gems);
+    _("cosmTapNow").textContent=(tapFxList.find(x=>x.id===t.tapFx)?.name)||"DEFAULT";
+    _("cosmHandNow").textContent=(handFxList.find(x=>x.id===t.handFx)?.name)||"NONE";
+    cosmPreviewCanvases=[];
+    const build=(gridId,kind,list)=>{
+      let grid=_(gridId),cur=kind==="hand"?t.handFx:t.tapFx;
+      let cards=list.map(item=>{
+        let owned=t.ownsCosmetic(kind,item.id),equipped=cur===item.id;
+        let locked=!owned&&t.level<(item.level||1);
+        let canAfford=!owned&&!locked&&(item.gems>0?t.gems>=item.gems:t.credits>=item.credits);
+        let btnLabel=equipped?"EQUIPPED":owned?"EQUIP":locked?"LVL "+item.level+" REQUIRED":item.gems>0?"BUY · "+jt(item.gems)+" GEMS":"BUY · "+jt(item.credits)+" CR";
+        let card=document.createElement("article");
+        card.className="cosmCard"+(equipped?" equipped":"")+(locked?" locked":"");
+        card.dataset.kind=kind;
+        card.dataset.id=item.id;
+        card.style.setProperty("--tone",item.color);
+        card.innerHTML='<canvas aria-hidden="true" width="180" height="96"></canvas><div class="cosmInfo"><b>'+item.name+'</b><small>'+item.info+'</small></div><button type="button" class="cosmBtn"'+(equipped||locked||(!owned&&!canAfford)?" disabled":"")+'>'+btnLabel+'</button>';
+        let cv=card.querySelector("canvas");
+        cosmPreviewCanvases.push({cv,kind,item});
+        drawCosmPreview(cv,kind,item,performance.now()/1e3);
+        card.querySelector(".cosmBtn").onclick=()=>{
+          let changed=owned?t.equipCosmetic(kind,item.id):t.buyCosmetic(kind,item.id);
+          if(changed){
+            s();
+            renderCosmetics();
+            _(gridId).querySelector('[data-id="'+item.id+'"] .cosmBtn')?.focus({preventScroll:true});
+          }
+        };
+        return card;
+      });
+      grid.replaceChildren(...cards);
+    };
+    build("tapFxGrid","tap",tapFxList);
+    build("handFxGrid","hand",handFxList);
   }
   function boothIcon(h,g){
     let v=h.getContext("2d"),K=g.color;
@@ -128,7 +231,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     h.replaceChildren(...B);
   }
   function L(h,g=h?.kind??o?.kind??"deck",v=1){
-    boothView(false);
+    boothView(false);cosmeticsView(false);
     let K=Ut[g];
     o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
   }
@@ -139,7 +242,13 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
       return
     }
-    boothView(false);
+    if(h.dataset.category==="cosmetics"){
+      cosmeticsView(true);
+      for(let v of f)v.setAttribute("aria-pressed",String(v===h));
+      b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
+      return
+    }
+    boothView(false);cosmeticsView(false);
     let g=f.findIndex(v=>v.dataset.category===o.kind);
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };

@@ -242,6 +242,30 @@ var boothParts=[
    levels:["No FX unit","Compact FX box","FX rack","Lit FX rack","Performance FX","Signature FX rig"]}
 ];
 var boothMaxLevel=5;
+
+// Cosmetics shop catalogs: Tap FX (pad press & note shatter) and Hand FX (aura/effects on DJ hands)
+var tapFxList=[
+  {id:"default",name:"DEFAULT",credits:0,gems:0,level:1,color:"#ff2b1f",info:"Classic Voltage Red ripples and obsidian shards."},
+  {id:"fire",name:"FIRE BURST",credits:250,gems:0,level:1,color:"#ff6a1a",info:"Blazing flame burst, orange-gold shockwave and rising cinders."},
+  {id:"electric",name:"ELECTRIC ARC",credits:450,gems:0,level:1,color:"#4ce6ff",info:"High-voltage cyan-white lightning arcs crackling on impact."},
+  {id:"purple",name:"PURPLE PLASMA",credits:700,gems:0,level:2,color:"#b84dff",info:"Violet plasma rings and glowing amethyst energy shards."},
+  {id:"ice",name:"ICE CRYSTAL",credits:950,gems:0,level:2,color:"#8cf0ff",info:"Razor diamond frost shards and glacial crystal shimmer."},
+  {id:"gold",name:"GOLD SPARKLE",credits:1400,gems:0,level:3,color:"#ffd24a",info:"Gleaming gold coin bursts and starburst glitter."},
+  {id:"glitch",name:"PIXEL GLITCH",credits:1900,gems:0,level:4,color:"#ff3898",info:"Retro RGB pixel blocks and chromatic scanline bursts."},
+  {id:"rainbow",name:"RAINBOW NEON",credits:0,gems:12,level:5,color:"#ff5ef7",info:"Prismatic spectrum shockwaves and rainbow neon sparks."}
+];
+var handFxList=[
+  {id:"none",name:"NONE",credits:0,gems:0,level:1,color:"#888888",info:"Clean hands with no extra effect layer."},
+  {id:"fire",name:"BURNING HANDS",credits:350,gems:0,level:1,color:"#ff6a1a",info:"Flickering flames and embers licking off both DJ hands."},
+  {id:"purple",name:"PURPLE GLOW",credits:500,gems:0,level:1,color:"#b84dff",info:"Deep violet neon aura and glowing purple rim highlights."},
+  {id:"electric",name:"ELECTRIC",credits:800,gems:0,level:2,color:"#4ce6ff",info:"Crackling electric arcs snapping across fingers and wrists."},
+  {id:"frost",name:"FROST AURA",credits:1100,gems:0,level:2,color:"#8cf0ff",info:"Icy cyan mist, frozen rim highlights and frost motes."},
+  {id:"gold",name:"GOLD CHROME",credits:1600,gems:0,level:3,color:"#ffd24a",info:"Liquid-gold metallic sheen and sparkling golden glints."},
+  {id:"shadow",name:"SHADOW SMOKE",credits:2100,gems:0,level:4,color:"#d62848",info:"Dark club smoke wisps laced with glowing crimson embers."},
+  {id:"neon",name:"NEON OUTLINE",credits:0,gems:15,level:5,color:"#56ffea",info:"Shifting cyberpunk neon contour pulsing to the beat."}
+];
+function cosmeticCatalog(kind){return kind==="hand"?handFxList:tapFxList;}
+
 function boothLevel(t,e){
   let n=t&&typeof t==="object"?Number(t[e]):0;
   return Number.isInteger(n)?Math.min(boothMaxLevel,Math.max(0,n)):0
@@ -326,6 +350,13 @@ var Un=class{
     let booth=n.booth&&typeof n.booth=="object"&&!Array.isArray(n.booth)?n.booth:{};
     this.booth={};
     for(let part of boothParts)this.booth[part.id]=boothLevel(booth,part.id);
+    // Safe migration for cosmetics (old saves default to default/none)
+    let otf=Array.isArray(n.ownedTapFx)?n.ownedTapFx:[];
+    this.ownedTapFx=tapFxList.filter(o=>(!o.credits&&!o.gems)||otf.includes(o.id)).map(o=>o.id);
+    this.tapFx=this.ownedTapFx.includes(n.tapFx)?n.tapFx:"default";
+    let ohf=Array.isArray(n.ownedHandFx)?n.ownedHandFx:[];
+    this.ownedHandFx=handFxList.filter(o=>(!o.credits&&!o.gems)||ohf.includes(o.id)).map(o=>o.id);
+    this.handFx=this.ownedHandFx.includes(n.handFx)?n.handFx:"none";
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -406,5 +437,33 @@ var Un=class{
     this.refresh();
     let n=Rn.find(s=>s.id===e);
     return!n||!this.owns(e)||n.kind==="track"?!1:(this[wn[n.kind]]=e,this.#e(),!0)
+  }
+  ownsCosmetic(kind,id){
+    return (kind==="hand"?this.ownedHandFx:this.ownedTapFx)?.includes(id)??false;
+  }
+  buyCosmetic(kind,id){
+    this.refresh();
+    let item=cosmeticCatalog(kind).find(x=>x.id===id);
+    if(!item||this.ownsCosmetic(kind,id))return false;
+    if(this.level<(item.level||1))return false;
+    if(item.gems>0){
+      if(this.gems<item.gems)return false;
+      this.gems-=item.gems;
+    }else if(item.credits>0){
+      if(this.credits<item.credits)return false;
+      this.credits-=item.credits;
+    }
+    if(kind==="hand"){this.ownedHandFx.push(id);this.handFx=id;}
+    else{this.ownedTapFx.push(id);this.tapFx=id;}
+    this.#e();
+    return true;
+  }
+  equipCosmetic(kind,id){
+    this.refresh();
+    if(!this.ownsCosmetic(kind,id))return false;
+    if(kind==="hand")this.handFx=id;
+    else this.tapFx=id;
+    this.#e();
+    return true;
   }
 };

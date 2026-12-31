@@ -618,7 +618,7 @@ var gn=Zs({show:kt,profile:Xe,discs:Q0,playable:oo,library:uo,refreshLibrary:r0,
 },busy:()=>bt,settings:bo,showcase(){
   bt||(ke(0),d0("showcase"))
 },tracks:mt,selection:Nt,color(t,e,n){
-  (lt.skin!==t.id||lt.deck!==e||lt.hand!==n)&&(lt.deck=e,lt.hand=n,lt.skin=t.id,lt.accent=t.id==="red"?null:t.color,lt.reset()),lt.booth=Xe.booth
+  (lt.skin!==t.id||lt.deck!==e||lt.hand!==n)&&(lt.deck=e,lt.hand=n,lt.skin=t.id,lt.accent=t.id==="red"?null:t.color,lt.reset()),lt.booth=Xe.booth,lt.tapFx=Xe.tapFx||"default",lt.handFx=Xe.handFx||"none"
 },start(t){
   bt||(t!==Nt()&&ke(mt.findIndex(e=>e.id===t)),qt(t))
 }}),za=gs();
