@@ -7112,9 +7112,28 @@ input[role='switch'] {
   flex-direction: column;
   gap: 0.7em;
   min-height: 0;
+  min-width: 0;
   flex: 1;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 0.2em 0.15em 0.8em;
+}
+/* The whole booth list, including icons and buttons, must allow touch panning. */
+#boothShop,
+#boothShop * {
+  touch-action: pan-y;
+}
+#boothShop > * {
+  flex-shrink: 0;
+}
+#settings .card,
+#settings .card * {
+  touch-action: pan-y;
+}
+#settings .card {
+  -webkit-overflow-scrolling: touch;
 }
 #boothShop[hidden],
 #shelf[hidden] {
