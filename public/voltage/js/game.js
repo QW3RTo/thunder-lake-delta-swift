@@ -1128,14 +1128,14 @@ var Un=class{
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[]};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
       if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
     }
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -2922,6 +2922,15 @@ function Ga(){
   }
   let a=t.extras?t.extras+(t.extras===1?" extra tap.":" extra taps."):t.oneTake?"Every hit was perfect!":t.dropped===3?"Perfect Drop! You nailed both cues.":t.dropped?"You hit the drop! Aim for perfect timing.":"Release KEYS and hit KICK at the same time.";
   let award=gn.finish(n?"practice":Xt,t,H.difficulty);
+  let trophyAward=I("trophyAward");
+  trophyAward.hidden=n||!Xt||!award.trophies;
+  if(!trophyAward.hidden){
+    for(let difficulty of["Easy","Normal","Hard"]){
+      let trophy=trophyAward.querySelector(`[data-difficulty="${difficulty}"]`);
+      trophy?.classList.toggle("earned",!!award.trophies[difficulty])
+    }
+    trophyAward.setAttribute("aria-label",e.record.title+" track trophies")
+  }
   if(award?.newTrophy)a+=" "+H.difficulty+" trophy earned!";
   F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
 }
