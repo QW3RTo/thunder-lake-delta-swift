@@ -6930,3 +6930,163 @@ input[role='switch'] {
   .tutorialCard { width:90cqw; }
   .tutorialKeys div { min-height:68px; }
 }
+
+/* === PS2 Visual Overhaul: Retro PS2 aesthetic, GPU reflections, film grain & horizontal camera === */
+#rig,
+#atmosphere,
+#fans,
+#dance,
+#pyro,
+#lights,
+#reflect,
+#grain {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#rig {
+  height: 62%;
+}
+#atmosphere {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+#pyro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+#photo,
+#booth {
+  filter: contrast(1.08) saturate(1.1);
+}
+
+#lights {
+  height: 100%;
+  mask-image: linear-gradient(black 82%, transparent 94%);
+  -webkit-mask-image: linear-gradient(black 82%, transparent 94%);
+}
+
+#reflect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 1;
+}
+
+#grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+  mix-blend-mode: overlay;
+  opacity: 0.105;
+}
+
+/* Subtle early-2000s CRT scanlines & soft warm halation on the scene layer (keeps notes & HUD crisp) */
+#vignette {
+  background:
+    linear-gradient(180deg, #0b02049e, transparent 15%, transparent 86%, #080102b0),
+    radial-gradient(ellipse closest-side at 50% 54%, transparent 56%, #0a000438 142%);
+}
+#vignette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    rgba(255, 224, 210, 0.025) 1px,
+    transparent 3px
+  );
+  opacity: 0.55;
+}
+#menu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.2) 0px,
+    rgba(0, 0, 0, 0.2) 1px,
+    rgba(255, 224, 210, 0.02) 1px,
+    transparent 3px
+  );
+  opacity: 0.4;
+}
+#stage[data-reduce] #vignette::after,
+#stage[data-lite] #vignette::after,
+#stage[data-reduce] #menu::after,
+#stage[data-lite] #menu::after {
+  opacity: 0.15;
+}
+
+/* Horizontal camera framing: compact DJ booth, closer & fuller crowd */
+#stage[data-screen='game'] {
+  --booth-scale: 0.74;
+  --pads: 64%;
+  --height: 10.2cqh;
+  --bottom: max(2.2cqh, env(safe-area-inset-bottom, 0px));
+}
+#stage[data-screen='game'][data-pad-size="compact"] #hands { --pads: 56%; }
+#stage[data-screen='game'][data-pad-size="comfort"] #hands { --pads: 64%; }
+#stage[data-screen='game'][data-pad-size="large"] #hands { --pads: 82%; }
+
+#stage[data-screen='game'] #booth,
+#stage[data-screen='game'] #lights {
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--booth-scale));
+}
+
+#stage[data-screen='game'] #photo {
+  transform-origin: 50% 35%;
+  transform: translateY(3%) scale(1.04);
+}
+
+#fans,
+#dance {
+  top: 23%;
+  height: 43%;
+  left: 0%;
+  width: 100%;
+  opacity: 0.99;
+  filter: none;
+  clip-path: none;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 84%, transparent 100%);
+}
+
+@media (max-aspect-ratio: 11/10) {
+  #stage[data-screen='game'] {
+    --booth-scale: 0.79;
+    --pads: 86%;
+    --height: 7.9cqh;
+    --bottom: max(2.2cqh, env(safe-area-inset-bottom, 0px));
+  }
+  #stage[data-screen='game'][data-pad-size="compact"] #hands { --pads: 72%; }
+  #stage[data-screen='game'][data-pad-size="comfort"] #hands { --pads: 86%; }
+  #stage[data-screen='game'][data-pad-size="large"] #hands { --pads: 95%; }
+  #fans,
+  #dance {
+    top: 29%;
+    height: 36%;
+    left: -4%;
+    width: 108%;
+  }
+}

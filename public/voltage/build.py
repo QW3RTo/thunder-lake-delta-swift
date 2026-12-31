@@ -6,7 +6,14 @@ root = Path(__file__).resolve().parent
 pieces = sorted((root / "src").glob("[0-9][0-9]*.js"))
 assert len(pieces) == 14, "Missing source fragment"
 source = "\n".join(p.read_text(encoding="utf-8") for p in pieces)
-for marker, name in [("__SHADER_xa__", "crowd.vert.glsl"), ("__SHADER_La__", "crowd.frag.glsl"), ("__FOG__", "fog.frag.glsl"), ("__BEAMVERT__", "beam.vert.glsl"), ("__BEAMFRAG__", "beam.frag.glsl")]:
+for marker, name in [
+    ("__SHADER_xa__", "crowd.vert.glsl"),
+    ("__SHADER_La__", "crowd.frag.glsl"),
+    ("__FOG__", "fog.frag.glsl"),
+    ("__BEAMVERT__", "beam.vert.glsl"),
+    ("__BEAMFRAG__", "beam.frag.glsl"),
+    ("__REFLECTFRAG__", "reflect.frag.glsl"),
+]:
     assert source.count(marker) == 1, marker
     source = source.replace(marker, json.dumps((root / "shaders" / name).read_text(encoding="utf-8")))
 out = root / "js" / "game.js"

@@ -35,12 +35,12 @@ function pt(t,e,n,s,a,o=0,i=0,r=0,l=1,c=1){
 var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
   constructor(e){
     this.canvas=e;
-    let n=e.getContext("webgl2",{alpha:!0,antialias:!0,depth:!0,stencil:!1,powerPreference:"low-power"});
+    let n=e.getContext("webgl2",{alpha:!0,antialias:!1,depth:!0,stencil:!1,powerPreference:"low-power"});
     if(!n)return;
     this.gl=n;
     let s=n.createProgram();
     if(n.attachShader(s,Ns(n,n.VERTEX_SHADER,xa)),n.attachShader(s,Ns(n,n.FRAGMENT_SHADER,La)),n.linkProgram(s),!n.getProgramParameter(s,n.LINK_STATUS))throw Error(n.getProgramInfoLog(s));
-    n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
+    n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),this.snap=n.getUniformLocation(s,"snap"),this.pyroHeat=n.getUniformLocation(s,"pyroHeat"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
     let a=127,o=()=>(a=Math.imul(a,1664525)+1013904223>>>0)/4294967296;
     this.people=[];
     for(let i=0;i<3;i++)for(let r=0;r<26;r++){
@@ -85,8 +85,8 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     if(!i||r.hidden)return;
     let l=r.width,c=r.height;
     i.viewport(0,0,l,c);
-    let f=l/c>4,d=f?1170:390;
-    i.uniform2f(this.size,d,f?209:155),i.uniform2f(this.surge,o?.sway??0,o?.wave??0);
+    let f=l/c>2.05,d=f?1040:370;
+    i.uniform2f(this.size,d,f?168:132),i.uniform1f(this.snap,o&&!H.reduce?1:0),i.uniform1f(this.pyroHeat,o?.director?.pyroHeat??0),i.uniform2f(this.surge,o?.sway??0,o?.wave??0);
     let u=o?.audio;
     const dmx=o?.director;
     i.uniform4f(this.rim,dmx?.spot??0,dmx?.power??0,dmx?.reflection??0,dmx?.skill??0);

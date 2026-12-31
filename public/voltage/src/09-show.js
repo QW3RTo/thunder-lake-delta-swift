@@ -41,11 +41,11 @@ function Xs(t,e,n=0,s=Et){
   return{track:d,audio:c,time:e,b:f,age:m,kick:u,bass:p,clap:S,keys:b,build:y,dim:x,jump:P,lift:g,heat:B,wave:h,impact:L,perfect:w,sway:$,combo:o}
 }
 function qs(t,e){
-  let{sway:n,heat:s,b:a,kick:o,build:i,impact:r,jump:l,track:c}=t,f=vn(t.audio,t.time,r),d=o*(c==="cross"?1.35:1),u=qn(a*Yn-.44)*(.005+.006*s)+d*.012-r*.026,p=n*(e?.029:.022)+f.x*.008,S=n*(e?3.6:2.2)+f.twist*.43,b=1.123+d*.022+.014*qn(a*Yn/2)+.154*i-.048*l-.072*r,m=(y,x)=>"translate3d("+(100*p*y).toFixed(3)+"cqw,"+(100*u*y).toFixed(3)+"cqh,0) rotate("+(S*y).toFixed(3)+"deg) scale("+x.toFixed(4)+")";
+  let{sway:n,heat:s,b:a,kick:o,build:i,impact:r,jump:l,track:c}=t,f=vn(t.audio,t.time,r),d=o*(c==="cross"?1.35:1),u=qn(a*Yn-.44)*(.005+.006*s)+d*.012-r*.026,p=n*(e?.029:.022)+f.x*.008,S=n*(e?3.6:2.2)+f.twist*.43,b=1.068+d*.02+.012*qn(a*Yn/2)+.12*i-.042*l-.062*r,m=(y,x)=>"translate3d("+(100*p*y).toFixed(3)+"cqw,"+(100*u*y).toFixed(3)+"cqh,0) rotate("+(S*y).toFixed(3)+"deg) scale("+x.toFixed(4)+")";
   return{room:m(1,b+.023*t.audio.punch),audience:m(1.48,1+(b-1)*1.24),venue:Ye(f),counter:Ye(f,.31)}
 }
 function Ys(t,e,n,s,a,o){
-  let i=n-a*.146,r=e*(o?.489:.448),l=s*.865,c=i-r,f=o?.325:.364,d=a*.13,u=m=>l*(f+(1-f)*m*(1+.09*(1-m))),p=(m,y)=>t/2+(m/z-.5)*u(y),S=(m,y=z/2)=>r+c*m-d*(y/2-1)**2*m*m;
+  let i=n-a*.142,r=e*(o?.558:.542),l=s*.865,c=i-r,f=o?.275:.302,d=a*.115,u=m=>l*(f+(1-f)*m*(1+.09*(1-m))),p=(m,y)=>t/2+(m/z-.5)*u(y),S=(m,y=z/2)=>r+c*m-d*(y/2-1)**2*m*m;
   return{w:t,h:e,strike:i,start:r,range:c,width:l,at:p,y:S,laneAt:(m,y)=>{
     if(y<r-.025*e)return null;
     if(y>=i)return R(Math.floor(((m-t/2)/s+.5)*z),0,z-1);
