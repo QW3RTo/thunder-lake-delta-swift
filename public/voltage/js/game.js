@@ -409,7 +409,7 @@ function as(t,e){
 }
 var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t)<=e*.65?2:Math.abs(t)<=e?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.callback=n,this.window={Easy:.20,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
+    this.set=e,this.callback=n,this.window=({Easy:.20,Normal:.14,Hard:.10}[e.difficulty]??.14)*(1+(typeof H!=="undefined"?(H.difficultyAssist||0)*.2:0)),this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
@@ -1173,6 +1173,10 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
   const time=show.time||0;
   const reduce=!!(typeof H!=='undefined'&&H.reduce);
   const flashes=typeof H!=='undefined'?(H.flashes??100)/100:1;
+  const smokeMul=typeof H!=='undefined'?(H.fxSmoke??100)/100:1;
+  const laserAmt=typeof H!=='undefined'?(H.fxLaserAmount??100)/100:1;
+  const laserInt=typeof H!=='undefined'?(H.fxLaserIntensity??100)/100:1;
+  const crowdLitMul=typeof H!=='undefined'?(H.fxCrowdLights??100)/100:1;
   const mt=reduce?time*.35:time;
   const rh=o*.62;
   const horizon=o*(tall?.50:.47);
@@ -1183,7 +1187,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
   // 1. Smoke banks: soft drifting puffs layered behind the crowd line.
   t.globalCompositeOperation="lighter";
   const puffs=low?7:level>=2?14:10;
-  const haze=.55+.45*(d.fog??.4);
+  const haze=(.55+.45*(d.fog??.4))*smokeMul;
   for(let i=0;i<puffs;i++){
     const seed=i*12.9898;
     const base=(i+.5)/puffs;
@@ -1207,7 +1211,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
 
 
   // Layered smoke wisps drifting across the background above the crowd.
-  const wisps=low?3:5;
+  const wisps=smokeMul<=.01?0:(low?3:5);
   for(let i=0;i<wisps;i++){
     const seed=i*5.17+2.3;
     const y=top+(horizon-top)*(.18+i*.16)+Math.sin(mt*.31+seed)*o*.012;
@@ -1249,7 +1253,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
       const len=Math.max(a,o)*1.1;
       const ex=sx+Math.cos(ang)*len, ey=sy+Math.sin(ang)*len;
       const pulse=.7+.3*Math.sin(mt*2.1+j*2.2+side);
-      const alpha=R(presence*energy*pulse*(flashes<=.01?.45:.85));
+      const alpha=R(presence*energy*pulse*(flashes<=.01?.45:.85)*laserInt*Math.min(1.5,laserAmt));
       const grad=t.createLinearGradient(sx,sy,ex,ey);
       grad.addColorStop(0,'rgba('+col[0]+','+col[1]+','+col[2]+','+alpha.toFixed(3)+')');
       grad.addColorStop(.6,'rgba('+col[0]+','+col[1]+','+col[2]+','+(alpha*.55).toFixed(3)+')');
@@ -1285,6 +1289,8 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
       let fl=.5+.5*Math.sin(ph)*Math.sin(ph*.37+seed);
       fl=fl*fl;
       if(flashes<=.01)fl=.45; else fl=.15+.85*fl*(.4+.6*flashes);
+      fl*=crowdLitMul;
+      if(fl<=.01)continue;
       const col=palette[(i*3+r*5)%palette.length];
       const depth=1-r*.22;
       const rad=Math.max(2.2,a*(tall?.012:.0065))*(1-r*.15);
@@ -3570,8 +3576,10 @@ function Xs(t,e,n=0,s=Et){
   return{track:d,audio:c,time:e,b:f,age:m,kick:u,bass:p,clap:S,keys:b,build:y,dim:x,jump:P,lift:g,heat:B,wave:h,impact:L,perfect:w,sway:$,combo:o}
 }
 function qs(t,e){
-  let{sway:n,heat:s,b:a,kick:o,build:i,impact:r,jump:l,track:c}=t,f=vn(t.audio,t.time,r),d=o*(c==="cross"?1.35:1),u=qn(a*Yn-.44)*(.005+.006*s)+d*.012-r*.026,p=n*(e?.029:.022)+f.x*.008,S=n*(e?3.6:2.2)+f.twist*.43,b=1.068+d*.02+.012*qn(a*Yn/2)+.12*i-.042*l-.062*r,m=(y,x)=>"translate3d("+(100*p*y).toFixed(3)+"cqw,"+(100*u*y).toFixed(3)+"cqh,0) rotate("+(S*y).toFixed(3)+"deg) scale("+x.toFixed(4)+")";
-  return{room:m(1,b+.023*t.audio.punch),audience:m(1.48,1+(b-1)*1.24),venue:Ye(f),counter:Ye(f,.31)}
+  let sh=typeof H!=="undefined"?(H.fxScreenShake??100)/100:1;
+  if(sh<=.01)return{room:"none",audience:"none",venue:"none",counter:"none"};
+  let{sway:n,heat:s,b:a,kick:o,build:i,impact:r,jump:l,track:c}=t,f=vn(t.audio,t.time,r),d=o*(c==="cross"?1.35:1),u=(qn(a*Yn-.44)*(.005+.006*s)+d*.012-r*.026)*sh,p=(n*(e?.029:.022)+f.x*.008)*sh,S=(n*(e?3.6:2.2)+f.twist*.43)*sh,b=1+(.068+d*.02+.012*qn(a*Yn/2)+.12*i-.042*l-.062*r)*sh,m=(y,x)=>"translate3d("+(100*p*y).toFixed(3)+"cqw,"+(100*u*y).toFixed(3)+"cqh,0) rotate("+(S*y).toFixed(3)+"deg) scale("+x.toFixed(4)+")";
+  return{room:m(1,b+.023*t.audio.punch*sh),audience:m(1.48,1+(b-1)*1.24),venue:Ye(f,sh),counter:Ye(f,.31*sh)}
 }
 function Ys(t,e,n,s,a,o){
   let i=n-a*.142,r=e*(o?.558:.542),l=s*.865,c=i-r,f=o?.275:.302,d=a*.115,u=m=>l*(f+(1-f)*m*(1+.09*(1-m))),p=(m,y)=>t/2+(m/z-.5)*u(y),S=(m,y=z/2)=>r+c*m-d*(y/2-1)**2*m*m;
@@ -4046,13 +4054,68 @@ class Atmosphere {
       }
     }
 
+    const laserAmt=typeof H!=='undefined'?(H.fxLaserAmount??100)/100:1;
+    const laserInt=typeof H!=='undefined'?(H.fxLaserIntensity??100)/100:1;
+    const bloomMul=typeof H!=='undefined'?(H.fxBloom??100)/100:1;
+    const oldPxLasers=!!(typeof H!=='undefined'&&H.oldPixelLasers);
+
+    if(laserAmt>.01&&laserInt>.01&&oldPxLasers){
+      // Authentic OLD pixel lasers (pre-PR#11 295bae0): 3 banks per side rendered directly on the low-res atmosphere canvas
+      const perBank=Math.min(8,Math.max(2,Math.round(lightLevels[q][2]*.72*Math.min(1.6,laserAmt))));
+      for(let side=-1;side<=1;side+=2){
+        for(let bank=0;bank<3;bank++){
+          const rear=bank===0,sideWall=bank===1,ceiling=bank===2;
+          const gain=(rear?1:sideWall?R((power-.16)*1.55):(.45+.38*chain+.38*finale+.48*perfect))*Math.min(1.8,laserAmt);
+          if(gain<.04)continue;
+          const sx=.5+side*(rear?.115:ceiling?.285:.455);
+          const sy=rear?.365:ceiling?.115:.305;
+          const count=rear?perBank:Math.max(2,Math.ceil(perBank*.68));
+          const phase=rotation*(pat===3?1.55:1)+bank*1.68;
+          for(let j=0;j<count;j++){
+            const v=count>1?j/(count-1):.5;
+            const angle=phase+v*6.283;
+            let tx,ty;
+            if(pat===0){
+              const fanX=(v-.5)*1.45+sin(phase*.65)*.28;
+              const sheetY=.48+.36*sin(phase*.52+bank*.8)+.08*sin(v*6.28+phase);
+              tx=.5+side*fanX*(rear?.72:.92);
+              ty=rear?sheetY:.18+v*.72+.16*sin(phase);
+            }else if(pat===1){
+              const rad=(rear?.46:.56)+.14*sin(phase*.7);
+              const rot=angle+side*.5;
+              tx=.5+cos(rot)*rad*(sideWall?1.15:1);
+              ty=.44+sin(rot)*rad*.78;
+            }else if(pat===2){
+              const sweep=sin(phase*1.15+v*2.1);
+              tx=.5-side*(.22+.62*v)+sweep*.18;
+              ty=.12+.78*(1-v)+.16*cos(phase*.9+v*3);
+            }else{
+              const fast=phase*1.35+v*3.14;
+              tx=.5+side*(.08+.86*sin(fast*.62+bank));
+              ty=.14+.80*(.5+.5*cos(fast*.58+v*2.2));
+            }
+            const hot=(.5+.5*cos(angle*2+phase))**3;
+            const cyanTint=(cold||ceiling)&&j%3===0;
+            const whiteAccent=(pat===3||perfect>.2)&&j%4===0;
+            const core=unit*(.62+.42*hot+.2*burst);
+            const intensity=gain*energy*(.46+.54*hot+.2*d.bass)*laserInt;
+            const gr=whiteAccent?.86:cyanTint?.62:.085;
+            const bl=whiteAccent?.82:cyanTint?.92:.035;
+            this.add(sx,sy,tx,ty,core*5.8,core*9.8,1,intensity,gr,bl,core);
+          }
+          this.lamp(sx,sy,30*unit,energy*gain*1.35*laserInt,.22,.08);
+          this.lamp(sx,sy,10*unit,energy*gain*2.1*laserInt,.92,.78);
+        }
+      }
+    }else if(laserAmt>.01&&laserInt>.01){
     // 2. Sparse, choreographed club lasers. Most beams stay above the crowd or on the sides.
     // Extra beams fade between phrases; the full fan is reserved for short musical moments.
     const fan=d.laserFan??0;
     const presence=d.laserPresence??1;
     const accent=d.laserAccent??0;
     // Per side: rear beams, ceiling beams, additional rear beams during a fan.
-    const [rearCount,upperCount,extra]=[[4,2,1],[4,2,1],[4,3,2],[5,3,2]][q];
+    const [bR,bU,bE]=[[4,2,1],[4,2,1],[4,3,2],[5,3,2]][q];
+    const rearCount=Math.max(1,Math.round(bR*Math.min(1.8,laserAmt))),upperCount=Math.max(1,Math.round(bU*Math.min(1.8,laserAmt))),extra=Math.round(bE*Math.min(1.8,laserAmt));
     const portrait=h>w;
     for(let side=-1;side<=1;side+=2){
       for(let bank=0;bank<2;bank++){
@@ -4100,22 +4163,24 @@ class Atmosphere {
           const gr=cyanTint?.62:.075;
           const bl=cyanTint?.92:.025;
           const core=Math.max(.65,Math.min(w,h)/420)*(.90+.12*fan)*(portrait?.9:1);
-          const intensity=gain*energy*(.88+.12*d.bass)*shimmer*(upper?.88:1);
+          const intensity=gain*energy*(.88+.12*d.bass)*shimmer*(upper?.88:1)*laserInt;
           this.add(sx,sy,tx,ty,core*10,core*13,1,intensity,gr,bl,core);
         }
-        this.add(sx-9*unit/w,sy,sx+9*unit/w,sy,9*unit,9*unit,5,energy*bankGain*.85,.28,.16,9*unit);
+        this.add(sx-9*unit/w,sy,sx+9*unit/w,sy,9*unit,9*unit,5,energy*bankGain*.85*laserInt,.28,.16,9*unit);
       }
     }
 
-    // 3. Occasional eye glare. Director timing and accessibility gates remain unchanged.
-    if(glare>.02){
+    }
+    // 3. Occasional eye glare (scaled by Bloom & Laser Amount sliders).
+    const eyeGlare=glare*bloomMul*Math.min(1.8,laserAmt);
+    if(eyeGlare>.02){
       const gx=d.glareX??.5,gy=d.glareY??.35;
       const esx=gx<.5?.21:.79,esy=.115;
       const core=Math.max(.65,Math.min(w,h)/420)*.85;
-      this.add(esx,esy,gx,gy,core*10,core*13,1,glare*1.15,.88,.76,core);
+      this.add(esx,esy,gx,gy,core*10,core*13,1,eyeGlare*1.15,.88,.76,core);
       const fr=Math.min(w,h)*(.19+.15*glare);
       const fw=Math.min(.96,(fr*3.1)/Math.max(1,w));
-      this.add(gx-fw*.5,gy,gx+fw*.5,gy,fr,fr,4,glare*.98,.38,.24,fr);
+      this.add(gx-fw*.5,gy,gx+fw*.5,gy,fr,fr,4,eyeGlare*.98,.38,.24,fr);
       this.glareStretch=(fw*w)/(2*fr);
     }
   }
@@ -4143,7 +4208,7 @@ class Atmosphere {
     g.drawArrays(g.TRIANGLES,0,3);
     this.plot(show,d,q);
     let data=this.data,count=this.count;
-    const separate=!!this.lasers?.gl;
+    const separate=!!this.lasers?.gl&&!(typeof H!=='undefined'&&H.oldPixelLasers);
     if(separate){
       const laserData=this.laserData,baseData=this.baseData;
       let ln=0,bn=0;
@@ -4160,6 +4225,8 @@ class Atmosphere {
       if(this.lasers.draw(p,show,q,laserData,ln,w,h,this.glareStretch??1)){
         data=baseData;count=bn;
       }
+    }else if(this.lasers?.canvas){
+      this.lasers.canvas.hidden=true;
     }
     g.bindFramebuffer(g.FRAMEBUFFER,null);
     g.viewport(0,0,w,h);g.useProgram(l.id);
@@ -4417,10 +4484,11 @@ class PyroShow {
     c.save();
     c.globalCompositeOperation='lighter';
 
+    const flameMul=typeof H!=='undefined'?(H.fxFlames??100)/100:1;
     // 0. Crowd Flames — vivid flickering flame pillars rising among the crowd silhouettes
-    {
+    if(flameMul>.01){
       const bassKick=flashes>0?Math.max(show.kick||0,show.bass||0,d.kick||0)*flashes:0;
-      const crowdFire=R(Math.max(d.pyro*1.05,d.power*.72+show.heat*.38+bassKick*.42,.34)*(reduce?.45:1));
+      const crowdFire=R(Math.max(d.pyro*1.05,d.power*.72+show.heat*.38+bassKick*.42,.34)*(reduce?.45:1)*flameMul);
       if(crowdFire>.12){
         const pockets=p.tall
           ?[[.21,.465,1.0],[.31,.485,.82],[.69,.485,.82],[.79,.465,1.0]]
@@ -4449,7 +4517,7 @@ class PyroShow {
     }
 
     // 1. Stage Flame Jets / Tall Pyro Columns & Flame Bursts
-    if(d.pyro>.04){
+    if(d.pyro*flameMul>.04){
       const isBurst=d.pyroType===1;
       const nozzles=p.tall?[.12,.33,.67,.88]:(q>=2?[.08,.22,.37,.63,.78,.92]:[.14,.34,.66,.86]);
       for(let i=0;i<nozzles.length;i++){
@@ -4458,7 +4526,7 @@ class PyroShow {
         const pulse=.75+.25*Math.sin(t*9+i*1.7);
         const colH=h*(isBurst?(.18+.12*pulse):(.29+.17*pulse))*d.pyro*(side?1.15:.92);
         const colW=w*(isBurst?.046:.026)*(.85+.22*d.pyro);
-        this.flameColumn(c,nx,baseY,colH,colW,reduce?t*.35:t,i+1,d.pyro*(isBurst?.95:.88));
+        this.flameColumn(c,nx,baseY,colH*Math.min(1.45,flameMul),colW*Math.min(1.3,Math.sqrt(flameMul)),reduce?t*.35:t,i+1,R(d.pyro*flameMul)*(isBurst?.95:.88));
         // Warm glow pool on the crowd behind the booth
         const glow=c.createRadialGradient(nx,baseY,0,nx,baseY,colW*3.2);
         glow.addColorStop(0,'rgba(255,140,34,'+(d.pyro*.42).toFixed(3)+')');
@@ -4811,13 +4879,24 @@ function Ua(t,e,n,s,a,o,i){
   let xBL=e.at(l0,sBot),yBL=e.y(sBot,l0);
   t.beginPath();
   t.moveTo(xTL,yTL);t.lineTo(xTR,yTR);t.lineTo(xBR,yBR);t.lineTo(xBL,yBL);t.closePath();
-  // Soft red under-tile glow on the highway
-  if(fl>0){
+  const nGlow=typeof H!=="undefined"?(H.fxNoteGlow??100)/100:1;
+  const hc=!!(typeof H!=="undefined"&&H.highContrastNotes);
+  const cb=typeof H!=="undefined"?(H.colorblind||"none"):"none";
+  const cbPals={
+    deuteranopia:["#2aa7ff","#ffb82e","#d45dff","#fff266"],
+    protanopia:["#28b8ff","#ffd23f","#9b7cff","#ffffff"],
+    tritanopia:["#ff3b5c","#2ce6e6","#ff9b38","#f2f6ff"],
+    lane:["#ff3828","#28d2ff","#42f584","#ffd43b"]
+  };
+  const laneTint=cb!=="none"&&cbPals[cb]?cbPals[cb][n.side%4]:null;
+  // Soft under-tile glow on the highway (scaled by Note Edge Glow slider)
+  if(fl>0&&nGlow>.01){
     t.save();
-    t.shadowColor=o?"#ff9068":"#ff1410";
-    t.shadowBlur=Ft(6,d*(o?1.35:1.05))*(.45+.55*fl);
-    t.strokeStyle=o?"#ff8e66cc":"#ff1812cc";
-    t.lineWidth=Ft(2.2,d*.22);
+    t.shadowColor=laneTint||(o?"#ff9068":"#ff1410");
+    t.shadowBlur=Ft(4,d*(o?1.35:1.05))*(.45+.55*fl)*nGlow;
+    t.strokeStyle=laneTint||(o?"#ff8e66cc":"#ff1812cc");
+    t.lineWidth=Ft(1.8,d*.22)*Math.min(1.8,.5+nGlow*.65);
+    t.globalAlpha=R(nGlow);
     t.stroke();
     t.restore();
   }
@@ -4840,14 +4919,18 @@ function Ua(t,e,n,s,a,o,i){
   t.fillStyle=sheen;
   t.fillRect(Math.min(xTL,xBL)-2,Math.min(yTL,yTR)-2,Math.max(xTR,xBR)-Math.min(xTL,xBL)+4,Math.max(yBL,yBR)-Math.min(yTL,yTR)+4);
   t.restore();
-  // Crisp neon red outer border + hot white-pink inner rim
+  // Crisp neon outer border + hot inner rim (scaled by Note Edge Glow, High Contrast & Colorblind palette)
   t.lineJoin="round";
-  t.strokeStyle=o?"#ff9878":"#ff241a";
-  t.lineWidth=Ft(1.8,d*.19);
+  t.strokeStyle=hc?"#ffffff":(laneTint||(o?"#ff9878":"#ff241a"));
+  t.lineWidth=Ft(1.6,d*(hc?.25:.19))*(.55+.55*nGlow);
+  t.globalAlpha=R(hc?1:(.35+.65*Math.min(1.4,nGlow)));
   t.stroke();
-  t.strokeStyle=o?"#fff7e8":"#ffd8cc";
-  t.lineWidth=Ft(.9,d*.085);
-  t.stroke();
+  if(nGlow>.12||hc){
+    t.strokeStyle=hc?"#ffe875":(o?"#fff7e8":"#ffd8cc");
+    t.lineWidth=Ft(.85,d*(hc?.12:.085))*(.45+.65*nGlow);
+    t.globalAlpha=R(hc?1:nGlow*.92);
+    t.stroke();
+  }
   t.restore()
 }
 function Za(t,e,n,s,a,o){
@@ -4871,6 +4954,15 @@ function Ja(t,e,n){
 function Va(t,e,n,s,a,o,i,r,l,c,depress=null){
   let{at:f,padHeight:d}=e,u=e.padWidth/z;
   // Draw sleek glossy pads with live physical depress
+  if(typeof H!=="undefined"&&H.showHitWindow){
+    t.save();
+    t.globalCompositeOperation="lighter";
+    let gTop=e.y(.92,2),gBot=e.y(1.03,2),pTop=e.y(.965,2),pBot=e.y(1.015,2);
+    let xL=e.at(0,1),xR=e.at(z,1);
+    t.fillStyle="rgba(120,235,255,0.10)";t.fillRect(xL,gTop,xR-xL,gBot-gTop);
+    t.fillStyle="rgba(255,230,138,0.18)";t.fillRect(xL,pTop,xR-xL,pBot-pTop);
+    t.restore();
+  }
   for(let p=0;p<z;p++)Ws(t,e,p,r,0,depress?depress[p]:0);
   if(n){
     let p=n.set.beat*(e.tall?3.85:4.15)/(H?.noteSpeed||1),S=b=>{
@@ -5051,6 +5143,7 @@ class HitFX{
     }
   }
   popup(side,quality,pts,p,reduce){
+    if(typeof H!=="undefined"&&H.hudPopups===false)return;
     if(!p||side<0||side>=z)return;
     let o=null;
     for(let k=0;k<this.popups.length;k++){
@@ -5091,8 +5184,9 @@ class HitFX{
       let rx=r.rx+pw*(r.q===3?.75:r.q>=1?.52:.38)*u;
       let ry=r.ry+ph*(r.q===3?.55:r.q>=1?.38:.28)*u;
       t.globalAlpha=inv*inv*(r.q===3?.92:.68);
-      let flM=H?(.45+.55*(H.flashes/100)):1;
-      t.globalAlpha*=flM;
+      let flM=H?(.45+.55*(H.flashes/100))*((H.fxHitEffects??100)/100):1;
+      if(flM<=.01)continue;
+      t.globalAlpha*=R(flM);
       t.strokeStyle=r.fx&&r.fx!=="default"?r.col:(r.q===3?"#fff4d6":r.q===2?"#ff9878":r.col);
       t.lineWidth=Ft(1.4,ph*(r.fx==="electric"?.046:.038)*inv);
       if(r.fx==="electric"){
@@ -5159,6 +5253,8 @@ class HitFX{
     }
     if(reduce)return;
     // 2. Rotating shatter shards (chunkier pixel blocks when pixelLook is active)
+    let hitMul=typeof H!=="undefined"?(H.fxHitEffects??100)/100:1;
+    if(hitMul<=.01)return;
     let pxAmt=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:55)/100));
     let pxMode=pxAmt>=.15,pxStep=Math.max(2,Math.round(2+pxAmt*3.5));
     t.save();
@@ -5255,7 +5351,9 @@ class StageFX{
     let beatPulse=Math.pow(Math.max(0,Math.cos(show.b*U0)),2);
     let motion=reduce?.18:1;
 
-    // --- 4. Occasional crowd phone camera flashes (respects Light flashes Off, < 3/sec) ---
+    // --- 4. Occasional crowd phone camera flashes (respects Light flashes Off & fxCameraFlashes) ---
+    let camMul=typeof H!=="undefined"?(H.fxCameraFlashes??100)/100:1;
+    flashesOpt=(flashesOpt??1)*camMul;
     if(flashesOpt>0){
       this.flashTimer-=dt*(1+.45*show.heat);
       if(this.flashTimer<=0){
@@ -5564,7 +5662,8 @@ var On=class{
     let{width:s,height:a}=e,o=matchMedia("(max-aspect-ratio:11/10)").matches;
     this.p=Ys(s,a,n.top-e.top,n.width,n.height,o);
     let px=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:this.pixelLook??55)/100));
-    let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)));
+    let rScale=typeof H!=="undefined"?Math.max(.5,Math.min(1,(H.resScale??100)/100)):1;
+    let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)))*rScale;
     let fieldScale=px>0?Pt(i,Ft(.46,1-px*.44)):i;
     let ps2Rig=Pt(this.low?.48:.72,620/s)*(1-px*.46);
     let ps2Back=Pt(this.low?.54:.76,720/s)*(1-px*.44);
@@ -5653,7 +5752,7 @@ var On=class{
   }
 };
 
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,oldPixelLasers:!1,fxNoteGlow:100,fxLaserAmount:100,fxLaserIntensity:100,fxFlames:100,fxCrowdLights:100,fxSmoke:100,fxCameraFlashes:100,fxBloom:100,fxScreenShake:100,fxHitEffects:100,musicVolume:100,showHitWindow:!1,difficultyAssist:0,hudAccuracy:!0,hudCombo:!0,hudProgress:!0,hudPopups:!0,showKeyLabels:!0,padOpacity:100,highContrastNotes:!1,colorblind:"none",resScale:100,fpsCap:0,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -5727,7 +5826,7 @@ function r0(){
   I("record").hidden=!t,F(I("record").querySelector("span"),"BEST "+un(t))
 }
 function Dt(){
-  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("grainLevel")&&(I("grainLevel").value=H.grain),I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-no-flash",H.flashes===0),(function(px){let d=document.documentElement;d.dataset.pixel=px<=0?"off":px>=70?"high":px>=30?"mid":"low";d.style.setProperty("--pixel-amt",(px/100).toFixed(2));lt.setPixelLook?.(px)})(Math.max(0,Math.min(100,Number(H.pixelLook??55)))),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("grainLevel")&&(I("grainLevel").value=H.grain),I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-no-flash",H.flashes===0),(function(){const pct=(id,v,suf="%")=>{let el=I(id);if(!el)return;el.value=v;let mn=+el.min||0,mx=+el.max||100;el.style.setProperty("--value",((v-mn)/(mx-mn||1)*100)+"%");let o=I(id+"Val");if(o)F(o,suf==="×"?Number(v).toFixed(2)+"×":Math.round(v)+suf)};pct("fxNoteGlow",H.fxNoteGlow);pct("fxLaserAmount",H.fxLaserAmount);pct("fxLaserIntensity",H.fxLaserIntensity);pct("fxFlames",H.fxFlames);pct("fxCrowdLights",H.fxCrowdLights);pct("fxSmoke",H.fxSmoke);pct("fxCameraFlashes",H.fxCameraFlashes);pct("fxBloom",H.fxBloom);pct("fxScreenShake",H.fxScreenShake);pct("fxHitEffects",H.fxHitEffects);pct("pixelLook",H.pixelLook);pct("musicVolume",H.musicVolume);pct("padOpacity",H.padOpacity);pct("resScale",H.resScale);pct("noteSpeed",H.noteSpeed,"×");const chk=(id,v)=>{let el=I(id);if(el)el.checked=!!v};chk("oldPixelLasers",H.oldPixelLasers);chk("showHitWindow",H.showHitWindow);chk("hudAccuracy",H.hudAccuracy);chk("hudCombo",H.hudCombo);chk("hudProgress",H.hudProgress);chk("hudPopups",H.hudPopups);chk("showKeyLabels",H.showKeyLabels);chk("highContrastNotes",H.highContrastNotes);chk("noFlashesToggle",H.flashes===0);const sel=(id,v)=>{let el=I(id);if(el)el.value=String(v)};sel("difficultyAssist",H.difficultyAssist);sel("colorblind",H.colorblind);sel("fpsCap",H.fpsCap);if(I("liveAccuracy"))I("liveAccuracy").style.display=H.hudAccuracy?"":"none";if(I("judge"))I("judge").style.display=H.hudCombo?"":"none";if(I("progress"))I("progress").style.display=H.hudProgress?"":"none";let handsEl=I("hands");if(handsEl){handsEl.style.opacity=(Math.max(40,Math.min(100,H.padOpacity||100))/100).toFixed(2);handsEl.classList.toggle("hide-keys",!H.showKeyLabels);}if(Wt?.level)Wt.level.gain.value=H.muted?0:(H.volume/100)*((H.musicVolume??100)/100);})(),(function(px){let d=document.documentElement;d.dataset.pixel=px<=0?"off":px>=70?"high":px>=30?"mid":"low";d.style.setProperty("--pixel-amt",(px/100).toFixed(2));lt.setPixelLook?.(px)})(Math.max(0,Math.min(100,Number(H.pixelLook??55)))),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
   document.querySelectorAll("[data-difficulty]").forEach(t=>{
     t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
   })
@@ -6047,7 +6146,7 @@ function mo(t){
       zn=0;Qe=0;
     }
   }else{Qe=zn=0}
-  O==="game"?po(t):O!=="calibration"&&t-eo>(H.lite||Be?48:29)&&(Na(t),eo=t),requestAnimationFrame(mo)
+  const cap=H.fpsCap>0?1e3/H.fpsCap:0;if(cap&&t-eo<cap-1){requestAnimationFrame(mo);return}O==="game"?(po(t),eo=t):O!=="calibration"&&t-eo>(H.lite||Be?48:29)&&(Na(t),eo=t),requestAnimationFrame(mo)
 }
 function D0(t,e,n){
   if(gt||O!=="game"||pn.has(t)||hn[e])return;
@@ -6165,9 +6264,65 @@ I("hitFlash").onchange=t=>{
 I("autoPause").onchange=t=>{
   H.autoPause=t.target.checked,Dt()
 };
+
 I("haptics").onchange=t=>{
   H.haptics=t.target.checked,Dt()
 };
+// MEGA Settings tabs & live controls
+(function(){
+  const tabs=[...document.querySelectorAll("#settingsTabs [data-stab]")];
+  const panels=[...document.querySelectorAll("#settingsBody [data-spanel]")];
+  const openTab=(id)=>{
+    for(const b of tabs)b.setAttribute("aria-selected",String(b.dataset.stab===id));
+    for(const p of panels){
+      const show=p.dataset.spanel===id;
+      p.hidden=!show;
+      if(show&&!H.reduce)p.animate?.([{opacity:.25,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.8,.2,1)"});
+    }
+    const body=I("settingsBody");if(body)body.scrollTop=0;
+  };
+  for(const b of tabs)b.onclick=()=>openTab(b.dataset.stab);
+  const bindRange=(id,key,cb)=>{const el=I(id);if(!el)return;el.oninput=e=>{H[key]=+e.target.value;Dt();cb?.(H[key])}};
+  const bindCheck=(id,key,cb)=>{const el=I(id);if(!el)return;el.onchange=e=>{H[key]=!!e.target.checked;Dt();cb?.(H[key])}};
+  const bindSel=(id,key,num,cb)=>{const el=I(id);if(!el)return;el.onchange=e=>{H[key]=num?+e.target.value:e.target.value;Dt();cb?.(H[key])}};
+  bindRange("fxNoteGlow","fxNoteGlow");
+  bindRange("fxLaserAmount","fxLaserAmount");
+  bindRange("fxLaserIntensity","fxLaserIntensity");
+  bindRange("fxFlames","fxFlames");
+  bindRange("fxCrowdLights","fxCrowdLights");
+  bindRange("fxSmoke","fxSmoke");
+  bindRange("fxCameraFlashes","fxCameraFlashes");
+  bindRange("fxBloom","fxBloom");
+  bindRange("fxScreenShake","fxScreenShake");
+  bindRange("fxHitEffects","fxHitEffects");
+  bindRange("pixelLook","pixelLook");
+  bindRange("musicVolume","musicVolume");
+  bindRange("padOpacity","padOpacity");
+  bindRange("noteSpeed","noteSpeed");
+  bindRange("resScale","resScale",()=>lt.resize());
+  bindCheck("oldPixelLasers","oldPixelLasers");
+  bindCheck("showHitWindow","showHitWindow");
+  bindCheck("hudAccuracy","hudAccuracy");
+  bindCheck("hudCombo","hudCombo");
+  bindCheck("hudProgress","hudProgress");
+  bindCheck("hudPopups","hudPopups");
+  bindCheck("showKeyLabels","showKeyLabels");
+  bindCheck("highContrastNotes","highContrastNotes");
+  bindSel("difficultyAssist","difficultyAssist",true);
+  bindSel("colorblind","colorblind",false);
+  bindSel("fpsCap","fpsCap",true);
+  if(I("noFlashesToggle"))I("noFlashesToggle").onchange=e=>{
+    H.flashes=e.target.checked?0:70;
+    if(e.target.checked)H.fxCameraFlashes=0;
+    Dt();
+  };
+  if(I("settingsReset"))I("settingsReset").onclick=()=>{
+    const defs={volume:94,muted:!1,music:!0,musicVolume:100,sfx:94,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,oldPixelLasers:!1,fxNoteGlow:100,fxLaserAmount:100,fxLaserIntensity:100,fxFlames:100,fxCrowdLights:100,fxSmoke:100,fxCameraFlashes:100,fxBloom:100,fxScreenShake:100,fxHitEffects:100,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,showHitWindow:!1,difficultyAssist:0,hudAccuracy:!0,hudCombo:!0,hudProgress:!0,hudPopups:!0,showKeyLabels:!0,padOpacity:100,highContrastNotes:!1,colorblind:"none",resScale:100,fpsCap:0};
+    Object.assign(H,defs);
+    lt.resize();Dt();
+    fe("Settings reset to defaults");
+  };
+})();
 I("sound").onclick=async()=>{
   if(Ct&&St(),H.muted=!H.muted,!H.muted&&!H.volume&&(H.volume=94),Dt(),!H.muted)try{
     await c0(),q0(.32)

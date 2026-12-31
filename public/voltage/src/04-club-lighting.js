@@ -234,6 +234,10 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
   const time=show.time||0;
   const reduce=!!(typeof H!=='undefined'&&H.reduce);
   const flashes=typeof H!=='undefined'?(H.flashes??100)/100:1;
+  const smokeMul=typeof H!=='undefined'?(H.fxSmoke??100)/100:1;
+  const laserAmt=typeof H!=='undefined'?(H.fxLaserAmount??100)/100:1;
+  const laserInt=typeof H!=='undefined'?(H.fxLaserIntensity??100)/100:1;
+  const crowdLitMul=typeof H!=='undefined'?(H.fxCrowdLights??100)/100:1;
   const mt=reduce?time*.35:time;
   const rh=o*.62;
   const horizon=o*(tall?.50:.47);
@@ -244,7 +248,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
   // 1. Smoke banks: soft drifting puffs layered behind the crowd line.
   t.globalCompositeOperation="lighter";
   const puffs=low?7:level>=2?14:10;
-  const haze=.55+.45*(d.fog??.4);
+  const haze=(.55+.45*(d.fog??.4))*smokeMul;
   for(let i=0;i<puffs;i++){
     const seed=i*12.9898;
     const base=(i+.5)/puffs;
@@ -268,7 +272,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
 
 
   // Layered smoke wisps drifting across the background above the crowd.
-  const wisps=low?3:5;
+  const wisps=smokeMul<=.01?0:(low?3:5);
   for(let i=0;i<wisps;i++){
     const seed=i*5.17+2.3;
     const y=top+(horizon-top)*(.18+i*.16)+Math.sin(mt*.31+seed)*o*.012;
@@ -310,7 +314,7 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
       const len=Math.max(a,o)*1.1;
       const ex=sx+Math.cos(ang)*len, ey=sy+Math.sin(ang)*len;
       const pulse=.7+.3*Math.sin(mt*2.1+j*2.2+side);
-      const alpha=R(presence*energy*pulse*(flashes<=.01?.45:.85));
+      const alpha=R(presence*energy*pulse*(flashes<=.01?.45:.85)*laserInt*Math.min(1.5,laserAmt));
       const grad=t.createLinearGradient(sx,sy,ex,ey);
       grad.addColorStop(0,'rgba('+col[0]+','+col[1]+','+col[2]+','+alpha.toFixed(3)+')');
       grad.addColorStop(.6,'rgba('+col[0]+','+col[1]+','+col[2]+','+(alpha*.55).toFixed(3)+')');
@@ -346,6 +350,8 @@ function drawCrowdBackdrop(t,a,o,tall,show,low,level){
       let fl=.5+.5*Math.sin(ph)*Math.sin(ph*.37+seed);
       fl=fl*fl;
       if(flashes<=.01)fl=.45; else fl=.15+.85*fl*(.4+.6*flashes);
+      fl*=crowdLitMul;
+      if(fl<=.01)continue;
       const col=palette[(i*3+r*5)%palette.length];
       const depth=1-r*.22;
       const rad=Math.max(2.2,a*(tall?.012:.0065))*(1-r*.15);

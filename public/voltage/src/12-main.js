@@ -1,4 +1,4 @@
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,oldPixelLasers:!1,fxNoteGlow:100,fxLaserAmount:100,fxLaserIntensity:100,fxFlames:100,fxCrowdLights:100,fxSmoke:100,fxCameraFlashes:100,fxBloom:100,fxScreenShake:100,fxHitEffects:100,musicVolume:100,showHitWindow:!1,difficultyAssist:0,hudAccuracy:!0,hudCombo:!0,hudProgress:!0,hudPopups:!0,showKeyLabels:!0,padOpacity:100,highContrastNotes:!1,colorblind:"none",resScale:100,fpsCap:0,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -72,7 +72,7 @@ function r0(){
   I("record").hidden=!t,F(I("record").querySelector("span"),"BEST "+un(t))
 }
 function Dt(){
-  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("grainLevel")&&(I("grainLevel").value=H.grain),I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-no-flash",H.flashes===0),(function(px){let d=document.documentElement;d.dataset.pixel=px<=0?"off":px>=70?"high":px>=30?"mid":"low";d.style.setProperty("--pixel-amt",(px/100).toFixed(2));lt.setPixelLook?.(px)})(Math.max(0,Math.min(100,Number(H.pixelLook??55)))),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("grainLevel")&&(I("grainLevel").value=H.grain),I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-no-flash",H.flashes===0),(function(){const pct=(id,v,suf="%")=>{let el=I(id);if(!el)return;el.value=v;let mn=+el.min||0,mx=+el.max||100;el.style.setProperty("--value",((v-mn)/(mx-mn||1)*100)+"%");let o=I(id+"Val");if(o)F(o,suf==="×"?Number(v).toFixed(2)+"×":Math.round(v)+suf)};pct("fxNoteGlow",H.fxNoteGlow);pct("fxLaserAmount",H.fxLaserAmount);pct("fxLaserIntensity",H.fxLaserIntensity);pct("fxFlames",H.fxFlames);pct("fxCrowdLights",H.fxCrowdLights);pct("fxSmoke",H.fxSmoke);pct("fxCameraFlashes",H.fxCameraFlashes);pct("fxBloom",H.fxBloom);pct("fxScreenShake",H.fxScreenShake);pct("fxHitEffects",H.fxHitEffects);pct("pixelLook",H.pixelLook);pct("musicVolume",H.musicVolume);pct("padOpacity",H.padOpacity);pct("resScale",H.resScale);pct("noteSpeed",H.noteSpeed,"×");const chk=(id,v)=>{let el=I(id);if(el)el.checked=!!v};chk("oldPixelLasers",H.oldPixelLasers);chk("showHitWindow",H.showHitWindow);chk("hudAccuracy",H.hudAccuracy);chk("hudCombo",H.hudCombo);chk("hudProgress",H.hudProgress);chk("hudPopups",H.hudPopups);chk("showKeyLabels",H.showKeyLabels);chk("highContrastNotes",H.highContrastNotes);chk("noFlashesToggle",H.flashes===0);const sel=(id,v)=>{let el=I(id);if(el)el.value=String(v)};sel("difficultyAssist",H.difficultyAssist);sel("colorblind",H.colorblind);sel("fpsCap",H.fpsCap);if(I("liveAccuracy"))I("liveAccuracy").style.display=H.hudAccuracy?"":"none";if(I("judge"))I("judge").style.display=H.hudCombo?"":"none";if(I("progress"))I("progress").style.display=H.hudProgress?"":"none";let handsEl=I("hands");if(handsEl){handsEl.style.opacity=(Math.max(40,Math.min(100,H.padOpacity||100))/100).toFixed(2);handsEl.classList.toggle("hide-keys",!H.showKeyLabels);}if(Wt?.level)Wt.level.gain.value=H.muted?0:(H.volume/100)*((H.musicVolume??100)/100);})(),(function(px){let d=document.documentElement;d.dataset.pixel=px<=0?"off":px>=70?"high":px>=30?"mid":"low";d.style.setProperty("--pixel-amt",(px/100).toFixed(2));lt.setPixelLook?.(px)})(Math.max(0,Math.min(100,Number(H.pixelLook??55)))),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
   document.querySelectorAll("[data-difficulty]").forEach(t=>{
     t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
   })
@@ -392,7 +392,7 @@ function mo(t){
       zn=0;Qe=0;
     }
   }else{Qe=zn=0}
-  O==="game"?po(t):O!=="calibration"&&t-eo>(H.lite||Be?48:29)&&(Na(t),eo=t),requestAnimationFrame(mo)
+  const cap=H.fpsCap>0?1e3/H.fpsCap:0;if(cap&&t-eo<cap-1){requestAnimationFrame(mo);return}O==="game"?(po(t),eo=t):O!=="calibration"&&t-eo>(H.lite||Be?48:29)&&(Na(t),eo=t),requestAnimationFrame(mo)
 }
 function D0(t,e,n){
   if(gt||O!=="game"||pn.has(t)||hn[e])return;
@@ -510,9 +510,65 @@ I("hitFlash").onchange=t=>{
 I("autoPause").onchange=t=>{
   H.autoPause=t.target.checked,Dt()
 };
+
 I("haptics").onchange=t=>{
   H.haptics=t.target.checked,Dt()
 };
+// MEGA Settings tabs & live controls
+(function(){
+  const tabs=[...document.querySelectorAll("#settingsTabs [data-stab]")];
+  const panels=[...document.querySelectorAll("#settingsBody [data-spanel]")];
+  const openTab=(id)=>{
+    for(const b of tabs)b.setAttribute("aria-selected",String(b.dataset.stab===id));
+    for(const p of panels){
+      const show=p.dataset.spanel===id;
+      p.hidden=!show;
+      if(show&&!H.reduce)p.animate?.([{opacity:.25,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.8,.2,1)"});
+    }
+    const body=I("settingsBody");if(body)body.scrollTop=0;
+  };
+  for(const b of tabs)b.onclick=()=>openTab(b.dataset.stab);
+  const bindRange=(id,key,cb)=>{const el=I(id);if(!el)return;el.oninput=e=>{H[key]=+e.target.value;Dt();cb?.(H[key])}};
+  const bindCheck=(id,key,cb)=>{const el=I(id);if(!el)return;el.onchange=e=>{H[key]=!!e.target.checked;Dt();cb?.(H[key])}};
+  const bindSel=(id,key,num,cb)=>{const el=I(id);if(!el)return;el.onchange=e=>{H[key]=num?+e.target.value:e.target.value;Dt();cb?.(H[key])}};
+  bindRange("fxNoteGlow","fxNoteGlow");
+  bindRange("fxLaserAmount","fxLaserAmount");
+  bindRange("fxLaserIntensity","fxLaserIntensity");
+  bindRange("fxFlames","fxFlames");
+  bindRange("fxCrowdLights","fxCrowdLights");
+  bindRange("fxSmoke","fxSmoke");
+  bindRange("fxCameraFlashes","fxCameraFlashes");
+  bindRange("fxBloom","fxBloom");
+  bindRange("fxScreenShake","fxScreenShake");
+  bindRange("fxHitEffects","fxHitEffects");
+  bindRange("pixelLook","pixelLook");
+  bindRange("musicVolume","musicVolume");
+  bindRange("padOpacity","padOpacity");
+  bindRange("noteSpeed","noteSpeed");
+  bindRange("resScale","resScale",()=>lt.resize());
+  bindCheck("oldPixelLasers","oldPixelLasers");
+  bindCheck("showHitWindow","showHitWindow");
+  bindCheck("hudAccuracy","hudAccuracy");
+  bindCheck("hudCombo","hudCombo");
+  bindCheck("hudProgress","hudProgress");
+  bindCheck("hudPopups","hudPopups");
+  bindCheck("showKeyLabels","showKeyLabels");
+  bindCheck("highContrastNotes","highContrastNotes");
+  bindSel("difficultyAssist","difficultyAssist",true);
+  bindSel("colorblind","colorblind",false);
+  bindSel("fpsCap","fpsCap",true);
+  if(I("noFlashesToggle"))I("noFlashesToggle").onchange=e=>{
+    H.flashes=e.target.checked?0:70;
+    if(e.target.checked)H.fxCameraFlashes=0;
+    Dt();
+  };
+  if(I("settingsReset"))I("settingsReset").onclick=()=>{
+    const defs={volume:94,muted:!1,music:!0,musicVolume:100,sfx:94,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,grain:2,pixelLook:55,oldPixelLasers:!1,fxNoteGlow:100,fxLaserAmount:100,fxLaserIntensity:100,fxFlames:100,fxCrowdLights:100,fxSmoke:100,fxCameraFlashes:100,fxBloom:100,fxScreenShake:100,fxHitEffects:100,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,showHitWindow:!1,difficultyAssist:0,hudAccuracy:!0,hudCombo:!0,hudProgress:!0,hudPopups:!0,showKeyLabels:!0,padOpacity:100,highContrastNotes:!1,colorblind:"none",resScale:100,fpsCap:0};
+    Object.assign(H,defs);
+    lt.resize();Dt();
+    fe("Settings reset to defaults");
+  };
+})();
 I("sound").onclick=async()=>{
   if(Ct&&St(),H.muted=!H.muted,!H.muted&&!H.volume&&(H.volume=94),Dt(),!H.muted)try{
     await c0(),q0(.32)

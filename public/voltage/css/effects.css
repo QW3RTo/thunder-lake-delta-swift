@@ -896,3 +896,203 @@ html[data-pixel='high'] #stage::after {
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px);
 }
+
+/* === MEGA Settings Overhaul === */
+#settings .megaSettingsCard {
+  width: min(780px, 94vw) !important;
+  max-width: 780px !important;
+  max-height: min(88vh, 720px) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto minmax(0, 1fr) auto !important;
+  gap: 12px !important;
+  padding: 18px 20px 16px !important;
+  overflow: hidden !important;
+}
+#settings .setHeadTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#settings .setSub {
+  font: 700 11px/1 var(--mono, monospace);
+  letter-spacing: 0.14em;
+  color: #ffb8a8;
+  opacity: 0.85;
+}
+#settingsTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  grid-column: 1 / -1 !important;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+#settingsTabs::-webkit-scrollbar { display: none; }
+#settingsTabs button {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid rgba(255, 175, 160, 0.3);
+  border-radius: 99px;
+  background: rgba(24, 12, 16, 0.85);
+  color: #e6cec8;
+  font: 700 12px/1.2 BarlowB, sans-serif;
+  letter-spacing: 0.1em;
+  padding: 8px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
+}
+#settingsTabs button:hover {
+  border-color: rgba(255, 130, 110, 0.72);
+  color: #fff;
+}
+#settingsTabs button[aria-selected='true'] {
+  background: linear-gradient(155deg, #ff3a24, #c4080c);
+  border-color: #ffbba8;
+  color: #fffdf8;
+  box-shadow: 0 0 12px rgba(255, 42, 24, 0.45);
+}
+#settingsBody {
+  grid-column: 1 / -1 !important;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  min-height: 0;
+  padding-right: 4px;
+  scrollbar-color: #ff3a24 rgba(255,255,255,0.1);
+  scrollbar-width: thin;
+}
+.setTabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+.setTabPanel[hidden] { display: none !important; }
+.setSectionTitle {
+  font: 700 11px/1.2 var(--mono, monospace);
+  letter-spacing: 0.16em;
+  color: #ffd47a;
+  padding: 6px 10px;
+  margin-top: 4px;
+  border-left: 3px solid #ff3a24;
+  background: linear-gradient(90deg, rgba(255, 58, 36, 0.18), transparent);
+  border-radius: 3px;
+}
+.setSectionTitle:first-child { margin-top: 0; }
+.setSliderRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 195, 185, 0.14);
+}
+.setSliderRow label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 700 13px/1.2 BarlowB, sans-serif;
+  letter-spacing: 0.06em;
+  color: #f6e7e2;
+}
+.setSliderRow output {
+  font: 700 12px/1 var(--mono, monospace);
+  color: #ffd57a;
+  background: rgba(255, 213, 122, 0.12);
+  border: 1px solid rgba(255, 213, 122, 0.3);
+  border-radius: 99px;
+  padding: 2px 8px;
+  min-width: 52px;
+  text-align: center;
+}
+.setSliderRow input[type='range'] {
+  width: 100%;
+  accent-color: #ff3a24;
+  cursor: pointer;
+}
+.setRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 195, 185, 0.14);
+  font: 700 13px/1.25 BarlowB, sans-serif;
+  letter-spacing: 0.05em;
+  color: #f6e7e2;
+}
+.setRow > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.setRow small {
+  font: 400 11px/1.3 sans-serif;
+  color: #cfb7b0;
+  letter-spacing: 0.01em;
+}
+.setRow select {
+  background: #170c10;
+  color: #fff3ee;
+  border: 1px solid rgba(255, 165, 150, 0.42);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: 700 12px/1.2 BarlowB, sans-serif;
+  max-width: 54%;
+}
+.highlightSwitch {
+  background: linear-gradient(90deg, rgba(255, 58, 36, 0.16), rgba(30, 14, 22, 0.65));
+  border-color: rgba(255, 115, 92, 0.45);
+}
+.setCalBtn {
+  align-self: flex-start;
+  padding: 9px 16px !important;
+}
+.setFooter {
+  grid-column: 1 / -1 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 185, 175, 0.18);
+}
+.setFooter button {
+  min-height: 42px;
+  padding: 0 18px;
+}
+#hands.hide-keys kbd {
+  opacity: 0 !important;
+}
+@media (max-aspect-ratio: 11/10) {
+  #settingsTabs { flex-wrap: nowrap; }
+  #settings .megaSettingsCard {
+    width: 96vw !important;
+    max-height: 88vh !important;
+    padding: 14px 12px 12px !important;
+    gap: 9px !important;
+  }
+  #settingsTabs button {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .setFooter {
+    flex-direction: row;
+  }
+  .setFooter button {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}

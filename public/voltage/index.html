@@ -464,33 +464,110 @@
  <section id="settings" class="screen modal" hidden>
   <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="sweep"></i></div>
   <button class="circle right" id="closeSettings" aria-label="Close settings"><svg class="icon"><use href="#x"/></svg></button>
-  <div class="card">
-   <div class="mixHead"><h2>SETTINGS</h2><i class="meterStrip" aria-hidden="true"></i></div>
-   <div class="faders">
-    <label for="volume"><svg class="icon"><use href="#speaker"/></svg>Volume <output id="volValue"></output></label>
-    <input type="range" min="0" max="100" step="1" id="volume">
-    <label for="offset"><svg class="icon"><use href="#clock"/></svg>Timing offset <output id="offValue"></output></label>
-    <input type="range" min="-150" max="400" step="5" id="offset">
-    <p class="note">If the sound is late, move the slider right or calibrate the audio.</p>
-    <button class="secondary" id="calibrate"><svg class="icon"><use href="#wave"/></svg>CALIBRATE AUDIO</button>
+  <div class="card megaSettingsCard">
+   <div class="mixHead">
+    <div class="setHeadTitle"><h2>SETTINGS</h2><small class="setSub">LIVE CONSOLE · AUTO-SAVED</small></div>
+    <i class="meterStrip" aria-hidden="true"></i>
    </div>
-   <div class="switches">
-    <label class="row"><svg class="icon"><use href="#notesIcon"/></svg>Menu music<input id="musicEnabled" type="checkbox" role="switch" checked></label>
-    <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="M2 7h8m-6 5h4m-6 5h8"/><circle cx="16" cy="12" r="5"/></svg>Reduced motion<input id="reduce" type="checkbox" role="switch"></label>
-    <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Graphics<select id="lite"><option value="-1">Auto</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label>
-    <label class="row"><svg class="icon"><use href="#wave"/></svg>Light flashes<select id="flashes"><option value="0">Off</option><option value="35">Soft</option><option value="70">Normal</option><option value="100">Full</option></select></label>
-    <label class="row">Film grain<select id="grainLevel"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
-    <label class="row">Camera motion<input id="camera" type="checkbox" role="switch"></label>
-    <label class="row">Fisheye<select id="lens"><option value="0">Off</option><option value="30">Soft</option><option value="65">Wide</option><option value="100">Max</option></select></label>
-    <label class="row">Show intro<input id="cinema" type="checkbox" role="switch"></label>
-     <label class="row">Effect volume <output id="sfxValue"></output><input id="sfx" type="range" min="0" max="100" step="5"></label>
-     <label class="row">Note speed<select id="noteSpeed"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Expert</option></select></label>
-     <label class="row">Touch pads<select id="padSize"><option value="compact">Compact</option><option value="comfort">Comfort</option><option value="large">Large</option></select></label>
-     <label class="row">Hit feedback<select id="hitFlash"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Full</option></select></label>
-     <label class="row">Pause when hidden<input id="autoPause" type="checkbox" role="switch" checked></label>
-     <label class="row">Mobile vibration<input id="haptics" type="checkbox" role="switch" checked></label>
+   <nav id="settingsTabs" role="tablist" aria-label="Settings sections">
+    <button type="button" role="tab" data-stab="lightfx" aria-selected="true">LIGHT FX</button>
+    <button type="button" role="tab" data-stab="visuals" aria-selected="false">VISUALS</button>
+    <button type="button" role="tab" data-stab="gameplay" aria-selected="false">GAMEPLAY</button>
+    <button type="button" role="tab" data-stab="audio" aria-selected="false">AUDIO</button>
+    <button type="button" role="tab" data-stab="controls" aria-selected="false">CONTROLS</button>
+    <button type="button" role="tab" data-stab="accessibility" aria-selected="false">ACCESS</button>
+    <button type="button" role="tab" data-stab="performance" aria-selected="false">PERF</button>
+   </nav>
+   <div id="settingsBody">
+    <!-- 1. LIGHT FX -->
+    <div class="setTabPanel" data-spanel="lightfx">
+     <div class="setSectionTitle">LASER SHOW</div>
+     <label class="setRow setSwitch highlightSwitch"><span><b>Old Pixel Lasers (Retro)</b><small>Switch back to the classic pre-update 3-bank pixel laser show</small></span><input id="oldPixelLasers" type="checkbox" role="switch"></label>
+     <div class="setSliderRow"><label for="fxLaserAmount"><span>Laser Amount / Eye-Hit</span><output id="fxLaserAmountVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxLaserAmount"></div>
+     <div class="setSliderRow"><label for="fxLaserIntensity"><span>Laser Brightness</span><output id="fxLaserIntensityVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxLaserIntensity"></div>
+     <div class="setSectionTitle">NOTES &amp; IMPACT LIGHTS</div>
+     <div class="setSliderRow"><label for="fxNoteGlow"><span>Note Edge Glow Brightness</span><output id="fxNoteGlowVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxNoteGlow"></div>
+     <div class="setSliderRow"><label for="fxHitEffects"><span>Hit Effects Intensity</span><output id="fxHitEffectsVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxHitEffects"></div>
+     <div class="setSliderRow"><label for="fxBloom"><span>Bloom &amp; Eye Glare</span><output id="fxBloomVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxBloom"></div>
+     <div class="setSectionTitle">STAGE &amp; CROWD ATMOSPHERE</div>
+     <div class="setSliderRow"><label for="fxFlames"><span>Flame Effect Strength</span><output id="fxFlamesVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxFlames"></div>
+     <div class="setSliderRow"><label for="fxCrowdLights"><span>Crowd Flicker Lights</span><output id="fxCrowdLightsVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxCrowdLights"></div>
+     <div class="setSliderRow"><label for="fxSmoke"><span>Smoke &amp; Haze</span><output id="fxSmokeVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxSmoke"></div>
+     <div class="setSliderRow"><label for="fxCameraFlashes"><span>Camera Flashes</span><output id="fxCameraFlashesVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxCameraFlashes"></div>
+     <div class="setSliderRow"><label for="fxScreenShake"><span>Screen Shake</span><output id="fxScreenShakeVal">100%</output></label><input type="range" min="0" max="200" step="5" id="fxScreenShake"></div>
+     <label class="setRow"><span>Master Light Flashes</span><select id="flashes"><option value="0">Off</option><option value="35">Soft</option><option value="70">Normal</option><option value="100">Full</option></select></label>
+    </div>
+
+    <!-- 2. VISUALS -->
+    <div class="setTabPanel" data-spanel="visuals" hidden>
+     <div class="setSectionTitle">ART DIRECTION</div>
+     <div class="setSliderRow"><label for="pixelLook"><span>Pixel-Art Graphics Strength</span><output id="pixelLookVal">55%</output></label><input type="range" min="0" max="100" step="5" id="pixelLook"></div>
+     <label class="setRow"><span>Film Grain</span><select id="grainLevel"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
+     <label class="setRow"><span>Fisheye Lens</span><select id="lens"><option value="0">Off</option><option value="30">Soft</option><option value="65">Wide</option><option value="100">Max</option></select></label>
+     <label class="setRow setSwitch"><span>Camera Motion</span><input id="camera" type="checkbox" role="switch"></label>
+     <label class="setRow setSwitch"><span>Show Club Intro</span><input id="cinema" type="checkbox" role="switch"></label>
+     <div class="setSectionTitle">HUD ELEMENTS</div>
+     <label class="setRow setSwitch"><span>Live Accuracy Bar</span><input id="hudAccuracy" type="checkbox" role="switch" checked></label>
+     <label class="setRow setSwitch"><span>Combo &amp; Judge Counter</span><input id="hudCombo" type="checkbox" role="switch" checked></label>
+     <label class="setRow setSwitch"><span>Track Progress Bar</span><input id="hudProgress" type="checkbox" role="switch" checked></label>
+     <label class="setRow setSwitch"><span>Floating Hit Score Popups</span><input id="hudPopups" type="checkbox" role="switch" checked></label>
+    </div>
+
+    <!-- 3. GAMEPLAY -->
+    <div class="setTabPanel" data-spanel="gameplay" hidden>
+     <div class="setSectionTitle">TIMING &amp; SPEED</div>
+     <div class="setSliderRow"><label for="noteSpeed"><span>Note Speed</span><output id="noteSpeedVal">1.00×</output></label><input type="range" min="0.7" max="1.5" step="0.05" id="noteSpeed"></div>
+     <div class="setSliderRow"><label for="offset"><span>Audio / Visual Timing Offset</span><output id="offValue">0 ms</output></label><input type="range" min="-150" max="400" step="5" id="offset"></div>
+     <p class="note">If the sound feels late, slide right or run the clap calibrator.</p>
+     <button type="button" class="secondary setCalBtn" id="calibrate"><svg class="icon"><use href="#wave"/></svg>CALIBRATE AUDIO</button>
+     <div class="setSectionTitle">FEEDBACK &amp; ASSIST</div>
+     <label class="setRow setSwitch"><span><b>Show Hit Window Guide</b><small>Displays Perfect &amp; Great timing bands on the strike line</small></span><input id="showHitWindow" type="checkbox" role="switch"></label>
+     <label class="setRow"><span>Difficulty Assist (Timing Window)</span><select id="difficultyAssist"><option value="0">Off (Standard)</option><option value="1">Relaxed (+20%)</option><option value="2">Casual (+40%)</option></select></label>
+     <label class="setRow"><span>Hit Feedback</span><select id="hitFlash"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Full</option></select></label>
+     <label class="setRow setSwitch"><span>Pause When Tab Hidden</span><input id="autoPause" type="checkbox" role="switch" checked></label>
+    </div>
+
+    <!-- 4. AUDIO -->
+    <div class="setTabPanel" data-spanel="audio" hidden>
+     <div class="setSectionTitle">MIXER LEVELS</div>
+     <div class="setSliderRow"><label for="volume"><span>Master Volume</span><output id="volValue">94%</output></label><input type="range" min="0" max="100" step="1" id="volume"></div>
+     <div class="setSliderRow"><label for="musicVolume"><span>Music Volume</span><output id="musicVolumeVal">100%</output></label><input type="range" min="0" max="100" step="5" id="musicVolume"></div>
+     <div class="setSliderRow"><label for="sfx"><span>SFX / Hit Volume</span><output id="sfxValue">94%</output></label><input type="range" min="0" max="100" step="5" id="sfx"></div>
+     <label class="setRow setSwitch"><span>Menu Music</span><input id="musicEnabled" type="checkbox" role="switch" checked></label>
+    </div>
+
+    <!-- 5. CONTROLS / TOUCH -->
+    <div class="setTabPanel" data-spanel="controls" hidden>
+     <div class="setSectionTitle">PADS &amp; TOUCH</div>
+     <label class="setRow"><span>Touch Pad Size</span><select id="padSize"><option value="compact">Compact</option><option value="comfort">Comfort</option><option value="large">Large</option></select></label>
+     <div class="setSliderRow"><label for="padOpacity"><span>Pad Visibility / Opacity</span><output id="padOpacityVal">100%</output></label><input type="range" min="40" max="100" step="5" id="padOpacity"></div>
+     <label class="setRow setSwitch"><span>Show D / F / J / K Key Labels</span><input id="showKeyLabels" type="checkbox" role="switch" checked></label>
+     <label class="setRow setSwitch"><span>Mobile Vibration (Haptics)</span><input id="haptics" type="checkbox" role="switch" checked></label>
+    </div>
+
+    <!-- 6. ACCESSIBILITY -->
+    <div class="setTabPanel" data-spanel="accessibility" hidden>
+     <div class="setSectionTitle">MOTION &amp; PHOTOSENSITIVITY</div>
+     <label class="setRow setSwitch"><span><b>Reduced Motion</b><small>Slows crowd, camera, and disables intense particle bursts</small></span><input id="reduce" type="checkbox" role="switch"></label>
+     <label class="setRow setSwitch"><span><b>All Light Flashes Off</b><small>Quick-toggle that sets Master Flashes &amp; Camera Flashes to 0</small></span><input id="noFlashesToggle" type="checkbox" role="switch"></label>
+     <div class="setSectionTitle">NOTE VISIBILITY</div>
+     <label class="setRow setSwitch"><span><b>High-Contrast Notes</b><small>Crisp white-gold borders for maximum highway clarity</small></span><input id="highContrastNotes" type="checkbox" role="switch"></label>
+     <label class="setRow"><span>Colorblind / Lane Palette</span><select id="colorblind"><option value="none">Default (Voltage Red)</option><option value="lane">Distinct 4-Lane Neon</option><option value="deuteranopia">Deuteranopia (Blue / Amber)</option><option value="protanopia">Protanopia (Cyan / Gold)</option><option value="tritanopia">Tritanopia (Rose / Teal)</option></select></label>
+    </div>
+
+    <!-- 7. PERFORMANCE -->
+    <div class="setTabPanel" data-spanel="performance" hidden>
+     <div class="setSectionTitle">QUALITY &amp; FRAME RATE</div>
+     <label class="setRow"><span>Graphics Quality Preset</span><select id="lite"><option value="-1">Auto</option><option value="0">Low (Battery Saver)</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label>
+     <div class="setSliderRow"><label for="resScale"><span>Resolution Scale</span><output id="resScaleVal">100%</output></label><input type="range" min="50" max="100" step="5" id="resScale"></div>
+     <label class="setRow"><span>FPS Cap</span><select id="fpsCap"><option value="0">Uncapped (Native)</option><option value="60">60 FPS</option><option value="45">45 FPS</option><option value="30">30 FPS (Power Save)</option></select></label>
+     <p class="note">Lowering Resolution Scale or Graphics Preset boosts phone smoothness and reduces heat.</p>
+    </div>
    </div>
-   <button id="settingsDone" class="primary"><svg viewBox="0 0 24 24" class="icon"><path d="m4 12 5 5L20 6"/></svg>DONE</button>
+   <div class="setFooter">
+    <button type="button" id="settingsReset" class="secondary">RESET DEFAULTS</button>
+    <button type="button" id="settingsDone" class="primary"><svg viewBox="0 0 24 24" class="icon"><path d="m4 12 5 5L20 6"/></svg>DONE</button>
+   </div>
   </div>
  </section>
  <section id="calibration" class="screen modal" hidden>

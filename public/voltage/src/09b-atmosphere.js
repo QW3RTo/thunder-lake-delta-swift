@@ -204,13 +204,68 @@ class Atmosphere {
       }
     }
 
+    const laserAmt=typeof H!=='undefined'?(H.fxLaserAmount??100)/100:1;
+    const laserInt=typeof H!=='undefined'?(H.fxLaserIntensity??100)/100:1;
+    const bloomMul=typeof H!=='undefined'?(H.fxBloom??100)/100:1;
+    const oldPxLasers=!!(typeof H!=='undefined'&&H.oldPixelLasers);
+
+    if(laserAmt>.01&&laserInt>.01&&oldPxLasers){
+      // Authentic OLD pixel lasers (pre-PR#11 295bae0): 3 banks per side rendered directly on the low-res atmosphere canvas
+      const perBank=Math.min(8,Math.max(2,Math.round(lightLevels[q][2]*.72*Math.min(1.6,laserAmt))));
+      for(let side=-1;side<=1;side+=2){
+        for(let bank=0;bank<3;bank++){
+          const rear=bank===0,sideWall=bank===1,ceiling=bank===2;
+          const gain=(rear?1:sideWall?R((power-.16)*1.55):(.45+.38*chain+.38*finale+.48*perfect))*Math.min(1.8,laserAmt);
+          if(gain<.04)continue;
+          const sx=.5+side*(rear?.115:ceiling?.285:.455);
+          const sy=rear?.365:ceiling?.115:.305;
+          const count=rear?perBank:Math.max(2,Math.ceil(perBank*.68));
+          const phase=rotation*(pat===3?1.55:1)+bank*1.68;
+          for(let j=0;j<count;j++){
+            const v=count>1?j/(count-1):.5;
+            const angle=phase+v*6.283;
+            let tx,ty;
+            if(pat===0){
+              const fanX=(v-.5)*1.45+sin(phase*.65)*.28;
+              const sheetY=.48+.36*sin(phase*.52+bank*.8)+.08*sin(v*6.28+phase);
+              tx=.5+side*fanX*(rear?.72:.92);
+              ty=rear?sheetY:.18+v*.72+.16*sin(phase);
+            }else if(pat===1){
+              const rad=(rear?.46:.56)+.14*sin(phase*.7);
+              const rot=angle+side*.5;
+              tx=.5+cos(rot)*rad*(sideWall?1.15:1);
+              ty=.44+sin(rot)*rad*.78;
+            }else if(pat===2){
+              const sweep=sin(phase*1.15+v*2.1);
+              tx=.5-side*(.22+.62*v)+sweep*.18;
+              ty=.12+.78*(1-v)+.16*cos(phase*.9+v*3);
+            }else{
+              const fast=phase*1.35+v*3.14;
+              tx=.5+side*(.08+.86*sin(fast*.62+bank));
+              ty=.14+.80*(.5+.5*cos(fast*.58+v*2.2));
+            }
+            const hot=(.5+.5*cos(angle*2+phase))**3;
+            const cyanTint=(cold||ceiling)&&j%3===0;
+            const whiteAccent=(pat===3||perfect>.2)&&j%4===0;
+            const core=unit*(.62+.42*hot+.2*burst);
+            const intensity=gain*energy*(.46+.54*hot+.2*d.bass)*laserInt;
+            const gr=whiteAccent?.86:cyanTint?.62:.085;
+            const bl=whiteAccent?.82:cyanTint?.92:.035;
+            this.add(sx,sy,tx,ty,core*5.8,core*9.8,1,intensity,gr,bl,core);
+          }
+          this.lamp(sx,sy,30*unit,energy*gain*1.35*laserInt,.22,.08);
+          this.lamp(sx,sy,10*unit,energy*gain*2.1*laserInt,.92,.78);
+        }
+      }
+    }else if(laserAmt>.01&&laserInt>.01){
     // 2. Sparse, choreographed club lasers. Most beams stay above the crowd or on the sides.
     // Extra beams fade between phrases; the full fan is reserved for short musical moments.
     const fan=d.laserFan??0;
     const presence=d.laserPresence??1;
     const accent=d.laserAccent??0;
     // Per side: rear beams, ceiling beams, additional rear beams during a fan.
-    const [rearCount,upperCount,extra]=[[4,2,1],[4,2,1],[4,3,2],[5,3,2]][q];
+    const [bR,bU,bE]=[[4,2,1],[4,2,1],[4,3,2],[5,3,2]][q];
+    const rearCount=Math.max(1,Math.round(bR*Math.min(1.8,laserAmt))),upperCount=Math.max(1,Math.round(bU*Math.min(1.8,laserAmt))),extra=Math.round(bE*Math.min(1.8,laserAmt));
     const portrait=h>w;
     for(let side=-1;side<=1;side+=2){
       for(let bank=0;bank<2;bank++){
@@ -258,22 +313,24 @@ class Atmosphere {
           const gr=cyanTint?.62:.075;
           const bl=cyanTint?.92:.025;
           const core=Math.max(.65,Math.min(w,h)/420)*(.90+.12*fan)*(portrait?.9:1);
-          const intensity=gain*energy*(.88+.12*d.bass)*shimmer*(upper?.88:1);
+          const intensity=gain*energy*(.88+.12*d.bass)*shimmer*(upper?.88:1)*laserInt;
           this.add(sx,sy,tx,ty,core*10,core*13,1,intensity,gr,bl,core);
         }
-        this.add(sx-9*unit/w,sy,sx+9*unit/w,sy,9*unit,9*unit,5,energy*bankGain*.85,.28,.16,9*unit);
+        this.add(sx-9*unit/w,sy,sx+9*unit/w,sy,9*unit,9*unit,5,energy*bankGain*.85*laserInt,.28,.16,9*unit);
       }
     }
 
-    // 3. Occasional eye glare. Director timing and accessibility gates remain unchanged.
-    if(glare>.02){
+    }
+    // 3. Occasional eye glare (scaled by Bloom & Laser Amount sliders).
+    const eyeGlare=glare*bloomMul*Math.min(1.8,laserAmt);
+    if(eyeGlare>.02){
       const gx=d.glareX??.5,gy=d.glareY??.35;
       const esx=gx<.5?.21:.79,esy=.115;
       const core=Math.max(.65,Math.min(w,h)/420)*.85;
-      this.add(esx,esy,gx,gy,core*10,core*13,1,glare*1.15,.88,.76,core);
+      this.add(esx,esy,gx,gy,core*10,core*13,1,eyeGlare*1.15,.88,.76,core);
       const fr=Math.min(w,h)*(.19+.15*glare);
       const fw=Math.min(.96,(fr*3.1)/Math.max(1,w));
-      this.add(gx-fw*.5,gy,gx+fw*.5,gy,fr,fr,4,glare*.98,.38,.24,fr);
+      this.add(gx-fw*.5,gy,gx+fw*.5,gy,fr,fr,4,eyeGlare*.98,.38,.24,fr);
       this.glareStretch=(fw*w)/(2*fr);
     }
   }
@@ -301,7 +358,7 @@ class Atmosphere {
     g.drawArrays(g.TRIANGLES,0,3);
     this.plot(show,d,q);
     let data=this.data,count=this.count;
-    const separate=!!this.lasers?.gl;
+    const separate=!!this.lasers?.gl&&!(typeof H!=='undefined'&&H.oldPixelLasers);
     if(separate){
       const laserData=this.laserData,baseData=this.baseData;
       let ln=0,bn=0;
@@ -318,6 +375,8 @@ class Atmosphere {
       if(this.lasers.draw(p,show,q,laserData,ln,w,h,this.glareStretch??1)){
         data=baseData;count=bn;
       }
+    }else if(this.lasers?.canvas){
+      this.lasers.canvas.hidden=true;
     }
     g.bindFramebuffer(g.FRAMEBUFFER,null);
     g.viewport(0,0,w,h);g.useProgram(l.id);
@@ -575,10 +634,11 @@ class PyroShow {
     c.save();
     c.globalCompositeOperation='lighter';
 
+    const flameMul=typeof H!=='undefined'?(H.fxFlames??100)/100:1;
     // 0. Crowd Flames — vivid flickering flame pillars rising among the crowd silhouettes
-    {
+    if(flameMul>.01){
       const bassKick=flashes>0?Math.max(show.kick||0,show.bass||0,d.kick||0)*flashes:0;
-      const crowdFire=R(Math.max(d.pyro*1.05,d.power*.72+show.heat*.38+bassKick*.42,.34)*(reduce?.45:1));
+      const crowdFire=R(Math.max(d.pyro*1.05,d.power*.72+show.heat*.38+bassKick*.42,.34)*(reduce?.45:1)*flameMul);
       if(crowdFire>.12){
         const pockets=p.tall
           ?[[.21,.465,1.0],[.31,.485,.82],[.69,.485,.82],[.79,.465,1.0]]
@@ -607,7 +667,7 @@ class PyroShow {
     }
 
     // 1. Stage Flame Jets / Tall Pyro Columns & Flame Bursts
-    if(d.pyro>.04){
+    if(d.pyro*flameMul>.04){
       const isBurst=d.pyroType===1;
       const nozzles=p.tall?[.12,.33,.67,.88]:(q>=2?[.08,.22,.37,.63,.78,.92]:[.14,.34,.66,.86]);
       for(let i=0;i<nozzles.length;i++){
@@ -616,7 +676,7 @@ class PyroShow {
         const pulse=.75+.25*Math.sin(t*9+i*1.7);
         const colH=h*(isBurst?(.18+.12*pulse):(.29+.17*pulse))*d.pyro*(side?1.15:.92);
         const colW=w*(isBurst?.046:.026)*(.85+.22*d.pyro);
-        this.flameColumn(c,nx,baseY,colH,colW,reduce?t*.35:t,i+1,d.pyro*(isBurst?.95:.88));
+        this.flameColumn(c,nx,baseY,colH*Math.min(1.45,flameMul),colW*Math.min(1.3,Math.sqrt(flameMul)),reduce?t*.35:t,i+1,R(d.pyro*flameMul)*(isBurst?.95:.88));
         // Warm glow pool on the crowd behind the booth
         const glow=c.createRadialGradient(nx,baseY,0,nx,baseY,colW*3.2);
         glow.addColorStop(0,'rgba(255,140,34,'+(d.pyro*.42).toFixed(3)+')');
