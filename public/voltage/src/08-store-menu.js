@@ -100,6 +100,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       let bonusText=$.creditBonus?"+"+$.creditBonus+"% CR":($.creditMult>1?$.creditMult.toFixed(2).replace(/0$/,"")+"× CR":"");
       let footer=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
       E.innerHTML='<div class="cardTop"><i class="cardState">'+stateTag+'</i>'+(bonusText?'<em class="cardBonus">'+bonusText+'</em>':'')+'</div><canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+'</b><span>'+footer+'</span>';
+      E.querySelector("b").title=E.querySelector("b").textContent;
       let Z=E.querySelector("canvas").getContext("2d");
       Z.imageSmoothingEnabled=!0;
       Z.clearRect(0,0,220,130);
@@ -234,6 +235,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
         card.dataset.id=item.id;
         card.style.setProperty("--tone",item.color);
         card.innerHTML='<canvas aria-hidden="true" width="180" height="96"></canvas><div class="cosmInfo"><b>'+item.name+'</b><small>'+item.info+'</small></div><button type="button" class="cosmBtn"'+(equipped||locked||(!owned&&!canAfford)?" disabled":"")+'>'+btnLabel+'</button>';
+        card.querySelector("b").title=card.querySelector("b").textContent;
         let cv=card.querySelector("canvas");
         cosmPreviewCanvases.push({cv,kind,item});
         drawCosmPreview(cv,kind,item,performance.now()/1e3);
@@ -294,6 +296,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       let $=Array.from({length:boothMaxLevel},(j,D)=>'<i class="'+(D<A?"on":"")+'"></i>').join("");
       let q=Z==null?"MAX LEVEL":t.credits>=Z?"UPGRADE \u00B7 "+jt(Z)+" CR":jt(Z-t.credits)+" MORE CR";
       C.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><div class="boothPartText"><b>'+E.name+'</b><span class="boothLevel">LEVEL '+A+" / "+boothMaxLevel+" \u00B7 "+E.levels[A]+'</span><span class="boothPips" aria-hidden="true"></span><span class="boothBonus">+'+E.bonus+"% CREDITS PER LEVEL \u00B7 NOW +"+E.bonus*A+'%</span><small>'+E.info+'</small></div><button type="button" class="boothBuy"'+(Z==null||t.credits<Z?" disabled":"")+'>'+q+"</button>";
+      C.querySelector("b").title=C.querySelector("b").textContent;
       C.querySelector(".boothPips").innerHTML=$;
       C.querySelector(".boothPips").setAttribute("aria-label","Level "+A+" of "+boothMaxLevel);
       boothIcon(C.querySelector("canvas"),E);
