@@ -1,4 +1,4 @@
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -70,7 +70,7 @@ function r0(){
   I("record").hidden=!t,F(I("record").querySelector("span"),"BEST "+un(t))
 }
 function Dt(){
-  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
   document.querySelectorAll("[data-difficulty]").forEach(t=>{
     t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
   })
@@ -107,7 +107,7 @@ async function c0(t){
 function q0(t=.17){
   if(!Y||!yt||Y.state!=="running")return;
   let e=Y.createBufferSource(),n=Y.createGain();
-  e.buffer=yt.snap,n.gain.value=t,e.connect(n),n.connect(Wt.input),e.start()
+  e.buffer=yt.snap,n.gain.value=t*(H.sfx/100),e.connect(n),n.connect(Wt.input),e.start()
 }
 async function co(){
   try{
@@ -141,7 +141,7 @@ function V0(){
   ct&&gt&&gt.pump(ct)
 }
 function spawnPadEffect(side,quality="touch"){
-  if(H.reduce||O!=="game")return;
+  if(H.reduce||H.hitFlash===0||O!=="game")return;
   let pad=Me[side],stage=I("stage").getBoundingClientRect(),rect=pad.getBoundingClientRect();
   let layer=I("feedbackLayer");
   let burst=document.createElement("div");
@@ -282,7 +282,23 @@ function Ga(){
   let t=nt,e=t.set,n=e.practice;
   t0={set:e,events:t.events.slice()},I("listen").hidden=!t.events.some(o=>o.press!=null);
   let s=!n&&t.score>(H[Xt]??0);
-  s&&(H[Xt]=t.score,s0()),F(I("endmode"),e.record.title+(n?"  /  PRACTICE":"")),F(I("rank"),t.oneTake?"ONE TAKE":t.clean?"FULL COMBO":t.precision>=.92?"HEADLINER":t.precision>=.72?"RESIDENT DJ":t.precision>=.48?"WARM UP":n?"PRACTICE OVER":"SET COMPLETE"),F(I("finalScore"),un(t.score)),F(I("best"),n?"PRACTICE SCORE":s?"NEW BEST":"BEST  "+un(H[Xt]??0)),F(I("percent"),t.oneTake?"100%":N0(t.precision)),F(I("streak"),t.best+"\xD7"),I("breakdown").replaceChildren();
+  s&&(H[Xt]=t.score,s0());
+  let grade=t.precision>=.95?"S":t.precision>=.85?"A":t.precision>=.72?"B":t.precision>=.48?"C":"D";
+  F(I("rankGrade"),grade+" RANK");
+  I("rankFill").style.width=R(t.precision*100,0,100)+"%";
+  F(I("endmode"),e.record.title+(n?"  /  PRACTICE":"")),
+  F(I("rank"),t.oneTake?"ONE TAKE":t.clean?"FULL COMBO":t.precision>=.92?"HEADLINER":t.precision>=.72?"RESIDENT DJ":t.precision>=.48?"WARM UP":n?"PRACTICE OVER":"SET COMPLETE"),
+  F(I("finalScore"),un(t.score)),
+  F(I("best"),n?"PRACTICE SCORE":s?"NEW BEST":"BEST  "+un(H[Xt]??0)),
+  F(I("percent"),t.oneTake?"100%":N0(t.precision)),
+  F(I("streak"),t.best+"\xD7"),
+  I("breakdown").replaceChildren();
+  let early=0,late=0;
+  for(let event of t.events){
+    if(event.delta<-.05)early++;
+    if(event.delta>.05)late++;
+  }
+  I("timingStats").innerHTML="<span><b>"+early+"</b> EARLY</span><span><b>"+late+"</b> LATE</span><span><b>"+Rt(t.extras)+"</b> EXTRAS</span>";
   for(let o=3;o>=0;o--){
     let i=document.createElement("div"),r=document.createElement("b");
     i.append(In[o],r),r.textContent=t.counts[o],I("breakdown").append(i)
@@ -355,6 +371,7 @@ function D0(t,e,n){
   Me[e].classList.add("pressed");
   lt.pressure[e]=Math.min(1,Math.max(.35,n?.pressure||.65));
   spawnPadEffect(e,"touch");
+  if(H.haptics&&navigator.vibrate)navigator.vibrate(H.hitFlash===2?8:H.hitFlash===1?5:0);
   let s=f0(n);
   if(pn.set(t,e),hn[e]=!0,lt.strike(e),s<Yt*nt.set.beat-.14){
     q0(.1);
@@ -405,7 +422,7 @@ var go=()=>{
   O==="home"&&St(),n0(),O==="calibration"&&u0()
 };
 function G0(){
-  be=!0,go(),Bt()
+  be=!0,H.autoPause?go():Bt(),Bt()
 }
 function j0(){
   be=!1,ht?.offset>0&&Y.state!=="running"?l0():Bt()
@@ -445,6 +462,25 @@ I("lite").onchange=t=>{
 };
 I("flashes").onchange=t=>{
   H.flashes=+t.target.value;Dt()
+};
+I("sfx").oninput=t=>{
+  H.sfx=+t.target.value,Dt()
+};
+I("sfx").onchange=()=>q0(.25);
+I("noteSpeed").onchange=t=>{
+  H.noteSpeed=+t.target.value,Dt()
+};
+I("padSize").onchange=t=>{
+  H.padSize=t.target.value,Dt()
+};
+I("hitFlash").onchange=t=>{
+  H.hitFlash=+t.target.value,Dt()
+};
+I("autoPause").onchange=t=>{
+  H.autoPause=t.target.checked,Dt()
+};
+I("haptics").onchange=t=>{
+  H.haptics=t.target.checked,Dt()
 };
 I("sound").onclick=async()=>{
   if(Ct&&St(),H.muted=!H.muted,!H.muted&&!H.volume&&(H.volume=94),Dt(),!H.muted)try{

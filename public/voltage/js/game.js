@@ -1101,6 +1101,12 @@ var Un=class{
       this.trophies[mode]={};
       for(let difficulty of["Easy","Normal","Hard"])if(trophies[mode][difficulty]===true)this.trophies[mode][difficulty]=true
     }
+    let challenges=n.challenges&&typeof n.challenges=="object"&&!Array.isArray(n.challenges)?n.challenges:{};
+    this.challenges={
+      perfectHits:ue(challenges.perfectHits),
+      fullCombos:ue(challenges.fullCombos),
+      trackTrophies:ue(challenges.trackTrophies)
+    };
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -1127,13 +1133,19 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
     if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
       if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
     }
+    this.challenges??={perfectHits:0,fullCombos:0,trackTrophies:0};
+    this.challenges.perfectHits=ue(this.challenges.perfectHits)+ue(ph);
+    if(fc)this.challenges.fullCombos=ue(this.challenges.fullCombos)+1;
+    this.challenges.trackTrophies=Object.values(this.trophies).reduce((count,mode)=>{
+      return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
+    },0);
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
@@ -1815,6 +1827,13 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     tt("passName",t.name),tt("profileLV","LEVEL "+t.level),tt("profileXP",Rt(t.fame)+" FAME"),document.querySelector(".xpTrack i").style.width=t.levelProgress/t.levelSize*100+"%";
     let M=we.filter(J=>t.owns(J.id)).length;
     tt("collection",M+" / "+we.length+" TRACKS  \xB7  "+(t.owned.length-M)+" / "+(b.length-we.length)+" STYLES");
+    let challenges=t.challenges??{perfectHits:0,fullCombos:0,trackTrophies:0};
+    tt("challengePerfect",Math.min(challenges.perfectHits,100)+" / 100");
+    tt("challengeCombos",Math.min(challenges.fullCombos,5)+" / 5");
+    tt("challengeTrophies",Math.min(challenges.trackTrophies,10)+" / 10");
+    Q("challengePerfectFill").style.width=Math.min(challenges.perfectHits/100*100,100)+"%";
+    Q("challengeCombosFill").style.width=Math.min(challenges.fullCombos/5*100,100)+"%";
+    Q("challengeTrophiesFill").style.width=Math.min(challenges.trackTrophies/10*100,100)+"%";
     let V=m();
     tt("careerGoal",V?"NEXT  \xB7  "+y(V):"ALL TRACKS OWNED  \u203A"),Q("careerGoal").onclick=()=>V?h("shop",V):r()
   }
@@ -1886,7 +1905,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
   },finish(M,V,J0){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0});
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
     Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
@@ -2480,7 +2499,7 @@ function Ja(t,e,n){
 function Va(t,e,n,s,a,o,i,r,l,c){
   let{at:f,padHeight:d}=e,u=e.padWidth/z;
   if(n){
-    let p=n.set.beat*(e.tall?3.85:4.15),S=b=>{
+    let p=n.set.beat*(e.tall?3.85:4.15)/(H?.noteSpeed||1),S=b=>{
       let m=1+(s-b)/p;
       return m>1?1+1.18*(m-1):R(m)**1.17
     };
@@ -2631,7 +2650,7 @@ var On=class{
   }
 };
 
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,sfx:94,noteSpeed:1,padSize:"comfort",hitFlash:2,autoPause:!0,haptics:!0,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -2703,7 +2722,7 @@ function r0(){
   I("record").hidden=!t,F(I("record").querySelector("span"),"BEST "+un(t))
 }
 function Dt(){
-  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,I("sfx").value=H.sfx,I("sfx").style.setProperty("--value",H.sfx+"%"),F(I("sfxValue"),H.sfx+"%"),I("noteSpeed").value=H.noteSpeed,I("padSize").value=H.padSize,I("hitFlash").value=H.hitFlash,I("autoPause").checked=H.autoPause,I("haptics").checked=H.haptics,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),I("stage").dataset.padSize=H.padSize,H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
   document.querySelectorAll("[data-difficulty]").forEach(t=>{
     t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
   })
@@ -2740,7 +2759,7 @@ async function c0(t){
 function q0(t=.17){
   if(!Y||!yt||Y.state!=="running")return;
   let e=Y.createBufferSource(),n=Y.createGain();
-  e.buffer=yt.snap,n.gain.value=t,e.connect(n),n.connect(Wt.input),e.start()
+  e.buffer=yt.snap,n.gain.value=t*(H.sfx/100),e.connect(n),n.connect(Wt.input),e.start()
 }
 async function co(){
   try{
@@ -2774,7 +2793,7 @@ function V0(){
   ct&&gt&&gt.pump(ct)
 }
 function spawnPadEffect(side,quality="touch"){
-  if(H.reduce||O!=="game")return;
+  if(H.reduce||H.hitFlash===0||O!=="game")return;
   let pad=Me[side],stage=I("stage").getBoundingClientRect(),rect=pad.getBoundingClientRect();
   let layer=I("feedbackLayer");
   let burst=document.createElement("div");
@@ -2915,7 +2934,23 @@ function Ga(){
   let t=nt,e=t.set,n=e.practice;
   t0={set:e,events:t.events.slice()},I("listen").hidden=!t.events.some(o=>o.press!=null);
   let s=!n&&t.score>(H[Xt]??0);
-  s&&(H[Xt]=t.score,s0()),F(I("endmode"),e.record.title+(n?"  /  PRACTICE":"")),F(I("rank"),t.oneTake?"ONE TAKE":t.clean?"FULL COMBO":t.precision>=.92?"HEADLINER":t.precision>=.72?"RESIDENT DJ":t.precision>=.48?"WARM UP":n?"PRACTICE OVER":"SET COMPLETE"),F(I("finalScore"),un(t.score)),F(I("best"),n?"PRACTICE SCORE":s?"NEW BEST":"BEST  "+un(H[Xt]??0)),F(I("percent"),t.oneTake?"100%":N0(t.precision)),F(I("streak"),t.best+"\xD7"),I("breakdown").replaceChildren();
+  s&&(H[Xt]=t.score,s0());
+  let grade=t.precision>=.95?"S":t.precision>=.85?"A":t.precision>=.72?"B":t.precision>=.48?"C":"D";
+  F(I("rankGrade"),grade+" RANK");
+  I("rankFill").style.width=R(t.precision*100,0,100)+"%";
+  F(I("endmode"),e.record.title+(n?"  /  PRACTICE":"")),
+  F(I("rank"),t.oneTake?"ONE TAKE":t.clean?"FULL COMBO":t.precision>=.92?"HEADLINER":t.precision>=.72?"RESIDENT DJ":t.precision>=.48?"WARM UP":n?"PRACTICE OVER":"SET COMPLETE"),
+  F(I("finalScore"),un(t.score)),
+  F(I("best"),n?"PRACTICE SCORE":s?"NEW BEST":"BEST  "+un(H[Xt]??0)),
+  F(I("percent"),t.oneTake?"100%":N0(t.precision)),
+  F(I("streak"),t.best+"\xD7"),
+  I("breakdown").replaceChildren();
+  let early=0,late=0;
+  for(let event of t.events){
+    if(event.delta<-.05)early++;
+    if(event.delta>.05)late++;
+  }
+  I("timingStats").innerHTML="<span><b>"+early+"</b> EARLY</span><span><b>"+late+"</b> LATE</span><span><b>"+Rt(t.extras)+"</b> EXTRAS</span>";
   for(let o=3;o>=0;o--){
     let i=document.createElement("div"),r=document.createElement("b");
     i.append(In[o],r),r.textContent=t.counts[o],I("breakdown").append(i)
@@ -2988,6 +3023,7 @@ function D0(t,e,n){
   Me[e].classList.add("pressed");
   lt.pressure[e]=Math.min(1,Math.max(.35,n?.pressure||.65));
   spawnPadEffect(e,"touch");
+  if(H.haptics&&navigator.vibrate)navigator.vibrate(H.hitFlash===2?8:H.hitFlash===1?5:0);
   let s=f0(n);
   if(pn.set(t,e),hn[e]=!0,lt.strike(e),s<Yt*nt.set.beat-.14){
     q0(.1);
@@ -3038,7 +3074,7 @@ var go=()=>{
   O==="home"&&St(),n0(),O==="calibration"&&u0()
 };
 function G0(){
-  be=!0,go(),Bt()
+  be=!0,H.autoPause?go():Bt(),Bt()
 }
 function j0(){
   be=!1,ht?.offset>0&&Y.state!=="running"?l0():Bt()
@@ -3078,6 +3114,25 @@ I("lite").onchange=t=>{
 };
 I("flashes").onchange=t=>{
   H.flashes=+t.target.value;Dt()
+};
+I("sfx").oninput=t=>{
+  H.sfx=+t.target.value,Dt()
+};
+I("sfx").onchange=()=>q0(.25);
+I("noteSpeed").onchange=t=>{
+  H.noteSpeed=+t.target.value,Dt()
+};
+I("padSize").onchange=t=>{
+  H.padSize=t.target.value,Dt()
+};
+I("hitFlash").onchange=t=>{
+  H.hitFlash=+t.target.value,Dt()
+};
+I("autoPause").onchange=t=>{
+  H.autoPause=t.target.checked,Dt()
+};
+I("haptics").onchange=t=>{
+  H.haptics=t.target.checked,Dt()
 };
 I("sound").onclick=async()=>{
   if(Ct&&St(),H.muted=!H.muted,!H.muted&&!H.volume&&(H.volume=94),Dt(),!H.muted)try{

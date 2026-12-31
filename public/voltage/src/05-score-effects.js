@@ -255,6 +255,12 @@ var Un=class{
       this.trophies[mode]={};
       for(let difficulty of["Easy","Normal","Hard"])if(trophies[mode][difficulty]===true)this.trophies[mode][difficulty]=true
     }
+    let challenges=n.challenges&&typeof n.challenges=="object"&&!Array.isArray(n.challenges)?n.challenges:{};
+    this.challenges={
+      perfectHits:ue(challenges.perfectHits),
+      fullCombos:ue(challenges.fullCombos),
+      trackTrophies:ue(challenges.trackTrophies)
+    };
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -281,13 +287,19 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
     if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
       if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
     }
+    this.challenges??={perfectHits:0,fullCombos:0,trackTrophies:0};
+    this.challenges.perfectHits=ue(this.challenges.perfectHits)+ue(ph);
+    if(fc)this.challenges.fullCombos=ue(this.challenges.fullCombos)+1;
+    this.challenges.trackTrophies=Object.values(this.trophies).reduce((count,mode)=>{
+      return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
+    },0);
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }

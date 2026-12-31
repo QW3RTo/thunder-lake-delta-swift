@@ -107,6 +107,13 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     tt("passName",t.name),tt("profileLV","LEVEL "+t.level),tt("profileXP",Rt(t.fame)+" FAME"),document.querySelector(".xpTrack i").style.width=t.levelProgress/t.levelSize*100+"%";
     let M=we.filter(J=>t.owns(J.id)).length;
     tt("collection",M+" / "+we.length+" TRACKS  \xB7  "+(t.owned.length-M)+" / "+(b.length-we.length)+" STYLES");
+    let challenges=t.challenges??{perfectHits:0,fullCombos:0,trackTrophies:0};
+    tt("challengePerfect",Math.min(challenges.perfectHits,100)+" / 100");
+    tt("challengeCombos",Math.min(challenges.fullCombos,5)+" / 5");
+    tt("challengeTrophies",Math.min(challenges.trackTrophies,10)+" / 10");
+    Q("challengePerfectFill").style.width=Math.min(challenges.perfectHits/100*100,100)+"%";
+    Q("challengeCombosFill").style.width=Math.min(challenges.fullCombos/5*100,100)+"%";
+    Q("challengeTrophiesFill").style.width=Math.min(challenges.trackTrophies/10*100,100)+"%";
     let V=m();
     tt("careerGoal",V?"NEXT  \xB7  "+y(V):"ALL TRACKS OWNED  \u203A"),Q("careerGoal").onclick=()=>V?h("shop",V):r()
   }
@@ -178,7 +185,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
   },finish(M,V,J0){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0});
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
     Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
