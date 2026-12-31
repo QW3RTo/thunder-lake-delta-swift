@@ -170,17 +170,64 @@ function ss(t){
   }),{mode:e,record:t,beat:i,bpm:s,practice:!1,drop:a,notes:r,parts:n,duration:o}
 }
 var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
+// Easier charts are subsets of the full chart. Original note ids stay intact,
+// because audio slices are indexed by those ids and always built from the full chart.
+function thinChart(chart,difficulty){
+  if(difficulty!=="Easy"&&difficulty!=="Normal")return chart.notes;
+  const easy=difficulty==="Easy",first=easy&&chart.record.id===Mt[0].id;
+  const groups=[];
+  for(const note of chart.notes){
+    const last=groups.at(-1);
+    if(last&&last[0].b===note.b)last.push(note);
+    else groups.push([note]);
+  }
+  const kept=[];
+  let previous=null,seen=0;
+  for(const group of groups){
+    const b=group[0].b,onBeat=Math.abs(b-Math.round(b))<1e-6;
+    const essential=group.some(n=>n.len||n.drop);
+    let include=essential||onBeat;
+    if(easy&&!essential){
+      // Easy uses whole beats. The opening song uses every other beat,
+      // except its sparse intro, so there is time to read each note.
+      include=onBeat&&(!first||b<chart.record.intro||Math.round(b)%2===0);
+    }else if(!easy&&!onBeat&&!essential){
+      // Moderate thinning: keep off-beats unless the previous kept note was
+      // less than a beat earlier and another note follows within half a beat.
+      const gi=groups.indexOf(group),next=groups[gi+1];
+      const crowded=previous&&b-previous.b<.75&&next&&next[0].b-b<.75;
+      include=!crowded;
+    }
+    if(!include)continue;
+    let chosen=group.find(n=>n.len)||group.find(n=>n.drop)||group[0];
+    // Prefer the lane closest to the previous note so Easy/Normal avoid big jumps.
+    if(!chosen.len&&!chosen.drop&&previous&&group.length>1){
+      chosen=group.reduce((best,n)=>Math.abs(n.side-previous.side)<Math.abs(best.side-previous.side)?n:best,chosen);
+    }
+    // Normal keeps a few chords as accents; Easy plays one lane at a time.
+    const chord=!easy&&group.length>1&&seen%2===0;
+    if(chord){
+      for(const n of group)kept.push(n);
+    }else kept.push(chosen);
+    previous={b,side:chosen.side};
+    seen++;
+  }
+  // If thinning removed every drop marker, retain the original drop notes.
+  if(!kept.some(n=>n.drop))for(const n of chart.notes)if(n.drop&&!kept.includes(n))kept.push(n);
+  return kept.sort((a,b)=>a.b-b.b||a.id-b.id);
+}
 function g0(t=Mt[0].id,e=!1,difficulty="Normal"){
   let n=Mt.find(s=>s.id===t);
   if(!n)throw Error("Unknown SUBSHIFT track");
-  return{...ss(n),practice:e,difficulty:difficulty}
+  const chart=ss(n);
+  return{...chart,audioNotes:chart.notes,notes:thinChart(chart,difficulty),practice:e,difficulty:difficulty}
 }
 function as(t,e){
   return e<t.record.intro?"INTRO":e>=t.drop-4&&e<t.drop?"BUILD":t.record.breaks.some(([n,s])=>e>=n&&e<s)?"BREAK":e>=t.drop&&e<t.drop+8?"DROP":"GROOVE"
 }
 var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t)<=e*.65?2:Math.abs(t)<=e?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.callback=n,this.window={Easy:.18,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
+    this.set=e,this.callback=n,this.window={Easy:.20,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
@@ -189,7 +236,7 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t
   }
   commit(e,n=!0){
     let{note:s,n:a,time:o}=e;
-    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(this.combo=0,this.energy=R(this.energy-(s?.chord?.06:.11))),s?.drop){
+    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(this.combo=0,this.energy=R(this.energy-(this.set.difficulty==="Easy"?.045:s?.chord?.06:.11))),s?.drop){
       let i=this.set.notes.filter(r=>r.drop);
       i.every(r=>this.grade.has(r.id))&&(this.dropped=Math.min(...i.map(r=>this.grade.get(r.id))),e.dropGrade=this.dropped)
     }
@@ -337,6 +384,7 @@ function cs(t){
   return e.connect(s),{input:kn(t,e,.5),level:s}
 }
 function Mo(t,e,n){
+  e={...e,notes:e.audioNotes??e.notes};
   let{sampleRate:s,numberOfChannels:a,length:o}=n,i=t.createBuffer(a,o,s),r=[];
   for(let f=0;f<a;f++)i.copyToChannel(n.getChannelData(f),f);
   let l=f=>Math.min(o,Math.round(f*e.beat*s)),c=1-Math.exp(-2*Math.PI*210/s);
@@ -403,7 +451,23 @@ var Ne=class{
       l>=this.ctx.currentTime&&this.play(this.kit.snap,l,r===4?.72:.52)
     }
     let i=this.ctx.sampleRate;
-    this.zeroFrame=Math.round(a*i)-Math.round(s*i),this.play(this.original?o.master:o.backing,Math.round(a*i)/i,1,Math.round(s*i)/i)
+    this.zeroFrame=Math.round(a*i)-Math.round(s*i),this.play(this.original?o.master:o.backing,Math.round(a*i)/i,1,Math.round(s*i)/i);
+    // Notes removed from an easier chart still belong to the song. Play their
+    // slices automatically so the backing track stays complete.
+    if(!this.original&&this.set.audioNotes&&o?.slices){
+      const playable=new Set(this.set.notes.map(note=>note.id));
+      for(const note of this.set.audioNotes){
+        if(playable.has(note.id))continue;
+        const slice=o.slices[note.id];
+        if(!slice)continue;
+        const at=note.b*n;
+        if(at+slice.duration<=s+1e-4)continue;
+        const offset=Math.max(0,s-at);
+        const when=(this.zeroFrame+Math.round(at*i))/i;
+        if(when+slice.duration-offset<this.ctx.currentTime)continue;
+        this.play(slice,Math.max(when,this.ctx.currentTime),1,offset+Math.max(0,this.ctx.currentTime-when));
+      }
+    }
   }
   strike({note:e},n=this.ctx.currentTime){
     if(this.original)return;
