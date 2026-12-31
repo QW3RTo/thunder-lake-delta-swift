@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="css/menu-poster.css">
 <link rel="stylesheet" href="css/effects.css">
 <link rel="stylesheet" href="css/club-maps.css">
+<link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/equipment-shop.css">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -29,6 +31,7 @@
 <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5L8 12 15 19"/></symbol>
 <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12H6L10 3 14 21 17 12H22"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></symbol>
+<symbol id="careerIcon" viewBox="0 0 24 24"><path d="M3 18L5.5 7L12 12L18.5 7L21 18Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="4" y1="21" x2="20" y2="21" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="win" viewBox="0 0 24 24"><path d="M7 3H17V8C17 16 7 16 7 8Z M7 5H3Q3 12 8 11 M17 5H21Q21 12 16 11 M12 14V19 M8 20H16"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></symbol>
 <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 10H10V4 M14 4V10H20 M20 14H14V20 M10 20V14H4"/></symbol>
@@ -107,7 +110,7 @@
    </div>
    <button id="player" aria-label="Player profile">
      <svg class="avatar" aria-hidden="true"><use href="#deejay"/></svg>
-     <span id="identity"><b id="nickname">PLAYER</b><span id="levelRow"><b id="level">LVL 1</b><i><i id="levelFill"></i></i></span><span id="fameRow"><svg class="icon"><use href="#fameIcon"/></svg><b id="fame">0</b> FAME</span></span>
+     <span id="identity"><b id="nickname">PLAYER</b><span id="levelRow"><b id="level">LVL 1</b><i><i id="levelFill"></i></i></span><span id="fameRow"><svg class="icon"><use href="#fameIcon"/></svg><b id="fame">0</b> FAME</span><span id="careerPill"></span></span>
    </button>
    <div id="wallet">
      <button id="creditButton" class="money"><svg class="icon"><use href="#pulseIcon"/></svg><span id="credits">0</span><i></i></button>
@@ -124,6 +127,7 @@
      <button id="menuPlay" class="slice"><svg class="icon"><use href="#playSolid"/></svg><span>PLAY</span><strong id="onDeck"><b id="cueTitle"></b><small id="cueBpm"></small></strong></button>
      <button id="openLibrary" class="slice"><svg class="icon"><use href="#notesIcon"/></svg><span>MUSIC LIBRARY</span></button>
      <button id="openStore" class="slice"><svg class="icon"><use href="#cartIcon"/></svg><span>STORE</span><b id="readyCount" hidden></b></button>
+     <button id="openCareer" class="slice"><svg class="icon"><use href="#careerIcon"/></svg><span>CAREER</span><strong id="careerBtnMeta"><b id="careerBtnRank">BEDROOM DJ</b><small id="careerBtnPct">RANK 1/10</small></strong></button>
      <button id="openRanks" class="slice"><svg class="icon"><use href="#rankIcon"/></svg><span>LEADERBOARDS</span></button>
    </nav>
    <div id="news" role="group" aria-label="Highlights">
@@ -158,11 +162,12 @@
                </g>
                <path fill="#ff503c" d="M16 45L19 44L24 59L21 60Z M80 45L77 44L72 59L75 60Z M11 90L31 82L42 102L27 86Z M85 90L65 82L54 102L69 86Z"/>
              </svg>
-             <div><strong id="passName"></strong><b id="profileLV"></b><span><svg class="icon"><use href="#fameIcon"/></svg><span id="profileXP"></span></span><div class="xpTrack"><i></i></div></div>
+             <div><strong id="passName"></strong><div id="passRank"></div><b id="profileLV"></b><span><svg class="icon"><use href="#fameIcon"/></svg><span id="profileXP"></span></span><div class="xpTrack"><i></i></div></div>
            </div>
            <div id="collection"></div>
            <div class="passStrip" aria-hidden="true"><i></i><svg class="icon"><use href="#world"/></svg></div>
          </div>
+         <button id="openCareerFromProfile" type="button"></button>
          <button id="careerGoal" type="button"></button>
          <div id="careerChallenges" class="careerChallenges" aria-label="DJ challenges">
            <div><span>PERFECT HITS</span><strong id="challengePerfect"></strong><i><b id="challengePerfectFill"></b></i></div>
@@ -182,7 +187,17 @@
      <div id="shopPanel" hidden>
        <div id="shopBalance">
          <span><svg class="icon"><use href="#fameIcon"/></svg><b id="shopFame"></b> FAME</span>
+         <div id="shopPowerBadge" aria-label="Overall gear power rating"><span class="pwrBolt">⚡</span><span>PWR</span><b id="shopPowerVal">230</b><span class="pwrMult" id="shopMultVal">CR ×1.00</span></div>
+         <button id="openLoadoutsBtn" type="button" aria-expanded="false">★ SETUPS (<span id="loadoutCount">0</span>/6)</button>
          <button id="storeDaily" aria-label="Credits and daily rewards"><svg class="icon"><use href="#pulseIcon"/></svg><b id="shopCredits"></b> CREDITS <i>+</i></button>
+       </div>
+       <div id="loadoutsDrawer" hidden>
+         <div class="ldHead"><strong>DJ SETUP PRESETS</strong><small>Save &amp; swap full gear + FX rigs</small></div>
+         <form id="loadoutForm" class="ldForm">
+           <input id="loadoutName" maxlength="18" placeholder="Setup name (e.g. Festival Rig)" autocomplete="off">
+           <button type="submit">SAVE RIG</button>
+         </form>
+         <div id="loadoutsList"></div>
        </div>
        <nav id="categories" aria-label="Store categories">
          <button data-category="track"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.1"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12A6.5 6.5 0 0 1 12 18.5"/></svg>TRACKS</button>
@@ -196,7 +211,11 @@
        <div id="shelf">
          <div id="display">
            <div id="preview">
+             <div class="preview3dGrid" aria-hidden="true"></div>
+             <div class="preview3dRing" aria-hidden="true"></div>
+             <span id="rarityBadge">COMMON</span>
              <canvas id="sampleArt" width="440" height="260" aria-hidden="true"></canvas>
+             <span id="previewDragHint" aria-hidden="true">360° DRAG</span>
              <i id="caseShine" aria-hidden="true"></i>
              <span id="serial"></span>
              <button id="prevProduct" aria-label="Previous item"><svg class="icon"><use href="#prev"/></svg></button>
@@ -207,6 +226,8 @@
              <div class="productHeading"><h3 id="productTitle"></h3><span id="productStatus"></span></div>
              <div id="productInfo"></div>
              <div id="productStats"></div>
+             <div id="gearCompare" hidden></div>
+             <div id="multPreview" hidden></div>
              <div id="progressBar"><i></i></div>
            </div>
            <button id="shopAction" class="primary"></button>
@@ -350,6 +371,7 @@
          <button class="link" id="rewardStore">VISIT STORE</button>
        </div>
      </div>
+        <div id="careerPanel" hidden></div>
    </div>
  </section>
  <section hidden id="home" class="screen" aria-label="Track selection">
@@ -437,6 +459,7 @@
    <button id="pause" class="circle" aria-label="Pause"><svg class="icon"><use href="#pausePic"/></svg></button>
   </div>
   <div id="modeLabel"></div>
+  <div id="hudRank" aria-label="Career rank"></div>
   <div id="liveAccuracy"><span>ACCURACY</span><strong id="accuracyNow">—</strong><span id="accuracyGoal"></span></div>
   <div id="judge">
    <div id="comboBox"><span id="combo">4</span></div>
@@ -639,7 +662,7 @@
     <div id="breakdown"></div>
    </div>
    <div class="receipt">
-    <div id="endtip"></div><div id="earned" hidden></div><div id="boothEarned" hidden></div><div id="styleEarned" hidden></div><div id="boosterEarned" hidden></div>
+    <div id="endtip"></div><div id="earned" hidden></div><div id="boothEarned" hidden></div><div id="styleEarned" hidden></div><div id="boosterEarned" hidden></div><div id="careerEarned" hidden></div><button id="careerProgressCard" type="button" hidden></button>
     <div id="trophyAward" class="trophyAward" hidden>
       <span>TRACK TROPHIES</span>
       <div class="trackTrophies" aria-label="Track trophies">

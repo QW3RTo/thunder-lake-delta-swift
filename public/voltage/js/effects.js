@@ -63,6 +63,8 @@
     const boothCredits = Math.round(award.boothCredits || 0);
     const styleBonus = Math.round(award.styleBonus || 0);
     const styleCredits = Math.round(award.styleCredits || 0);
+    const careerBonus = Math.round(award.careerBonus || 0);
+    const careerCredits = Math.round(award.careerCredits || 0);
     const boosterCredits = Math.max(0, Number(award.boosterCredits) || 0);
     const boosterLines = Array.isArray(award.boosterLines) ? award.boosterLines : [];
     const xpBoosted = !!award.xpBoosted;
@@ -113,6 +115,9 @@
               : '') +
             (styleBonus > 0
               ? '<span class="vx-style-line">STYLE BONUS +' + styleBonus + '% → +' + fmt(styleCredits) + ' CR</span>'
+              : '') +
+            (careerBonus > 0
+              ? '<span class="vx-style-line">CAREER PERK +' + careerBonus + '% → +' + fmt(careerCredits) + ' CR</span>'
               : '') +
             (boosterCredits > 0
               ? '<span class="vx-booster-line">BOOSTER +' + fmt(boosterCredits) + ' CR' + (boosterLines.length ? ' · ' + boosterLines.slice(0, 2).join(' · ') : '') + '</span>'
@@ -225,7 +230,12 @@
       for (const id of timers) clearTimeout(id);
       window.removeEventListener("keydown", onKey, true);
       el.classList.add("closing");
-      window.setTimeout(() => el.remove(), 290);
+      window.setTimeout(() => {
+        el.remove();
+        if (Array.isArray(award.careerRankUps) && award.careerRankUps.length) {
+          showCareerRankUp(award.careerRankUps, { reduce: reduced, flashes: detail?.flashes ?? 100 });
+        }
+      }, 290);
       if (activeVictory && activeVictory.el === el) activeVictory = null;
     };
 
@@ -358,6 +368,81 @@
     if (!reduced) after(180, () => addConfetti(false));
     rafId = requestAnimationFrame(tick);
   };
+
+  // === Big DJ Career Rank-Up Celebration Overlay ===
+  const showCareerRankUp = (rankUps, opts = {}) => {
+    if (!Array.isArray(rankUps) || !rankUps.length) return;
+    const reduced = isReduced(opts);
+    let idx = 0;
+    const showNext = () => {
+      if (idx >= rankUps.length) return;
+      const rk = rankUps[idx++];
+      const overlay = document.createElement("div");
+      overlay.className = "cru-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Career Rank Up: " + rk.name);
+      overlay.style.setProperty("--rk-col", rk.color || "#ffd166");
+      overlay.style.setProperty("--rk-glow", rk.glow || "rgba(255,209,102,0.55)");
+
+      const rewItems = [];
+      let delay = 0.28;
+      const pushRew = (txt) => {
+        rewItems.push('<span class="cru-rewItem" style="--d:' + delay.toFixed(2) + 's">' + txt + '</span>');
+        delay += 0.1;
+      };
+      if (rk.rewards?.credits > 0) pushRew("+" + fmt(rk.rewards.credits) + " CREDITS");
+      if (rk.rewards?.gems > 0) pushRew("+" + fmt(rk.rewards.gems) + " GEMS");
+      if (rk.rewards?.title) pushRew("TITLE: " + rk.rewards.title);
+      if (rk.rewards?.cosmetic?.label) pushRew("★ " + rk.rewards.cosmetic.label);
+      if (rk.rewards?.booster?.label) pushRew("⚡ " + rk.rewards.booster.label);
+      if (rk.perk?.label) pushRew("PERK: " + rk.perk.label);
+
+      overlay.innerHTML =
+        (reduced ? "" : '<div class="cru-shockwave"></div><div class="cru-shockwave w2"></div>') +
+        '<div class="cru-card">' +
+          '<div class="cru-kicker">CAREER RANK UP!</div>' +
+          '<div class="cru-emblemWrap">' + (rk.emblemHtml || "") + '</div>' +
+          '<div class="cru-rankNum">RANK ' + rk.id + ' OF 10</div>' +
+          '<h2 class="cru-rankName">' + rk.name + '</h2>' +
+          '<p class="cru-flavor">' + (rk.flavor || "") + '</p>' +
+          '<div class="cru-rewards">' + rewItems.join("") + '</div>' +
+          '<div class="cru-actions">' +
+            '<button type="button" class="cru-btn" data-act="career">VIEW CAREER</button>' +
+            '<button type="button" class="cru-btn primary" data-act="next">' + (idx < rankUps.length ? "NEXT RANK" : "CONTINUE") + '</button>' +
+          '</div>' +
+        '</div>';
+
+      let done = false;
+      const dismiss = (openCareer) => {
+        if (done) return;
+        done = true;
+        window.removeEventListener("keydown", onKey, true);
+        overlay.classList.add("closing");
+        window.setTimeout(() => {
+          overlay.remove();
+          if (openCareer) window.dispatchEvent(new CustomEvent("voltage:openCareer"));
+          else showNext();
+        }, 260);
+      };
+      const onKey = (ev) => {
+        if (ev.code === "Space" || ev.code === "Enter" || ev.code === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          dismiss(false);
+        }
+      };
+      window.addEventListener("keydown", onKey, true);
+      overlay.querySelector('[data-act="next"]').addEventListener("click", (ev) => { ev.stopPropagation(); dismiss(false); });
+      overlay.querySelector('[data-act="career"]').addEventListener("click", (ev) => { ev.stopPropagation(); dismiss(true); });
+      overlay.addEventListener("click", (ev) => { if (ev.target === overlay) dismiss(false); });
+
+      document.body.append(overlay);
+      addConfetti(reduced);
+    };
+    showNext();
+  };
+  window.__voltageShowCareerRankUp = showCareerRankUp;
 
   // === Home Screen Retro Pixel EXP Bar Return Animation ===
   const playHomeXpAnimation = () => {

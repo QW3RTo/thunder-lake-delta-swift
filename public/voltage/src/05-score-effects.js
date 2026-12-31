@@ -439,7 +439,18 @@ var Un=class{
     for(let p0 of permBoosters)this.permUpgrades[p0.id]=permLevel(pRaw,p0.id);
     this.dailyStreak=Math.max(0,Math.min(7,ue(n.dailyStreak)));
     let a=Array.isArray(n.runs)?n.runs:[];
-    this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
+    this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})));
+    this.career=careerMigrate(this,n.career);
+    let rawLd=Array.isArray(n.loadouts)?n.loadouts:[];
+    this.loadouts=rawLd.filter(x=>x&&typeof x==="object"&&typeof x.id==="string"&&typeof x.name==="string").slice(0,6).map(x=>({
+      id:x.id,name:x.name.slice(0,18),
+      deck:this.owns(x.deck)?x.deck:this.deck,
+      hand:this.owns(x.hand)?x.hand:this.hand,
+      equipped:this.owns(x.equipped)?x.equipped:this.equipped,
+      tapFx:this.ownedTapFx.includes(x.tapFx)?x.tapFx:this.tapFx,
+      handFx:this.ownedHandFx.includes(x.handFx)?x.handFx:this.handFx
+    }));
+    this.seenUnlocked=Array.isArray(n.seenUnlocked)?n.seenUnlocked.filter(x=>typeof x==="string"):Rn.filter(o=>Zt(this,o)!=="locked").map(o=>o.id);
   }
   #e(){
     try{
@@ -460,12 +471,21 @@ var Un=class{
   get canClaim(){
     return this.claimed!==$s()
   }
+  get careerRank(){
+    return Math.max(1,Math.min(CAREER_RANKS.length,ue(this.career?.rank)||1))
+  }
+  get careerInfo(){
+    return CAREER_RANKS[this.careerRank-1]
+  }
+  get careerPerk(){
+    return careerPerk(this.careerRank)
+  }
   rename(e){
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1,shieldsUsed:su=0}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,careerBonus:0,careerCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{},careerRankBefore:this.careerRank,careerRankAfter:this.careerRank,careerRankUps:[],careerDelta:"",careerProgress:null};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -484,9 +504,11 @@ var Un=class{
     let firstClearBase=35+fcLvl*35;
     let rawBase=Math.round((o+(firstClear?firstClearBase:0))*1.25);
     let baseCredits=Math.round(rawBase*trackMult*diffMult);
+    let beforeCareerStats=careerStats(this),rankBefore=this.careerRank,cPerk=this.careerPerk;
     let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
     let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
-    let subtotal=baseCredits+boothCredits+styleCredits;
+    let careerBonus=cPerk.creditPct||0,careerCredits=Math.round(baseCredits*careerBonus/100);
+    let subtotal=baseCredits+boothCredits+styleCredits+careerCredits;
 
     // Permanent & consumable money boosters
     let boosterCredits=0,boosterLines=[],xpBoosted=!1,luckyHit=!1,shieldUsed=!1;
@@ -539,9 +561,10 @@ var Un=class{
     }
 
     let r=subtotal+boosterCredits;
-    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
+    let fameGain=Math.round(o*(1+(cPerk.famePct||0)/100));
+    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+fameGain);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1));
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1)*(1+(cPerk.xpPct||0)/100));
     if(boosterCount(this.boosters,"xp_boost")>0){
       this.boosters.xp_boost--;
       xpGain*=2;
@@ -549,7 +572,44 @@ var Un=class{
     }
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    this.fame+=fameGain,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs);
+    // Update DJ Career stats & check for rank-ups
+    this.career=this.career||careerMigrate(this,null);
+    this.career.setsCompleted=ue(this.career.setsCompleted)+1;
+    if(d==="Normal"||d==="Hard")this.career.normalOrHardClears=ue(this.career.normalOrHardClears)+1;
+    if(d==="Hard")this.career.hardClears=ue(this.career.hardClears)+1;
+    if(Pn(s)>=.85)this.career.highAccSets=ue(this.career.highAccSets)+1;
+    this.career.totalCreditsEarned=ue(this.career.totalCreditsEarned)+r;
+    let newRank=careerComputeEarnedRank(this),careerRankUps=[];
+    if(newRank>rankBefore){
+      for(let rkId=rankBefore+1;rkId<=newRank;rkId++){
+        let rk=CAREER_RANKS[rkId-1],rw=rk.rewards;
+        if(rw.credits>0)this.credits+=rw.credits;
+        if(rw.gems>0)this.gems+=rw.gems;
+        if(rw.title){
+          if(!this.career.unlockedTitles.includes(rw.title))this.career.unlockedTitles.push(rw.title);
+          this.career.activeTitle=rw.title;
+        }
+        if(rw.booster){
+          let bDef=consumableBoosters.find(x=>x.id===rw.booster.id);
+          if(bDef)this.boosters[bDef.id]=Math.min(bDef.max,boosterCount(this.boosters,bDef.id)+rw.booster.count);
+        }
+        if(rw.cosmetic){
+          if(rw.cosmetic.kind==="hand"){
+            if(!this.ownedHandFx.includes(rw.cosmetic.id))this.ownedHandFx.push(rw.cosmetic.id);
+          }else if(rw.cosmetic.kind==="tap"){
+            if(!this.ownedTapFx.includes(rw.cosmetic.id))this.ownedTapFx.push(rw.cosmetic.id);
+          }
+        }
+        careerRankUps.push({id:rk.id,name:rk.name,color:rk.color,glow:rk.glow,flavor:rk.flavor,rewards:rw,perk:rk.perk,emblemHtml:careerEmblemSvg(rk.id,"lg")});
+      }
+      this.career.rank=newRank;
+    }
+    let afterCareerStats=careerStats(this);
+    let nextCareerRank=CAREER_RANKS[this.career.rank]||null;
+    let careerProg=nextCareerRank?careerRankProgress(this,nextCareerRank.id):{rank:CAREER_RANKS[CAREER_RANKS.length-1],met:true,overallPct:100,items:[]};
+    let careerDelta=careerDeltaSummary(beforeCareerStats,afterCareerStats,nextCareerRank);
+    return this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,careerBonus,careerCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:fameGain,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})},careerRankBefore:rankBefore,careerRankAfter:this.career.rank,careerRankUps,careerDelta,careerProgress:{rankId:careerProg.rank.id,rankName:careerProg.rank.name,color:careerProg.rank.color,glow:careerProg.rank.glow,overallPct:careerProg.overallPct,isMax:!nextCareerRank}}
   }
   claim(){
     this.refresh();
@@ -650,5 +710,50 @@ var Un=class{
     else this.tapFx=id;
     this.#e();
     return true;
+  }
+  saveLoadout(name){
+    this.refresh();
+    let clean=String(name||"").trim().slice(0,18);
+    if(!clean)clean="SETUP "+(this.loadouts.length+1);
+    if(this.loadouts.length>=6)return null;
+    let entry={
+      id:"ld_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,5),
+      name:clean,
+      deck:this.deck,
+      hand:this.hand,
+      equipped:this.equipped,
+      tapFx:this.tapFx,
+      handFx:this.handFx
+    };
+    this.loadouts.push(entry);
+    this.#e();
+    return entry;
+  }
+  loadLoadout(id){
+    this.refresh();
+    let entry=this.loadouts.find(x=>x.id===id);
+    if(!entry)return false;
+    if(this.owns(entry.deck))this.deck=entry.deck;
+    if(this.owns(entry.hand))this.hand=entry.hand;
+    if(this.owns(entry.equipped))this.equipped=entry.equipped;
+    if(this.ownedTapFx.includes(entry.tapFx))this.tapFx=entry.tapFx;
+    if(this.ownedHandFx.includes(entry.handFx))this.handFx=entry.handFx;
+    this.#e();
+    return true;
+  }
+  deleteLoadout(id){
+    this.refresh();
+    let before=this.loadouts.length;
+    this.loadouts=this.loadouts.filter(x=>x.id!==id);
+    if(this.loadouts.length===before)return false;
+    this.#e();
+    return true;
+  }
+  markUnlockedSeen(id){
+    this.refresh();
+    if(!this.seenUnlocked.includes(id)){
+      this.seenUnlocked.push(id);
+      this.#e();
+    }
   }
 };
