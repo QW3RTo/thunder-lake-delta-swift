@@ -125,7 +125,7 @@ function Ja(t,e,n){
 function Va(t,e,n,s,a,o,i,r,l,c){
   let{at:f,padHeight:d}=e,u=e.padWidth/z;
   if(n){
-    let p=n.set.beat*(e.tall?3.85:4.15),S=b=>{
+    let p=n.set.beat*(e.tall?3.85:4.15)/(H?.noteSpeed||1),S=b=>{
       let m=1+(s-b)/p;
       return m>1?1+1.18*(m-1):R(m)**1.17
     };

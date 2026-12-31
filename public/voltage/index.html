@@ -159,6 +159,11 @@
            <div class="passStrip" aria-hidden="true"><i></i><svg class="icon"><use href="#world"/></svg></div>
          </div>
          <button id="careerGoal" type="button"></button>
+         <div id="careerChallenges" class="careerChallenges" aria-label="DJ challenges">
+           <div><span>PERFECT HITS</span><strong id="challengePerfect"></strong><i><b id="challengePerfectFill"></b></i></div>
+           <div><span>FULL COMBOS</span><strong id="challengeCombos"></strong><i><b id="challengeCombosFill"></b></i></div>
+           <div><span>TRACK TROPHIES</span><strong id="challengeTrophies"></strong><i><b id="challengeTrophiesFill"></b></i></div>
+         </div>
        </div>
        <div class="passEditor">
          <p id="careerNote">Earn fame and credits at 60% accuracy or higher. Each track pays 35 extra credits on your first clear.</p>
@@ -433,6 +438,12 @@
     <label class="row">Camera motion<input id="camera" type="checkbox" role="switch"></label>
     <label class="row">Fisheye<select id="lens"><option value="0">Off</option><option value="30">Soft</option><option value="65">Wide</option><option value="100">Max</option></select></label>
     <label class="row">Show intro<input id="cinema" type="checkbox" role="switch"></label>
+     <label class="row">Effect volume <output id="sfxValue"></output><input id="sfx" type="range" min="0" max="100" step="5"></label>
+     <label class="row">Note speed<select id="noteSpeed"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Expert</option></select></label>
+     <label class="row">Touch pads<select id="padSize"><option value="compact">Compact</option><option value="comfort">Comfort</option><option value="large">Large</option></select></label>
+     <label class="row">Hit feedback<select id="hitFlash"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Full</option></select></label>
+     <label class="row">Pause when hidden<input id="autoPause" type="checkbox" role="switch" checked></label>
+     <label class="row">Mobile vibration<input id="haptics" type="checkbox" role="switch" checked></label>
    </div>
    <button id="settingsDone" class="primary"><svg viewBox="0 0 24 24" class="icon"><path d="m4 12 5 5L20 6"/></svg>DONE</button>
   </div>
@@ -484,6 +495,8 @@
      <div><strong id="percent"></strong><small>ACCURACY</small></div>
      <div><strong id="streak"></strong><small>BEST COMBO</small></div>
     </div>
+    <div id="rankBreakdown"><span id="rankGrade"></span><i><b id="rankFill"></b></i></div>
+    <div id="timingStats" aria-label="Timing distribution"></div>
     <div id="breakdown"></div>
    </div>
    <div class="receipt">

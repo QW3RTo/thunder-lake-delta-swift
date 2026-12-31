@@ -6794,9 +6794,80 @@ input[role='switch'] {
 }
 .opening #judge,.opening #tip,.opening #pause{visibility:hidden}
 #settings .card {max-height:88cqh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
-#settings .switches {grid-template-rows:repeat(7,auto)}
+#settings .switches {grid-template-rows:repeat(13,auto)}
 #settings .row {height:2.33em;min-height:32px}
 #settings .switches * {touch-action:pan-y}
+#settings #sfx {
+  width: min(11em, 34%);
+  accent-color: #ff4a31;
+}
+#stage[data-pad-size="compact"] #hands { --pads: 58%; }
+#stage[data-pad-size="comfort"] #hands { --pads: 68%; }
+#stage[data-pad-size="large"] #hands { --pads: 88%; }
+#stage[data-pad-size="large"] #hands button {
+  min-height: 8cqh;
+}
+@media (pointer: coarse) {
+  #stage[data-pad-size="compact"] #hands { --pads: 70%; }
+  #stage[data-pad-size="comfort"] #hands { --pads: 82%; }
+  #stage[data-pad-size="large"] #hands { --pads: 96%; }
+  #hands button:after { inset: -2.5cqh -0.15em -3cqh; }
+}
+#rankBreakdown {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0.55em 0 0.35em;
+  color: #ffd8ca;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+}
+#rankBreakdown i,
+.careerChallenges i {
+  height: 3px;
+  display: block;
+  overflow: hidden;
+  background: #ffd4c327;
+}
+#rankBreakdown i b,
+.careerChallenges i b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ff241b, #ffd7b6);
+  box-shadow: 0 0 8px #ff241b;
+  transition: width 400ms ease;
+}
+#timingStats {
+  display: flex;
+  justify-content: center;
+  gap: 1.25em;
+  margin: 0.42em 0 0.55em;
+  color: #cbb4aa;
+  font-size: 0.66em;
+  letter-spacing: 0.075em;
+}
+#timingStats b { color: #fff1e7; }
+.careerChallenges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55em;
+  margin-top: 0.8em;
+}
+.careerChallenges div {
+  min-height: 4.6em;
+  display: grid;
+  align-content: center;
+  gap: 0.45em;
+  padding: 0.65em;
+  border: 1px solid #ffd4c32b;
+  background: #080407a8;
+  font-size: 0.72em;
+  letter-spacing: 0.075em;
+}
+.careerChallenges span { color: #cbb4aa; }
+.careerChallenges strong { color: #fff1e7; font-size: 1.15em; }
 @media(min-aspect-ratio:11/10){#settings .row{height:2em;min-height:27px}}
 #difficulty {
   display:flex;
