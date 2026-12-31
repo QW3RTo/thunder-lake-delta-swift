@@ -569,6 +569,92 @@ I("haptics").onchange=t=>{
     fe("Settings reset to defaults");
   };
 })();
+// Keep touch scrolling over settings sliders from changing their values.
+(function(){
+  const body=I("settingsBody");
+  if(!body)return;
+  let gesture=null;
+  const range=t=>t instanceof HTMLInputElement&&t.type==="range"&&body.contains(t)?t:null;
+  const emit=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true}));
+  function setValue(g,x){
+    const el=g.el,r=el.getBoundingClientRect();
+    const thumb=Math.min(r.width,1.35*parseFloat(getComputedStyle(el).fontSize||"16"));
+    const travel=Math.max(1,r.width-thumb);
+    const fraction=Math.max(0,Math.min(1,(x+g.offset-r.left-thumb/2)/travel));
+    el.value=String(g.min+fraction*(g.max-g.min));
+    if(el.value!==g.last){
+      g.last=el.value;
+      emit(el,"input");
+    }
+  }
+  window.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="touch"){gesture=null;return;}
+    gesture=null;
+    const el=range(e.target);
+    if(!el||el.disabled)return;
+    const r=el.getBoundingClientRect();
+    const min=Number(el.min||0),max=Number(el.max||100);
+    const thumb=Math.min(r.width,1.35*parseFloat(getComputedStyle(el).fontSize||"16"));
+    const center=r.left+thumb/2+(Number(el.value)-min)/(max-min||1)*Math.max(1,r.width-thumb);
+    gesture={el,pointer:e.pointerId,x:e.clientX,y:e.clientY,min,max,
+      offset:Math.abs(e.clientX-center)<=thumb/2+4?center-e.clientX:0,
+      value:el.value,last:el.value,mode:"pending",ended:false};
+  },true);
+  const finish=g=>setTimeout(()=>{if(gesture===g)gesture=null;},500);
+  window.addEventListener("touchstart",e=>{
+    if(gesture&&e.touches.length>1&&!gesture.ended)gesture.mode="scroll";
+  },{capture:true,passive:true});
+  function move(e){
+    const g=gesture;
+    if(!g||g.ended)return;
+    const t=e.touches[0];
+    if(!t)return;
+    if(e.touches.length>1){g.mode="scroll";return;}
+    const dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(g.mode==="pending"){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      g.mode=Math.abs(dx)>Math.abs(dy)*1.2?"adjust":"scroll";
+    }
+    if(g.mode==="adjust")setValue(g,t.clientX);
+  }
+  window.addEventListener("touchmove",move,{capture:true,passive:true});
+  window.addEventListener("touchend",e=>{
+    const g=gesture;
+    if(!g||g.ended)return;
+    const t=e.changedTouches[0];
+    if(t&&g.mode==="pending"){
+      const dx=t.clientX-g.x,dy=t.clientY-g.y;
+      if(Math.max(Math.abs(dx),Math.abs(dy))>=8)
+        g.mode=Math.abs(dx)>Math.abs(dy)*1.2?"adjust":"scroll";
+    }
+    if(t&&(g.mode==="adjust"||g.mode==="pending")){
+      setValue(g,t.clientX);
+      if(g.last!==g.value)emit(g.el,"change");
+    }else if(g.mode==="scroll"){
+      if(g.last!==g.value)emit(g.el,"change");
+      else g.el.value=g.value;
+    }
+    g.ended=true;
+    finish(g);
+  },{capture:true,passive:true});
+  window.addEventListener("touchcancel",()=>{
+    if(gesture&&!gesture.ended){
+      if(gesture.last===gesture.value)gesture.el.value=gesture.value;
+      else emit(gesture.el,"change");
+      gesture.mode="scroll";
+      gesture.ended=true;
+      finish(gesture);
+    }
+  },{capture:true,passive:true});
+  for(const type of ["input","change"])window.addEventListener(type,e=>{
+    const g=gesture;
+    if(g&&e.isTrusted&&e.target===g.el){
+      g.el.value=g.last;
+      e.stopImmediatePropagation();
+    }
+  },true);
+  window.addEventListener("keydown",()=>{gesture=null;},true);
+})();
 I("sound").onclick=async()=>{
   if(Ct&&St(),H.muted=!H.muted,!H.muted&&!H.volume&&(H.volume=94),Dt(),!H.muted)try{
     await c0(),q0(.32)
