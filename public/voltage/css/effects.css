@@ -1222,3 +1222,76 @@ html[data-pixel='high'] #stage::after {
   color: #ffe27a;
   text-shadow: 0 0 10px rgba(255, 214, 92, 0.45);
 }
+
+/* === Settings touch scrolling === */
+/* Override the earlier vertical-only rule on #settings .card * for the tab bar. */
+#settings .card #settingsTabs,
+#settings .card #settingsTabs * {
+  touch-action: pan-x;
+}
+#settings .card #settingsTabs {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+}
+#settings .card #settingsBody {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+/* Vertical drags scroll, even when they start on a slider.
+   Horizontal drags on range inputs still adjust the value. */
+#settings .card #settingsBody,
+#settings .card #settingsBody *,
+#settings .card #settingsBody input[type='range'],
+#settings .card .setFooter,
+#settings .card .setFooter * {
+  touch-action: pan-y;
+}
+#settings .card #settingsBody .setTabPanel > * {
+  flex-shrink: 0;
+}
+#settings .card #settingsTabs button {
+  flex: 0 0 auto;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 900px) and (max-height: 500px) {
+  #settings .card #settingsTabs {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Leave more room for settings on short landscape phones. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  #settings .card.megaSettingsCard {
+    max-height: 96vh !important;
+    max-height: 96dvh !important;
+    padding: 8px 14px !important;
+    gap: 5px !important;
+  }
+  #settings .card.megaSettingsCard .mixHead {
+    padding-right: 0;
+    min-height: 0;
+  }
+  #settings .card.megaSettingsCard .mixHead h2 {
+    margin: 0;
+  }
+  #settings .card #settingsTabs button {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  #settings .card.megaSettingsCard .setFooter {
+    padding-top: 5px;
+  }
+  #settings .card.megaSettingsCard .setFooter button {
+    height: 36px;
+    min-height: 36px;
+    margin: 0;
+  }
+}
