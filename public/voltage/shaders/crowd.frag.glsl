@@ -28,13 +28,14 @@ void main(){
  vec3 n=normalize(N);
  float h=sin(V.x*.022+light.z)*.5+.5;
  vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));
- float rim=pow(1.-clamp(n.z,0.,1.),1.85);
- float back=pow(max(0.,dot(n,src)),1.3);
+ float rim=pow(1.-clamp(n.z,0.,1.),1.35);
+ float topRim=pow(max(0.,n.y),1.45)*(.45+.55*rim);
+ float back=pow(max(0.,dot(n,src)),1.15);
  float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));
- vec3 lightCol=vec3(1.,.12,.05)+vec3(.32,.50,.44)*light.y;
- float wash=max(.42,light.x)+.85*light.y+.32*h;
- float brightness=.2+.8*kind;
- float red=(.018+rim*.26+back*.98+side*side*.35)*wash*brightness;
+ vec3 lightCol=vec3(1.,.18,.08)+vec3(.34,.48,.40)*light.y;
+ float wash=max(.58,light.x)+.88*light.y+.36*h;
+ float brightness=.36+.74*kind;
+ float red=(.055+rim*.52+topRim*.68+back*1.08+side*side*.45)*wash*brightness;
  // Moving rim of reflected stage light across the crowd silhouettes.
  vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);
  // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.
@@ -53,7 +54,9 @@ void main(){
  // Warm upward firelight from crowd flame jets & spark fountains.
  float fireUp=max(0.,dot(n,normalize(vec3(sin(V.x*.05)*0.4,-.45,.8))))*pyroHeat;
  vec3 fireCol=vec3(1.,.48,.12)*fireUp*(.55+.55*rim)+vec3(1.,.74,.32)*pyroHeat*rim*.42;
- vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge+fireCol;
+ // Crisp crimson-amber stage backlight around heads, shoulders and raised hands (PS2 look preserved)
+ vec3 stageRim=vec3(1.,.38,.20)*topRim*(.46+.52*wash)+vec3(1.,.64,.40)*pow(rim,1.85)*(.42+.46*wash)*kind;
+ vec3 col=vec3(.068,.020,.024)+red*lightCol+vec3(.048,.015,.008)*kind+edge+stageRim+fireCol;
  // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.
  float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));
  vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;

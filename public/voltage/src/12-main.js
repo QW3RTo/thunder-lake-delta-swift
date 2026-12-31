@@ -137,6 +137,8 @@ function Ya(t,e){
   }
   ct.grade(e),e.tail&&e.n&&lt.strike(e.side,!0,e.n);
   if(e.n&&e.side!=null)lt.shatter(e.side,e.n);
+  if(e.side!=null&&e.n!=null)lt.popup(e.side,e.n,$n[e.n]||0);
+  if(e.side!=null&&e.n!=null)lt.popup(e.side,e.n,$n[e.n]||0);
 }
 function V0(){
   ct&&gt&&gt.pump(ct)
@@ -245,10 +247,23 @@ function ho(){
   let{record:t,bpm:e}=nt.set;
   t0=null,St(),F(I("failTrack"),t.title+"  /  "+e+" BPM"),F(I("failAccuracy"),N0(nt.livePrecision)),F(I("failTarget"),wt+"%"),F(I("failTip"),Da(nt)),kt("gameOver")
 }
+var lastAccText="",shownScore=0,scoreBumpT=0;
 function Oa(t){
   if(gt)return;
   let e=!t.set.practice&&t.events.length>0&&t.livePrecision<wt/100;
-  I("liveAccuracy").classList.toggle("below",e),F(I("accuracyNow"),t.events.length?N0(t.livePrecision):"\u2014"),F(I("accuracyGoal"),t.set.practice?"":"\xB7 TARGET "+wt+"%")
+  let txt=t.events.length?N0(t.livePrecision):"—";
+  let el=I("liveAccuracy");
+  el.classList.toggle("below",e);
+  if(txt!==lastAccText){
+    lastAccText=txt;
+    F(I("accuracyNow"),txt);
+    if(!H.reduce&&t.events.length>0){
+      el.classList.remove("pulse");
+      void el.offsetWidth;
+      el.classList.add("pulse");
+    }
+  }
+  F(I("accuracyGoal"),t.set.practice?"":"· TARGET "+wt+"%")
 }
 function Ga(){
   if(gt){
@@ -327,7 +342,23 @@ function po(t){
     Ga();
     return
   }
-  lt.draw(t,s,e,hn,H.reduce,null,Yt,H.reduce?null:ct.audioFrame()),F(I("score"),un(s.score)),I("done").style.transform="scaleX("+R(n/s.set.duration)+")";
+  lt.draw(t,s,e,hn,H.reduce,null,Yt,H.reduce?null:ct.audioFrame());
+  if(s.score<shownScore||H.reduce){shownScore=s.score;}
+  else if(shownScore<s.score){
+    let diff=s.score-shownScore;
+    shownScore=diff<8?s.score:shownScore+Math.ceil(diff*.28);
+    if(t-scoreBumpT>110){
+      scoreBumpT=t;
+      let scEl=I("score");
+      scEl.classList.remove("bump");
+      void scEl.offsetWidth;
+      scEl.classList.add("bump");
+    }
+  }
+  F(I("score"),un(shownScore));
+  let prog=R(n/s.set.duration);
+  I("done").style.transform="scaleX("+prog+")";
+  I("progress").style.setProperty("--prog",(prog*100).toFixed(2)+"%");
   let a=I("combo"),o=I("feedback"),i=s.feedback,r=n<Yt-.06,l=!r&&s.dropped!=null&&n<s.set.drop+3.46&&n>=s.set.drop-1e-6,c=i&&e-i.time<.51;
   I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(Boolean)?"FILTER":as(s.set,n)));
   let f=r?n-Math.floor(n):i?e-i.time:1;

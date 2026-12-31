@@ -7350,3 +7350,151 @@ input[role='switch'] {
   78% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-6px); }
 }
+
+
+/* === Notes, HUD, Progress Bar & Judge Polish (notes-hud-polish) === */
+#game #progress {
+  height: max(10px, 1.55 * var(--hud-unit));
+  border: max(1.5px, 0.16cqw) solid rgba(255, 240, 230, 0.92);
+  border-radius: 999px;
+  transform: skewX(-12deg);
+  background: rgba(8, 3, 5, 0.88);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.9),
+    0 0 14px rgba(255, 38, 22, 0.35);
+  overflow: hidden;
+}
+#game #done {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff1618 0%, #ff541e 56%, #ffbf36 90%, #fff4cc 100%);
+  box-shadow:
+    0 0 12px rgba(255, 86, 32, 0.85),
+    0 0 22px rgba(255, 190, 56, 0.45);
+}
+#game #done::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: progSheen 2.4s linear infinite;
+}
+#game #progress::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: var(--prog, 0%);
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: #fff9e6;
+  box-shadow: 0 0 8px #fff5cc, 0 0 16px #ff9e38;
+  opacity: 0.95;
+  pointer-events: none;
+}
+@keyframes progSheen {
+  0% { background-position: 140% 0; }
+  100% { background-position: -120% 0; }
+}
+#stage[data-reduce="true"] #game #done::after {
+  animation: none;
+  opacity: 0.25;
+}
+
+/* Sleek neon Score panel */
+#game #score {
+  font-size: calc(3.2 * var(--hud-unit));
+  letter-spacing: 0.04em;
+  color: #fff6f0;
+  padding: 0.16em 0.52em;
+  border-radius: 0.28em;
+  border: max(1px, 0.13cqw) solid rgba(255, 232, 222, 0.78);
+  background: linear-gradient(180deg, rgba(24, 7, 10, 0.88), rgba(9, 3, 5, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 14px rgba(255, 32, 22, 0.34),
+    0 2px 8px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 0 10px rgba(255, 72, 48, 0.45);
+  transform: skewX(-9deg);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  font-variant-numeric: tabular-nums;
+}
+#game #score.bump {
+  animation: scoreBump 0.18s cubic-bezier(0.16, 1.35, 0.3, 1);
+}
+@keyframes scoreBump {
+  0% { transform: skewX(-9deg) scale(1); }
+  45% { transform: skewX(-9deg) scale(1.07); border-color: #ffd88a; box-shadow: 0 0 18px rgba(255, 190, 72, 0.55); }
+  100% { transform: skewX(-9deg) scale(1); }
+}
+
+/* Compact sleek neon Accuracy / Target badge */
+#liveAccuracy {
+  top: calc(var(--hud-top) + var(--logo-size) * 0.34);
+  right: calc(var(--right) + 2.65cqw + 3.95 * var(--hud-unit));
+  padding: 0.28em 0.72em;
+  border-radius: 0.35em;
+  border: 1px solid rgba(255, 232, 224, 0.52);
+  background: rgba(8, 3, 5, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 10px rgba(255, 36, 26, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+  transform: skewX(-9deg);
+  font-size: max(9.5px, 1.35 * var(--hud-unit));
+}
+#liveAccuracy > span:first-child {
+  display: none;
+}
+#liveAccuracy.below {
+  border-color: rgba(255, 82, 74, 0.85);
+  box-shadow: 0 0 12px rgba(255, 24, 24, 0.45);
+}
+#liveAccuracy.pulse {
+  animation: accPulse 0.24s ease-out;
+}
+@keyframes accPulse {
+  0% { transform: skewX(-9deg) scale(1); }
+  40% { transform: skewX(-9deg) scale(1.06); border-color: rgba(255, 238, 175, 0.9); }
+  100% { transform: skewX(-9deg) scale(1); }
+}
+
+/* Smaller, less obtrusive semi-transparent center combo/judgement */
+#game #judge {
+  top: 37%;
+  width: 12.6cqh;
+  height: 10.8cqh;
+  opacity: 0.82;
+}
+#game #judge canvas {
+  filter: drop-shadow(0 0 0.35cqh rgba(255, 40, 24, 0.52)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+@media (max-aspect-ratio: 11/10) {
+  #game #hud {
+    gap: 2.2cqw;
+  }
+  #game #progress {
+    height: max(11px, 2.55 * var(--hud-unit));
+    margin-right: 0.4cqw;
+  }
+  #game #score {
+    font-size: calc(4.1 * var(--hud-unit));
+    padding: 0.16em 0.44em;
+  }
+  #liveAccuracy {
+    top: calc(var(--hud-top) + 0.42 * var(--logo-size));
+    right: var(--right);
+    font-size: max(9px, 2.55 * var(--hud-unit));
+    padding: 0.26em 0.62em;
+  }
+  #game #judge {
+    top: 40%;
+    width: min(19.2cqw, 9.4cqh);
+    height: 8.6cqh;
+    opacity: 0.82;
+  }
+}

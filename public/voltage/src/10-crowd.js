@@ -43,9 +43,9 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),this.snap=n.getUniformLocation(s,"snap"),this.pyroHeat=n.getUniformLocation(s,"pyroHeat"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
     let a=127,o=()=>(a=Math.imul(a,1664525)+1013904223>>>0)/4294967296;
     this.people=[];
-    for(let i=0;i<3;i++)for(let r=0;r<26;r++){
-      let l=r>=16,c=l?r-16:r,f=i*390+(c+o()*.36)*390/(l?10:16),d=Math.abs(f%390-195)/195,u=(l?32:16)+o()*5+d*(l?6:1),p=l&&c===5;
-      this.people.push({id:r,x:f,base:(l?37:56)+d*d*6+o()*10,h:u,z:l?34+c:-25+c,lead:p,phase:o()*w0,speed:o()*.49+.42,right:o(),left:o(),hair:o(),profile:o()*1.25-.625,edge:d})
+    for(let i=0;i<3;i++)for(let r=0;r<32;r++){
+      let l=r>=18,c=l?r-18:r,f=i*390+(c+o()*.36)*390/(l?14:18),d=Math.abs(f%390-195)/195,u=(l?33:18)+o()*5+d*(l?5:1),p=l&&c===6;
+      this.people.push({id:r,x:f,base:(l?44:60)+d*d*5+o()*9,h:u,z:l?34+c:-22+c,lead:p,phase:o()*w0,speed:o()*.49+.42,right:o(),left:o(),hair:o(),profile:o()*1.25-.625,edge:d})
     }
     e.addEventListener("webglcontextlost",()=>{
       this.gl=null,e.hidden=!0
@@ -66,7 +66,7 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     let T=.14*_t(u+.9)+.09*it(d*1.5),w=xt(x,m*.71*i,.29*i,.12*i),P=pt(o.head,w,i,i,i,m*1.58,T,e.profile,.52,.62);
     if(e.hair>.88)pt(o.hat,P,.39*i,.433*i,.43*i,m,T,e.profile,.18),pt(o.oval,xt(P,.32*i*it(e.profile),-.038*i,.321*i),.43*i,.092*i,.425*i,m,.073,e.profile,.25);else if(pt(o.oval,xt(P,0,-.086*i,-.099*i),.39*i,i*(.58+e.hair*.1),.43*i,m,T,e.profile,.21),e.hair<.33)pt(o.arm,xt(P,i*.07*it(d),-.946*i,-.185*i),.486*i,1.04*i,.393*i,m+.042*_t(d-.39),T,e.profile,.1),r%3===0&&pt(o.oval,xt(P,-.123*i,.28*i,-.083*i),.25*i,.433*i,.211*i,m,0,0,.22);else if(e.hair<.61)for(let L=0;L<6;L++)pt(o.oval,xt(P,i*.25*_t(L),i*.077*it(L),i*.25*it(L)),.186*i,i*(.45+.06*_t(3*L)),.179*i,-.16+it(L)*.45,T,0,.16);
     for(let L of[-1,1]){
-      let h=e.lead&&L===1?.75:(L===1?e.right:e.left)*(l>0?.76:.95),g=it(.46*d+.5*L+r),v=a?.08*a.lift+.09*a.jump+b*.15-.13*a.build:0,K=e.lead&&L===1?.98:R(2.4*(h+.4*s+.09*g+v-.58));
+      let h=e.lead&&L===1?.75:(L===1?e.right:e.left)*(l>0?.76:.95),g=it(.46*d+.5*L+r),v=a?.08*a.lift+.09*a.jump+b*.15-.13*a.build:0,K=e.lead&&L===1?.98:R(2.4*(h+.48*s+.09*g+v-.48));
       if(K<.02)continue;
       let B=xt(x,L*.69*i,0,.01*i),$=it(d+L)*.217+it(u*.5+.52*L)*.068-(e.lead?.17:0),C=L*(2.18-1.88*K+.111*g-.14*b)+$,E=.58*g+.15+b*(.51*R((g+.55)*2)-.25),A=pt(o.arm,B,i*.217,i*1.23,i*.179,C,E,0,.68,.94);
       pt(o.oval,xt(B,0,-.176*i),.22*i,.41*i,.209*i,C,E,0,.29),C=C*.38-L*(.91-.63*K)+$*.85;
