@@ -6569,6 +6569,135 @@ input[role='switch'] {
 #skipSet {position:absolute;z-index:120;right:5%;top:6%;padding:.85em 1.3em;background:#100609db;color:white;border:1px solid #ffc7b288;font:italic 16px BarlowB,sans-serif;border-radius:.45em}
 .opening :is(#game,#hands){pointer-events:none!important;opacity:0}
 .opening #game *,.opening #hands *{pointer-events:none!important}
+#difficulty {
+  position:absolute;
+  z-index:3;
+  left:50%;
+  bottom:0.65em;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0.55em;
+  margin:0.55em auto 0.15em;
+  min-height:44px;
+  width:min(34cqw,360px);
+  font-family:BarlowB,sans-serif;
+  letter-spacing:.08em;
+}
+#difficulty>span {
+  margin-right:auto;
+  color:#d7c2b9;
+  font-size:clamp(10px,1.15cqw,14px);
+}
+#difficulty button {
+  min-width:72px;
+  min-height:44px;
+  border:1px solid #a88d8266;
+  background:#13090bba;
+  color:#cbb8b0;
+  font-size:clamp(11px,1.05cqw,13px);
+  border-radius:6px;
+}
+#difficulty button[aria-pressed="true"] {
+  border-color:#ff7966;
+  background:#fa201c;
+  color:#fff;
+  box-shadow:0 0 18px #fa201c66;
+}
+#tutorial {
+  z-index:40;
+  background:#070304cc;
+}
+.tutorialCard {
+  width:min(88cqw,620px);
+  max-width:620px;
+  padding:clamp(20px,4cqw,38px);
+  border:1px solid #d6b2a566;
+  border-radius:12px;
+  background:linear-gradient(180deg,#1a090bdc,#090606ef);
+  box-shadow:0 18px 70px #000;
+}
+.tutorialKicker {
+  color:#ff7563;
+  font-size:clamp(11px,1.1cqw,14px);
+  letter-spacing:.18em;
+}
+.tutorialCard h2 {
+  margin:.18em 0 .35em;
+  font-family:Score,Impact,sans-serif;
+  font-size:clamp(34px,7cqw,72px);
+  line-height:1;
+}
+.tutorialCard p {
+  max-width:34em;
+  margin:0 auto;
+  color:#eadcd6;
+  font-family:Barlow,Arial,sans-serif;
+  line-height:1.45;
+  font-size:clamp(14px,1.25cqw,18px);
+}
+.tutorialKeys {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(54px,1fr));
+  gap:clamp(6px,1.2cqw,12px);
+  margin:clamp(18px,3cqh,28px) 0 14px;
+}
+.tutorialKeys div {
+  min-width:0;
+  min-height:82px;
+  display:grid;
+  place-items:center;
+  gap:4px;
+  align-content:center;
+  border:1px solid #ffb0a080;
+  border-radius:8px;
+  background:#fa201c18;
+}
+.tutorialKeys kbd {
+  font-family:Score,Impact,sans-serif;
+  font-size:clamp(24px,4cqw,38px);
+  color:#fff;
+}
+.tutorialKeys span {
+  font-size:clamp(9px,1cqw,12px);
+  letter-spacing:.08em;
+  color:#d9c2ba;
+}
+.tutorialCard .tutorialTip {
+  margin-bottom:18px;
+  color:#cdbab3;
+  font-size:clamp(12px,1.05cqw,15px);
+}
+.tutorialCard .primary {
+  width:min(100%,360px);
+  margin:0 auto;
+}
+.tutorialCard .link {
+  margin:10px auto 0;
+  min-height:44px;
+}
+@media (max-aspect-ratio:11/10) {
+  #difficulty {
+    width:76cqw;
+    left:50%;
+    bottom:calc(100% + .35em);
+    gap:5px;
+  }
+  #difficulty>span {
+    display:none;
+  }
+  #difficulty button {
+    flex:1;
+    min-width:0;
+  }
+  .tutorialCard {
+    width:90cqw;
+  }
+  .tutorialKeys div {
+    min-height:68px;
+  }
+}
 .opening #judge,.opening #tip,.opening #pause{visibility:hidden}
 #settings .card {max-height:88cqh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 #settings .switches {grid-template-rows:repeat(7,auto)}
