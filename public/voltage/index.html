@@ -324,6 +324,12 @@
     <div class="meta"><span id="trackBpm"></span><i></i><span id="trackDuration"></span><i></i><span id="trackLevel"></span></div>
     <div id="record" hidden><svg class="icon"><use href="#win"/></svg><span></span></div>
    </div>
+   <div id="difficulty" role="group" aria-label="Difficulty">
+    <span>DIFFICULTY</span>
+    <button type="button" data-difficulty="Easy">EASY</button>
+    <button type="button" data-difficulty="Normal" aria-pressed="true">NORMAL</button>
+    <button type="button" data-difficulty="Hard">HARD</button>
+   </div>
    <div id="actions">
     <button class="link" id="practice"><svg class="icon"><use href="#phones"/></svg>PRACTICE</button>
     <button id="sample" class="secondary" aria-label="Listen to track" aria-pressed="false">
@@ -338,6 +344,22 @@
    </div>
   </div>
  </section>
+  <section id="tutorial" class="screen modal" hidden>
+   <div class="card tutorialCard">
+    <span class="tutorialKicker">QUICK START</span>
+    <h2>HIT THE LINE</h2>
+    <p>Wait until each falling lane signal reaches the red line. Press only that key.</p>
+    <div class="tutorialKeys" aria-label="Play keys">
+     <div><kbd>D</kbd><span>KICK</span></div>
+     <div><kbd>F</kbd><span>BASS</span></div>
+     <div><kbd>J</kbd><span>CLAP</span></div>
+     <div><kbd>K</kbd><span>KEYS</span></div>
+    </div>
+    <p class="tutorialTip">Perfect hits are close to the line. Good and Great are a little less precise.</p>
+    <button class="primary" id="tutorialStart">START THE SET</button>
+    <button class="link" id="tutorialSkip">SHOW THIS ONLY ONCE</button>
+   </div>
+  </section>
  <section id="game" class="screen" hidden>
   <div id="hitCall" hidden aria-hidden="true"><b></b><span>PERFECT</span></div>
   <div id="surface" aria-label="Play with four pads"></div>

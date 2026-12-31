@@ -11,5 +11,7 @@ for marker, name in [("__SHADER_xa__", "crowd.vert.glsl"), ("__SHADER_La__", "cr
     source = source.replace(marker, json.dumps((root / "shaders" / name).read_text(encoding="utf-8")))
 out = root / "js" / "game.js"
 out.parent.mkdir(exist_ok=True)
-out.write_text("(()=>{\n" + source + "\n})();\n", encoding="utf-8")
+bundle = "(()=>{\n" + source + "\n})();\n"
+out.write_text(bundle, encoding="utf-8")
+(root / "js" / "game-v5.js").write_text(bundle, encoding="utf-8")
 print(out)
