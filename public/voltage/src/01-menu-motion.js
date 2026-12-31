@@ -1,7 +1,8 @@
 var ot=t=>document.getElementById(t),$o="cubic-bezier(.16,.86,.27,1)",$over="cubic-bezier(.16,1.18,.28,1)",Io={
-  menu:["#player,#wallet","#menuPlay","#openLibrary","#openStore","#openRanks","#dailyButton,#news,#menuSound"],
+  menu:["#player,#wallet","#menuPlay","#openLibrary","#openStore","#openCareer","#openRanks","#dailyButton,#news,#menuSound"],
   home:["#release","#crate .caption","#selection .trackIdentity,#selection .facts","#actions"],
   artist:["#panelTitle",".passColumn",".passEditor","#careerChallenges > div"],
+  career:["#panelTitle",".careerHero",".careerNext",".careerLadderHead",".careerLadder"],
   board:["#panelTitle",".boardHead",".liveChart","#playBoard"],
   daily:["#panelTitle",".rewardVault",".rewardContent",".rewardDay"],
   shop:["#panelTitle,#shopBalance","#categories","#shelf","#boothShop .boothSummary","#boothShop .boothPart"],

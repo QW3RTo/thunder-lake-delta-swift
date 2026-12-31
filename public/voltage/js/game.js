@@ -1,8 +1,9 @@
 (()=>{
 var ot=t=>document.getElementById(t),$o="cubic-bezier(.16,.86,.27,1)",$over="cubic-bezier(.16,1.18,.28,1)",Io={
-  menu:["#player,#wallet","#menuPlay","#openLibrary","#openStore","#openRanks","#dailyButton,#news,#menuSound"],
+  menu:["#player,#wallet","#menuPlay","#openLibrary","#openStore","#openCareer","#openRanks","#dailyButton,#news,#menuSound"],
   home:["#release","#crate .caption","#selection .trackIdentity,#selection .facts","#actions"],
   artist:["#panelTitle",".passColumn",".passEditor","#careerChallenges > div"],
+  career:["#panelTitle",".careerHero",".careerNext",".careerLadderHead",".careerLadder"],
   board:["#panelTitle",".boardHead",".liveChart","#playBoard"],
   daily:["#panelTitle",".rewardVault",".rewardContent",".rewardDay"],
   shop:["#panelTitle,#shopBalance","#categories","#shelf","#boothShop .boothSummary","#boothShop .boothPart"],
@@ -2091,7 +2092,8 @@ var Un=class{
     for(let p0 of permBoosters)this.permUpgrades[p0.id]=permLevel(pRaw,p0.id);
     this.dailyStreak=Math.max(0,Math.min(7,ue(n.dailyStreak)));
     let a=Array.isArray(n.runs)?n.runs:[];
-    this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
+    this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})));
+    this.career=careerMigrate(this,n.career);
   }
   #e(){
     try{
@@ -2112,12 +2114,21 @@ var Un=class{
   get canClaim(){
     return this.claimed!==$s()
   }
+  get careerRank(){
+    return Math.max(1,Math.min(CAREER_RANKS.length,ue(this.career?.rank)||1))
+  }
+  get careerInfo(){
+    return CAREER_RANKS[this.careerRank-1]
+  }
+  get careerPerk(){
+    return careerPerk(this.careerRank)
+  }
   rename(e){
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1,shieldsUsed:su=0}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,careerBonus:0,careerCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{},careerRankBefore:this.careerRank,careerRankAfter:this.careerRank,careerRankUps:[],careerDelta:"",careerProgress:null};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -2136,9 +2147,11 @@ var Un=class{
     let firstClearBase=35+fcLvl*35;
     let rawBase=Math.round((o+(firstClear?firstClearBase:0))*1.25);
     let baseCredits=Math.round(rawBase*trackMult*diffMult);
+    let beforeCareerStats=careerStats(this),rankBefore=this.careerRank,cPerk=this.careerPerk;
     let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
     let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
-    let subtotal=baseCredits+boothCredits+styleCredits;
+    let careerBonus=cPerk.creditPct||0,careerCredits=Math.round(baseCredits*careerBonus/100);
+    let subtotal=baseCredits+boothCredits+styleCredits+careerCredits;
 
     // Permanent & consumable money boosters
     let boosterCredits=0,boosterLines=[],xpBoosted=!1,luckyHit=!1,shieldUsed=!1;
@@ -2191,9 +2204,10 @@ var Un=class{
     }
 
     let r=subtotal+boosterCredits;
-    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
+    let fameGain=Math.round(o*(1+(cPerk.famePct||0)/100));
+    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+fameGain);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1));
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1)*(1+(cPerk.xpPct||0)/100));
     if(boosterCount(this.boosters,"xp_boost")>0){
       this.boosters.xp_boost--;
       xpGain*=2;
@@ -2201,7 +2215,44 @@ var Un=class{
     }
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    this.fame+=fameGain,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs);
+    // Update DJ Career stats & check for rank-ups
+    this.career=this.career||careerMigrate(this,null);
+    this.career.setsCompleted=ue(this.career.setsCompleted)+1;
+    if(d==="Normal"||d==="Hard")this.career.normalOrHardClears=ue(this.career.normalOrHardClears)+1;
+    if(d==="Hard")this.career.hardClears=ue(this.career.hardClears)+1;
+    if(Pn(s)>=.85)this.career.highAccSets=ue(this.career.highAccSets)+1;
+    this.career.totalCreditsEarned=ue(this.career.totalCreditsEarned)+r;
+    let newRank=careerComputeEarnedRank(this),careerRankUps=[];
+    if(newRank>rankBefore){
+      for(let rkId=rankBefore+1;rkId<=newRank;rkId++){
+        let rk=CAREER_RANKS[rkId-1],rw=rk.rewards;
+        if(rw.credits>0)this.credits+=rw.credits;
+        if(rw.gems>0)this.gems+=rw.gems;
+        if(rw.title){
+          if(!this.career.unlockedTitles.includes(rw.title))this.career.unlockedTitles.push(rw.title);
+          this.career.activeTitle=rw.title;
+        }
+        if(rw.booster){
+          let bDef=consumableBoosters.find(x=>x.id===rw.booster.id);
+          if(bDef)this.boosters[bDef.id]=Math.min(bDef.max,boosterCount(this.boosters,bDef.id)+rw.booster.count);
+        }
+        if(rw.cosmetic){
+          if(rw.cosmetic.kind==="hand"){
+            if(!this.ownedHandFx.includes(rw.cosmetic.id))this.ownedHandFx.push(rw.cosmetic.id);
+          }else if(rw.cosmetic.kind==="tap"){
+            if(!this.ownedTapFx.includes(rw.cosmetic.id))this.ownedTapFx.push(rw.cosmetic.id);
+          }
+        }
+        careerRankUps.push({id:rk.id,name:rk.name,color:rk.color,glow:rk.glow,flavor:rk.flavor,rewards:rw,perk:rk.perk,emblemHtml:careerEmblemSvg(rk.id,"lg")});
+      }
+      this.career.rank=newRank;
+    }
+    let afterCareerStats=careerStats(this);
+    let nextCareerRank=CAREER_RANKS[this.career.rank]||null;
+    let careerProg=nextCareerRank?careerRankProgress(this,nextCareerRank.id):{rank:CAREER_RANKS[CAREER_RANKS.length-1],met:true,overallPct:100,items:[]};
+    let careerDelta=careerDeltaSummary(beforeCareerStats,afterCareerStats,nextCareerRank);
+    return this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,careerBonus,careerCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:fameGain,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})},careerRankBefore:rankBefore,careerRankAfter:this.career.rank,careerRankUps,careerDelta,careerProgress:{rankId:careerProg.rank.id,rankName:careerProg.rank.name,color:careerProg.rank.color,glow:careerProg.rank.glow,overallPct:careerProg.overallPct,isMax:!nextCareerRank}}
   }
   claim(){
     this.refresh();
@@ -2358,6 +2409,448 @@ hologram:["#d8b6ff","#8e6cff","#150b26","#50327f","#f2e8ff","#b08bd2"],
 titanium:["#b9c8d6","#e8f3f8","#11151a","#59616a","#f7fbff","#94a2ad"],
 hellfire:["#ff7200","#ff2600","#260704","#7a2b10","#ffe1bd","#df7840"]
 },B0=Object.fromEntries(Object.entries(zo).map(([t,[e,n,s,a,o,i]])=>[t,{id:t,led:e,tint:n,dark:s,mid:a,light:o,face:i}]));
+
+// ============================================================================
+// DJ CAREER SYSTEM — 10 Ranks from Bedroom DJ to VOLTAGE Legend
+// ============================================================================
+var CAREER_RANKS=[
+  {
+    id:1,key:"bedroom",name:"Bedroom DJ",short:"BEDROOM",
+    color:"#9aa7b8",glow:"rgba(154,167,184,0.45)",
+    title:"Bedroom Producer",
+    flavor:"Two decks, cheap headphones, and a dream.",
+    reqs:[],
+    rewards:{credits:0,gems:0,title:"Bedroom Producer"},
+    perk:{creditPct:0,famePct:0,xpPct:0,label:"Starter Rank"}
+  },
+  {
+    id:2,key:"rookie",name:"Underground Rookie",short:"ROOKIE",
+    color:"#4cc9f0",glow:"rgba(76,201,240,0.48)",
+    title:"Basement Selector",
+    flavor:"Your first late-night sets are making noise.",
+    reqs:[
+      {stat:"setsCompleted",target:2,label:"Sets Completed"},
+      {stat:"fame",target:60,label:"Fame"},
+      {stat:"level",target:2,label:"Player Level"}
+    ],
+    rewards:{credits:150,gems:2,title:"Basement Selector"},
+    perk:{creditPct:4,famePct:0,xpPct:5,label:"+4% Credits · +5% XP"}
+  },
+  {
+    id:3,key:"local",name:"Local DJ",short:"LOCAL DJ",
+    color:"#00f5a0",glow:"rgba(0,245,160,0.48)",
+    title:"Warm-Up Specialist",
+    flavor:"Promoters around town have your number on speed dial.",
+    reqs:[
+      {stat:"tracksCleared",target:4,label:"Tracks Cleared"},
+      {stat:"fame",target:250,label:"Fame"},
+      {stat:"level",target:3,label:"Player Level"},
+      {stat:"normalOrHardClears",target:2,label:"Normal/Hard Sets"}
+    ],
+    rewards:{credits:300,gems:3,title:"Warm-Up Specialist"},
+    perk:{creditPct:8,famePct:5,xpPct:8,label:"+8% Credits · +5% Fame · +8% XP"}
+  },
+  {
+    id:4,key:"resident",name:"Club Resident",short:"RESIDENT",
+    color:"#ff595e",glow:"rgba(255,89,94,0.52)",
+    title:"Afterhours Resident",
+    flavor:"Every Friday night, the booth belongs to you.",
+    reqs:[
+      {stat:"tracksCleared",target:8,label:"Tracks Cleared"},
+      {stat:"fame",target:700,label:"Fame"},
+      {stat:"fullCombos",target:1,label:"Full Combos"},
+      {stat:"highAccSets",target:4,label:"85%+ Acc Sets"},
+      {stat:"totalCreditsEarned",target:1500,label:"Total CR Earned"}
+    ],
+    rewards:{credits:550,gems:5,title:"Afterhours Resident",cosmetic:{kind:"tap",id:"fire",label:"Fire Burst Tap FX"}},
+    perk:{creditPct:12,famePct:10,xpPct:10,label:"+12% Credits · +10% Fame · +10% XP"}
+  },
+  {
+    id:5,key:"rising",name:"Rising Star",short:"RISING STAR",
+    color:"#ff9f1c",glow:"rgba(255,159,28,0.54)",
+    title:"Peak-Time Breaker",
+    flavor:"Your mixes are blowing up across the underground scene.",
+    reqs:[
+      {stat:"tracksCleared",target:14,label:"Tracks Cleared"},
+      {stat:"tier2PlusClears",target:3,label:"Tier 2+ Tracks"},
+      {stat:"fame",target:1600,label:"Fame"},
+      {stat:"level",target:6,label:"Player Level"},
+      {stat:"fullCombos",target:3,label:"Full Combos"}
+    ],
+    rewards:{credits:900,gems:7,title:"Peak-Time Breaker",cosmetic:{kind:"hand",id:"purple",label:"Purple Glow Hands"}},
+    perk:{creditPct:16,famePct:15,xpPct:14,label:"+16% Credits · +15% Fame · +14% XP"}
+  },
+  {
+    id:6,key:"pro",name:"Professional DJ",short:"PRO DJ",
+    color:"#c77dff",glow:"rgba(199,125,255,0.54)",
+    title:"Touring Pro",
+    flavor:"Packed clubs, rider lists, and zero missed transitions.",
+    reqs:[
+      {stat:"tracksCleared",target:20,label:"Tracks Cleared"},
+      {stat:"hardClears",target:4,label:"Hard Sets"},
+      {stat:"fame",target:3200,label:"Fame"},
+      {stat:"level",target:8,label:"Player Level"},
+      {stat:"totalCreditsEarned",target:8000,label:"Total CR Earned"}
+    ],
+    rewards:{credits:1400,gems:10,title:"Touring Pro",booster:{id:"double_cr",count:1,label:"1× 2× Credits Pass"}},
+    perk:{creditPct:20,famePct:20,xpPct:18,label:"+20% Credits · +20% Fame · +18% XP"}
+  },
+  {
+    id:7,key:"headliner",name:"Festival Headliner",short:"HEADLINER",
+    color:"#ff4dc4",glow:"rgba(255,77,196,0.56)",
+    title:"Mainstage Commander",
+    flavor:"Fifty thousand hands in the air on your drop.",
+    reqs:[
+      {stat:"tracksCleared",target:28,label:"Tracks Cleared"},
+      {stat:"tier3PlusClears",target:5,label:"Tier 3+ Tracks"},
+      {stat:"fullCombos",target:6,label:"Full Combos"},
+      {stat:"fame",target:5800,label:"Fame"},
+      {stat:"level",target:11,label:"Player Level"}
+    ],
+    rewards:{credits:2200,gems:14,title:"Mainstage Commander",booster:{id:"double_cr",count:2,label:"2× 2× Credits Pass"}},
+    perk:{creditPct:25,famePct:25,xpPct:22,label:"+25% Credits · +25% Fame · +22% XP"}
+  },
+  {
+    id:8,key:"superstar",name:"International Superstar",short:"SUPERSTAR",
+    color:"#00e5ff",glow:"rgba(0,229,255,0.58)",
+    title:"World Tour Icon",
+    flavor:"Private jets between Berlin, Tokyo, and Ibiza.",
+    reqs:[
+      {stat:"tracksCleared",target:35,label:"Tracks Cleared"},
+      {stat:"hardClears",target:12,label:"Hard Sets"},
+      {stat:"highAccSets",target:25,label:"85%+ Acc Sets"},
+      {stat:"fame",target:9500,label:"Fame"},
+      {stat:"totalCreditsEarned",target:25000,label:"Total CR Earned"}
+    ],
+    rewards:{credits:3500,gems:20,title:"World Tour Icon",booster:{id:"lucky_tip",count:2,label:"2× Lucky Tip Jar"}},
+    perk:{creditPct:30,famePct:30,xpPct:25,label:"+30% Credits · +30% Fame · +25% XP"}
+  },
+  {
+    id:9,key:"icon",name:"Global Icon",short:"GLOBAL ICON",
+    color:"#ffd166",glow:"rgba(255,209,102,0.62)",
+    title:"Hall of Fame DJ",
+    flavor:"A generation of DJs learned the craft watching your sets.",
+    reqs:[
+      {stat:"tracksCleared",target:42,label:"Tracks Cleared"},
+      {stat:"tier4Clears",target:3,label:"Tier 4 Tracks"},
+      {stat:"fullCombos",target:12,label:"Full Combos"},
+      {stat:"fame",target:14500,label:"Fame"},
+      {stat:"level",target:15,label:"Player Level"}
+    ],
+    rewards:{credits:5500,gems:30,title:"Hall of Fame DJ",cosmetic:{kind:"hand",id:"gold",label:"Gold Chrome Hands"}},
+    perk:{creditPct:36,famePct:35,xpPct:30,label:"+36% Credits · +35% Fame · +30% XP"}
+  },
+  {
+    id:10,key:"legend",name:"VOLTAGE Legend",short:"LEGEND",
+    color:"#ffe66d",glow:"rgba(255,230,109,0.75)",
+    title:"VOLTAGE LEGEND",
+    flavor:"Immortalized in neon, bass, and underground history.",
+    reqs:[
+      {stat:"tracksCleared",target:48,label:"Tracks Cleared"},
+      {stat:"tier4Clears",target:6,label:"All 6 Tier 4 Tracks"},
+      {stat:"hardClears",target:25,label:"Hard Sets"},
+      {stat:"fullCombos",target:20,label:"Full Combos"},
+      {stat:"fame",target:22000,label:"Fame"},
+      {stat:"totalCreditsEarned",target:65000,label:"Total CR Earned"}
+    ],
+    rewards:{credits:10000,gems:50,title:"VOLTAGE LEGEND",cosmetic:{kind:"tap",id:"rainbow",label:"Rainbow Neon Tap FX"}},
+    perk:{creditPct:45,famePct:45,xpPct:35,label:"+45% Credits · +45% Fame · +35% XP"}
+  }
+];
+
+function careerTrackTier(trackId){
+  let tr=Mt.find(m=>m.id===trackId);
+  return tr?.tier||1;
+}
+
+function careerClearedTrackIds(profile){
+  let ids=new Set();
+  if(profile?.trophies&&typeof profile.trophies==="object"){
+    for(let[id,tr]of Object.entries(profile.trophies)){
+      if(tr&&(tr.Easy||tr.Normal||tr.Hard))ids.add(id);
+    }
+  }
+  if(Array.isArray(profile?.runs)){
+    for(let r of profile.runs)if(r?.mode)ids.add(r.mode);
+  }
+  return ids;
+}
+
+function careerStats(profile){
+  let c=profile?.career||{};
+  let clearedIds=careerClearedTrackIds(profile);
+  let tier2Plus=0,tier3Plus=0,tier4=0;
+  for(let id of clearedIds){
+    let t=careerTrackTier(id);
+    if(t>=2)tier2Plus++;
+    if(t>=3)tier3Plus++;
+    if(t>=4)tier4++;
+  }
+  return{
+    setsCompleted:ue(c.setsCompleted),
+    normalOrHardClears:ue(c.normalOrHardClears),
+    hardClears:ue(c.hardClears),
+    highAccSets:ue(c.highAccSets),
+    totalCreditsEarned:ue(c.totalCreditsEarned),
+    fullCombos:ue(profile?.challenges?.fullCombos),
+    perfectHits:ue(profile?.challenges?.perfectHits),
+    fame:ue(profile?.fame),
+    level:profile?.level??xpState(ue(profile?.xp)).level,
+    tracksCleared:clearedIds.size,
+    tier2PlusClears:tier2Plus,
+    tier3PlusClears:tier3Plus,
+    tier4Clears:tier4
+  };
+}
+
+function careerRankProgress(profile,rankId){
+  let rk=CAREER_RANKS[Math.max(0,Math.min(CAREER_RANKS.length-1,(rankId||1)-1))];
+  let st=careerStats(profile);
+  if(!rk.reqs.length)return{rank:rk,met:true,overallPct:100,items:[]};
+  let items=rk.reqs.map(r=>{
+    let cur=st[r.stat]||0;
+    let met=cur>=r.target;
+    let pct=Math.min(100,Math.round((cur/Math.max(1,r.target))*100));
+    return{stat:r.stat,label:r.label,cur,target:r.target,pct,met};
+  });
+  let overallPct=Math.round(items.reduce((acc,it)=>acc+it.pct,0)/items.length);
+  let met=items.every(it=>it.met);
+  return{rank:rk,met,overallPct,items};
+}
+
+function careerComputeEarnedRank(profile){
+  let earned=1;
+  for(let i=2;i<=CAREER_RANKS.length;i++){
+    if(careerRankProgress(profile,i).met)earned=i;
+    else break;
+  }
+  return earned;
+}
+
+function careerPerk(rankId){
+  let rk=CAREER_RANKS[Math.max(0,Math.min(CAREER_RANKS.length-1,(rankId||1)-1))];
+  return rk.perk;
+}
+
+function careerMigrate(profile,raw){
+  let hasSaved=raw&&typeof raw==="object"&&!Array.isArray(raw)&&Number.isFinite(Number(raw.rank));
+  let trophyTotal=0,nhCount=0,hardCount=0;
+  if(profile?.trophies){
+    for(let tr of Object.values(profile.trophies)){
+      if(!tr)continue;
+      if(tr.Easy)trophyTotal++;
+      if(tr.Normal){trophyTotal++;nhCount++;}
+      if(tr.Hard){trophyTotal++;nhCount++;hardCount++;}
+    }
+  }
+  let runs=Array.isArray(profile?.runs)?profile.runs:[];
+  let highAccFromRuns=runs.filter(r=>Number(r.precision)>=0.85).length;
+  // Estimate historical credits spent for old saves
+  let spentEst=0;
+  if(Array.isArray(profile?.owned)){
+    for(let id of profile.owned){
+      let item=Rn.find(x=>x.id===id);
+      if(item?.credits)spentEst+=item.credits;
+    }
+  }
+  if(profile?.booth){
+    for(let part of boothParts){
+      let lv=boothLevel(profile.booth,part.id);
+      for(let i=0;i<lv;i++)spentEst+=(part.costs[i]||0);
+    }
+  }
+  let estCreditsEarned=Math.max(ue(profile?.credits)+spentEst,ue(profile?.fame)*2);
+  let state={
+    rank:hasSaved?Math.max(1,Math.min(CAREER_RANKS.length,Math.floor(Number(raw.rank)))):1,
+    setsCompleted:hasSaved?ue(raw.setsCompleted):Math.max(runs.length,trophyTotal),
+    normalOrHardClears:hasSaved?ue(raw.normalOrHardClears):nhCount,
+    hardClears:hasSaved?ue(raw.hardClears):hardCount,
+    highAccSets:hasSaved?ue(raw.highAccSets):highAccFromRuns,
+    totalCreditsEarned:hasSaved?Math.max(ue(raw.totalCreditsEarned),ue(profile?.credits)):estCreditsEarned,
+    unlockedTitles:Array.isArray(raw?.unlockedTitles)?raw.unlockedTitles.filter(x=>typeof x==="string"):["Bedroom Producer"],
+    activeTitle:typeof raw?.activeTitle==="string"&&raw.activeTitle?raw.activeTitle:"Bedroom Producer"
+  };
+  // Retroactively grant earned ranks on migration or if stats already qualify
+  let tmp={...profile,level:profile?.level??xpState(ue(profile?.xp)).level,career:state};
+  let earned=careerComputeEarnedRank(tmp);
+  if(earned>state.rank){
+    state.rank=earned;
+    for(let i=1;i<=earned;i++){
+      let title=CAREER_RANKS[i-1].rewards.title;
+      if(title&&!state.unlockedTitles.includes(title))state.unlockedTitles.push(title);
+    }
+    state.activeTitle=CAREER_RANKS[earned-1].rewards.title||state.activeTitle;
+  }
+  if(!state.unlockedTitles.includes("Bedroom Producer"))state.unlockedTitles.unshift("Bedroom Producer");
+  return state;
+}
+
+function careerDeltaSummary(beforeSt,afterSt,nextRank){
+  if(!nextRank)return"MAX RANK ACHIEVED · VOLTAGE LEGEND";
+  let parts=[];
+  const shortLabels={
+    setsCompleted:"SET",
+    normalOrHardClears:"NORM/HARD",
+    hardClears:"HARD SET",
+    highAccSets:"85%+ ACC",
+    totalCreditsEarned:"CR",
+    fullCombos:"FC",
+    fame:"FAME",
+    level:"LVL",
+    tracksCleared:"TRACK",
+    tier2PlusClears:"T2+ TRACK",
+    tier3PlusClears:"T3+ TRACK",
+    tier4Clears:"T4 TRACK"
+  };
+  for(let req of nextRank.reqs){
+    let diff=(afterSt[req.stat]||0)-(beforeSt[req.stat]||0);
+    if(diff>0){
+      parts.push("+"+se(diff)+" "+(shortLabels[req.stat]||req.label.toUpperCase()));
+    }
+  }
+  if(!parts.length)return"PROGRESS TOWARD "+nextRank.name.toUpperCase();
+  return parts.slice(0,3).join(" · ")+" TOWARD "+nextRank.name.toUpperCase();
+}
+
+function careerEmblemSvg(rankId,extraClass=""){
+  let rk=CAREER_RANKS[Math.max(0,Math.min(CAREER_RANKS.length-1,(rankId||1)-1))];
+  let c=rk.color;
+  let glyph="";
+  switch(rk.id){
+    case 1:glyph='<circle cx="24" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="3" fill="currentColor"/>';break;
+    case 2:glyph='<path d="M13 28v-4a11 11 0 0 1 22 0v4" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="11" y="25" width="5" height="9" rx="2" fill="currentColor"/><rect x="32" y="25" width="5" height="9" rx="2" fill="currentColor"/>';break;
+    case 3:glyph='<path d="M14 31l5-14 5 9 5-12 5 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';break;
+    case 4:glyph='<polygon points="24,11 28,19 37,20 30,26 32,35 24,30 16,35 18,26 11,20 20,19" fill="none" stroke="currentColor" stroke-width="2.3"/>';break;
+    case 5:glyph='<polygon points="24,9 28.5,18.5 39,20 31.2,27.2 33.2,37.5 24,32.4 14.8,37.5 16.8,27.2 9,20 19.5,18.5" fill="currentColor" opacity=".9"/>';break;
+    case 6:glyph='<path d="M13 33l3-17 8 7 8-7 3 17z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><line x1="13" y1="36" x2="35" y2="36" stroke="currentColor" stroke-width="2.5"/>';break;
+    case 7:glyph='<path d="M26 9L14 26h9l-2 13 13-18h-9z" fill="currentColor"/>';break;
+    case 8:glyph='<circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2.2"/><ellipse cx="24" cy="24" rx="5.5" ry="12" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="24" x2="36" y2="24" stroke="currentColor" stroke-width="1.8"/>';break;
+    case 9:glyph='<path d="M11 31l4-16 9 8 9-8 4 16z" fill="currentColor"/><circle cx="24" cy="11" r="2.6" fill="currentColor"/><circle cx="13" cy="13" r="2" fill="currentColor"/><circle cx="35" cy="13" r="2" fill="currentColor"/>';break;
+    default:glyph='<path d="M10 31l4-16 10 8 10-8 4 16z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M25.5 12L18 25h6l-1.5 10L30 22h-6z" fill="currentColor"/>';break;
+  }
+  return `<svg class="careerEmblem ${extraClass}" viewBox="0 0 48 48" style="--rk-col:${c};--rk-glow:${rk.glow}" aria-hidden="true">
+    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="rgba(12,8,16,0.88)" stroke="currentColor" stroke-width="2.2"/>
+    <polygon points="24,6 39,15 39,33 24,42 9,33 9,15" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
+    ${glyph}
+  </svg>`;
+}
+
+function renderCareerPanel(profile){
+  let root=ne("careerPanel");
+  if(!root)return;
+  let curId=profile.careerRank;
+  let cur=CAREER_RANKS[curId-1];
+  let next=CAREER_RANKS[curId]||null;
+  let nextProg=next?careerRankProgress(profile,next.id):null;
+  let stats=careerStats(profile);
+  let overallCareerPct=Math.round(((curId-1)+(nextProg?nextProg.overallPct/100:1))/CAREER_RANKS.length*100);
+
+  const rewardChipsHtml=(rk)=>{
+    let chips=[];
+    if(rk.rewards.credits>0)chips.push(`<span class="crChip crCredits">+${se(rk.rewards.credits)} CR</span>`);
+    if(rk.rewards.gems>0)chips.push(`<span class="crChip crGems">+${se(rk.rewards.gems)} GEMS</span>`);
+    if(rk.rewards.title)chips.push(`<span class="crChip crTitle">TITLE: ${rk.rewards.title}</span>`);
+    if(rk.rewards.cosmetic)chips.push(`<span class="crChip crCosm">★ ${rk.rewards.cosmetic.label}</span>`);
+    if(rk.rewards.booster)chips.push(`<span class="crChip crBoost">⚡ ${rk.rewards.booster.label}</span>`);
+    return chips.join("");
+  };
+
+  let nextHtml="";
+  if(next&&nextProg){
+    let reqRows=nextProg.items.map(it=>`
+      <div class="crReqRow ${it.met?"met":""}">
+        <div class="crReqTop">
+          <span class="crReqLabel">${it.met?"✓ ":""}${it.label}</span>
+          <strong class="crReqVal">${se(Math.min(it.cur,it.target))} / ${se(it.target)}</strong>
+        </div>
+        <div class="crReqBar"><i style="width:${it.pct}%"></i></div>
+      </div>`).join("");
+    nextHtml=`
+      <div class="careerNext" style="--rk-col:${next.color};--rk-glow:${next.glow}">
+        <div class="crNextHead">
+          <div class="crNextTitle">
+            <span class="crTag">NEXT RANK · ${next.id} / 10</span>
+            <h3>${next.name}</h3>
+            <p class="crFlavor">${next.flavor}</p>
+          </div>
+          <div class="crNextPct"><strong>${nextProg.overallPct}%</strong><small>COMPLETE</small></div>
+        </div>
+        <div class="crReqList">${reqRows}</div>
+        <div class="crNextRewards">
+          <span class="crSubLabel">RANK-UP REWARDS</span>
+          <div class="crChips">${rewardChipsHtml(next)}<span class="crChip crPerk">PERK: ${next.perk.label}</span></div>
+        </div>
+      </div>`;
+  }else{
+    nextHtml=`
+      <div class="careerNext maxRank" style="--rk-col:${cur.color};--rk-glow:${cur.glow}">
+        <div class="crNextHead">
+          <div class="crNextTitle">
+            <span class="crTag">MAX RANK ACHIEVED · 10 / 10</span>
+            <h3>VOLTAGE LEGEND</h3>
+            <p class="crFlavor">You conquered the underground and reached the pinnacle of DJ history.</p>
+          </div>
+          <div class="crNextPct"><strong>100%</strong><small>LEGEND</small></div>
+        </div>
+      </div>`;
+  }
+
+  let ladderHtml=CAREER_RANKS.map(rk=>{
+    let state=rk.id<curId?"unlocked":rk.id===curId?"current":"locked";
+    let prog=careerRankProgress(profile,rk.id);
+    let badgeText=state==="current"?"CURRENT RANK":state==="unlocked"?"UNLOCKED":"LOCKED · "+prog.overallPct+"%";
+    let reqSummary=rk.reqs.length
+      ?rk.reqs.map(r=>{
+        let curV=stats[r.stat]||0;
+        let met=rk.id<=curId||curV>=r.target;
+        return `<span class="crMiniReq ${met?"met":""}">${met?"✓ ":""}${se(r.target)} ${r.label}</span>`;
+      }).join("")
+      :'<span class="crMiniReq met">✓ Starting Rank</span>';
+    return `
+      <div class="crCard ${state}" style="--rk-col:${rk.color};--rk-glow:${rk.glow}">
+        <div class="crCardLeft">
+          ${careerEmblemSvg(rk.id,"sm")}
+          <span class="crNum">#${rk.id}</span>
+        </div>
+        <div class="crCardBody">
+          <div class="crCardTop">
+            <h4>${rk.name}</h4>
+            <span class="crStateBadge ${state}">${badgeText}</span>
+          </div>
+          <p class="crCardFlavor">${rk.flavor}</p>
+          <div class="crMiniReqs">${reqSummary}</div>
+          <div class="crChips">
+            ${rewardChipsHtml(rk)}
+            <span class="crChip crPerk">${rk.perk.label}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  root.innerHTML=`
+    <div class="careerHero" style="--rk-col:${cur.color};--rk-glow:${cur.glow}">
+      <div class="crHeroEmblem">${careerEmblemSvg(cur.id,"lg")}</div>
+      <div class="crHeroInfo">
+        <span class="crTag">RANK ${cur.id} OF 10 · CAREER PROGRESS ${overallCareerPct}%</span>
+        <h3 class="crHeroName">${cur.name}</h3>
+        <div class="crHeroTitle">TITLE: <b>${profile.career.activeTitle||cur.title}</b></div>
+        <div class="crHeroPerk">ACTIVE PERK: <strong>${cur.perk.label}</strong></div>
+        <div class="crHeroStats">
+          <span><b>${stats.tracksCleared}</b>/50 TRACKS</span>
+          <span><b>${stats.setsCompleted}</b> SETS</span>
+          <span><b>${stats.fullCombos}</b> FC</span>
+          <span><b>${se(stats.fame)}</b> FAME</span>
+        </div>
+      </div>
+    </div>
+    ${nextHtml}
+    <div class="careerLadderHead">
+      <span>CAREER LADDER</span>
+      <small>${curId} / 10 UNLOCKED</small>
+    </div>
+    <div class="careerLadder">${ladderHtml}</div>
+  `;
+}
 
 function x0(t){
   return Object.hasOwn(B0,t)?B0[t]:B0.classic
@@ -3736,7 +4229,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
 }
 var Q=t=>document.getElementById(t),tt=(t,e)=>{
   Q(t).textContent=e
-},Rt=t=>t.toLocaleString("en-US"),A0={artist:["DJ PROFILE","VOLTAGE"],shop:["STORE","VOLTAGE"],board:["LEADERBOARDS","TOP 10 ON THIS DEVICE"],daily:["DAILY REWARDS","VOLTAGE"]};
+},Rt=t=>t.toLocaleString("en-US"),A0={artist:["DJ PROFILE","VOLTAGE"],shop:["STORE","VOLTAGE"],board:["LEADERBOARDS","TOP 10 ON THIS DEVICE"],daily:["DAILY REWARDS","VOLTAGE"],career:["DJ CAREER","ROAD TO LEGEND"]};
 function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start:i,library:r,showcase:l,settings:c,tracks:f,selection:d,color:u,busy:p}){
   let S=Us({profile:t,library:r,discs:e,sync:L,bought:a}),b=Object.values(Ut).flat(),m=()=>we.find(M=>!t.owns(M.id));
   function y(M){
@@ -3751,6 +4244,15 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     t.refresh(),tt("nickname",t.name),tt("level","LVL "+t.level),Q("levelFill").style.width=t.levelProgress/t.levelSize*100+"%",tt("credits",Rt(t.credits)),tt("fame",Rt(t.fame));
     let M=b.filter(J=>Zt(t,J)==="ready").length;
     Q("readyCount").hidden=!M,tt("readyCount",M),tt("gemCount",Rt(t.gems)),Q("creditButton").setAttribute("aria-label",Rt(t.credits)+" credits. Earn more"),Q("gemButton").setAttribute("aria-label",Rt(t.gems)+" gems. Earn more"),Q("alertDot").hidden=!t.canClaim,Q("dailyButton").classList.toggle("claimed",!t.canClaim),Q("dailyButton").setAttribute("aria-label",t.canClaim?"Daily rewards available":"Daily rewards claimed");
+    let cr=t.careerInfo,crNext=CAREER_RANKS[cr.id]||null,crProg=crNext?careerRankProgress(t,crNext.id):null;
+    let pill=Q("careerPill");
+    if(pill){pill.style.setProperty("--rk-col",cr.color);pill.style.setProperty("--rk-glow",cr.glow);pill.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.name+"</span>"}
+    let btnRank=Q("careerBtnRank"),btnPct=Q("careerBtnPct"),openCr=Q("openCareer");
+    if(openCr){openCr.style.setProperty("--rk-col",cr.color);openCr.style.setProperty("--rk-glow",cr.glow)}
+    if(btnRank)btnRank.textContent=cr.name.toUpperCase();
+    if(btnPct)btnPct.textContent=crNext?("RANK "+cr.id+"/10 · "+crProg.overallPct+"% NEXT"):"RANK 10/10 · MAX";
+    let hudRk=Q("hudRank");
+    if(hudRk){hudRk.style.setProperty("--rk-col",cr.color);hudRk.style.setProperty("--rk-glow",cr.glow);hudRk.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.short+"</span>"}
     let V=k0.find(J=>J.id===t.equipped);
     u(V,t.deck,t.hand)
   }
@@ -3758,7 +4260,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     if(!p()){
       w=M,L(),Q("lounge").dataset.tab=M,o("lounge");
       for(let J in A0)Q(J+"Panel").hidden=M!==J;
-      tt("panelTitle",A0[M][0]),tt("panelTag",A0[M][1]),M==="artist"&&(g(),Q("playerName").value=t.name,k(!1)),M==="board"&&(P=T.findIndex(J=>J[0]===d()),B()),M==="shop"&&S.open(V),M==="daily"&&K()
+      tt("panelTitle",A0[M][0]),tt("panelTag",A0[M][1]),M==="artist"&&(g(),Q("playerName").value=t.name,k(!1)),M==="board"&&(P=T.findIndex(J=>J[0]===d()),B()),M==="shop"&&S.open(V),M==="daily"&&K(),M==="career"&&(renderCareerPanel(t),Q("careerPanel").scrollTop=0)
     }
   }
   function g(){
@@ -3772,6 +4274,17 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     Q("challengePerfectFill").style.width=Math.min(challenges.perfectHits/100*100,100)+"%";
     Q("challengeCombosFill").style.width=Math.min(challenges.fullCombos/5*100,100)+"%";
     Q("challengeTrophiesFill").style.width=Math.min(challenges.trackTrophies/10*100,100)+"%";
+    let cr=t.careerInfo,crNext=CAREER_RANKS[cr.id]||null,crProg=crNext?careerRankProgress(t,crNext.id):null;
+    let pRank=Q("passRank");
+    if(pRank){pRank.style.setProperty("--rk-col",cr.color);pRank.style.setProperty("--rk-glow",cr.glow);pRank.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.name+" · "+(t.career.activeTitle||cr.title)+"</span>"}
+    let profCrBtn=Q("openCareerFromProfile");
+    if(profCrBtn){
+      profCrBtn.style.setProperty("--rk-col",cr.color);
+      profCrBtn.innerHTML=crNext
+        ?("<span>CAREER · <b>"+cr.name+"</b> → "+crNext.name+"</span><b>"+crProg.overallPct+"% ›</b>")
+        :("<span>CAREER · <b>VOLTAGE LEGEND</b></span><b>10 / 10 ›</b>");
+      profCrBtn.onclick=()=>h("career");
+    }
     let V=m();
     tt("careerGoal",V?"NEXT  \xB7  "+y(V):"ALL TRACKS OWNED  \u203A"),Q("careerGoal").onclick=()=>V?h("shop",V):r()
   }
@@ -3780,7 +4293,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   }
   Q("panelBack").onclick=v,Q("player").onclick=()=>h("artist"),Q("playerName").oninput=()=>k(!1),Q("artistPanel").onsubmit=M=>{
     M.preventDefault(),t.rename(Q("playerName").value)?v():(Q("playerName").value="",k(!0),Q("playerName").focus())
-  },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
+  },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("openCareer")&&(Q("openCareer").onclick=()=>h("career")),window.addEventListener("voltage:openCareer",()=>h("career")),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
   function K(M=!1){
     let V=t.canClaim;
     Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),(()=>{let dr=dailyBonusFor(t);tt("dailyCredits","+"+Rt(dr.credits));tt("dailyGems","+"+dr.gems);})(),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
@@ -3832,7 +4345,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   Q("prevNews").onclick=()=>A(-1),Q("nextNews").onclick=()=>A(1),A(0);
   function Z(){
     let M=Q("stage").dataset.screen;
-    M!=="menu"&&M!=="lounge"&&M!=="home"||(L(),M==="home"&&s(),M==="lounge"&&(w==="daily"&&K(),w==="board"&&B(),w==="shop"&&S.refresh(),w==="artist"&&g()))
+    M!=="menu"&&M!=="lounge"&&M!=="home"||(L(),M==="home"&&s(),M==="lounge"&&(w==="daily"&&K(),w==="board"&&B(),w==="shop"&&S.refresh(),w==="artist"&&g(),w==="career"&&renderCareerPanel(t)))
   }
   return window.addEventListener("focus",Z),window.addEventListener("storage",M=>{
     (!M.key||M.key==="voltage.profile.v1")&&Z()
@@ -3845,7 +4358,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },activeBoosters(){return t.activeHudBoosters()},hasShield(){return boosterCount(t.boosters,"combo_shield")>0},finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake,shieldsUsed:V.shieldsUsed||0});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}let cLine=Q("careerEarned");if(cLine){cLine.hidden=!J.careerBonus;cLine.textContent=J.careerBonus?"CAREER PERK +"+J.careerBonus+"%  →  +"+Rt(J.careerCredits||0)+" CREDITS":""}let cpCard=Q("careerProgressCard");if(cpCard){let cp=J.careerProgress;cpCard.hidden=!cp||!J.fame;if(cp&&J.fame){cpCard.style.setProperty("--rk-col",cp.color);cpCard.style.setProperty("--rk-glow",cp.glow);cpCard.innerHTML='<div class="cpTop"><span>'+(cp.isMax?"CAREER MAX RANK":"NEXT RANK · "+cp.rankName)+'</span><b>'+cp.overallPct+'% ›</b></div><div class="cpBar"><i style="width:'+cp.overallPct+'%"></i></div><div class="cpDelta">'+(J.careerDelta||"")+'</div>';cpCard.onclick=()=>h("career")}}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
