@@ -142,6 +142,19 @@ function Va(t,e,n,s,a,o,i,r,l,c){
     !i&&a[p]>.003&&c[p]&&Za(t,m,y,d,a[p],p);
     let x=n.feedback;
     x&&!x.n&&x.side===p&&s-x.time<.21&&(t.save(),t.globalAlpha=R(1-(s-x.time)/.21),ce(t,m-u*.4,y,m+u*.4,y,"#fc2419",d*.065),t.restore())
+    if(x&&x.n===3&&x.side===p){
+      let age=R((s-x.time)/.34);
+      if(age>=0&&age<1){
+        t.save(),t.translate(m,y),t.globalCompositeOperation="lighter",t.globalAlpha=(1-age)*.9;
+        t.strokeStyle="#fff3d6",t.lineWidth=d*.018*(1-age+.22),t.beginPath(),t.arc(0,0,u*.12+u*.85*age,0,U0*2),t.stroke();
+        for(let ray=0;ray<12;ray++){
+          let angle=ray*U0*2/12,dist=u*.18+u*.42*age;
+          t.fillStyle=ray%3?"#ff281d":"#fff7dc",t.beginPath();
+          t.arc(Math.cos(angle)*dist,Math.sin(angle)*dist,d*.018*(1-age)+.8,0,U0*2),t.fill()
+        }
+        t.restore()
+      }
+    }
   }
 }
 function Qa(t,e,n,s,a,o){
@@ -196,7 +209,7 @@ var On=class{
     e.observe(rt("stage")),e.observe(rt("hands"))
   }
   reset(){
-    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null
+    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.pressure=Array(z).fill(.65),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null
   }
   quality(e){
     this.low!==e&&(this.low=e,this.resize())
@@ -258,7 +271,7 @@ var On=class{
     }
     if(n||this.dirty||b.some(y=>y>0)||a.some(Boolean)){
       let y=this.field;
-      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand),this.dirty=b.some(x=>x>0)||a.some(Boolean)
+      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand,this.pressure),this.dirty=b.some(x=>x>0)||a.some(Boolean)
     }
   }
 };
