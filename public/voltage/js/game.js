@@ -3006,7 +3006,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
   }
   function k(h,g=0,v=!1){
     o=d[h.kind]=h;
-    for(let A of l.children)A.setAttribute("aria-pressed",String(A.dataset.product===h.id));
+    for(let A of l.querySelectorAll("button.shopCard"))A.setAttribute("aria-pressed",String(A.dataset.product===h.id));
     let K=Zt(t,h);
     _("display").style.setProperty("--tone",h.color),_("display").dataset.state=K,r=void 0,y(c,h,0);
     let B=Ut[h.kind].indexOf(h)+1;
@@ -3021,34 +3021,108 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let E={locked:Ue("storeLock")+lockMsg,short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" · "+jt(h.credits)+" CREDITS",equipped:"✓ EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
     C.innerHTML=E[K],(g||v)&&m(g,v)
   }
+  let filterByKind={track:"all",deck:"all",hand:"all",light:"all"};
   function T(h=0,g=!1){
     if(boothOpen){
       renderBooth();
       for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="booth"));
       return
     }
+    if(cosmOpen){
+      renderCosmetics();
+      for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="cosmetics"));
+      return
+    }
     let v=o.kind;
     l.dataset.kind=v,_("preview").dataset.kind=v;
     let K=Ut[v];
-    _("shopCredits").textContent=jt(t.credits),_("shopFame").textContent=jt(t.fame),_("stockTitle").textContent=ws[v],_("scrollHint").hidden=v!=="track",_("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
-    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
-    let B=K.map($=>{
+    _("shopCredits").textContent=jt(t.credits),_("shopFame").textContent=jt(t.fame),_("stockTitle").textContent=ws[v];
+    let sbChip=_("styleBonusChip");
+    if(sbChip){
+      let sb=typeof styleBonusPct==="function"?styleBonusPct(t.owned):0;
+      sbChip.textContent=v==="track"?"CREDITS MULT":"STYLE BONUS +"+sb+"%";
+      sbChip.hidden=false;
+    }
+    _("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):$.dataset.category==="cosmetics"?[...tapFxList,...handFxList].some(C=>!t.ownsCosmetic(tapFxList.includes(C)?"tap":"hand",C.id)&&t.level>=(C.level||1)&&(C.gems>0?t.gems>=C.gems:t.credits>=C.credits)):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
+
+    // Filter pills per category
+    let fBar=_("stockFilters");
+    let curF=filterByKind[v]||"all";
+    let defs=v==="track"
+      ?[["all","ALL ("+K.length+")"],["t1","TIER 1"],["t2","TIER 2"],["t3","TIER 3"],["owned","OWNED"]]
+      :[["all","ALL ("+K.length+")"],["ready","BUYABLE"],["owned","OWNED"],["locked","LOCKED"]];
+    if(fBar){
+      fBar.replaceChildren(...defs.map(([id,lbl])=>{
+        let b0=document.createElement("button");
+        b0.type="button";b0.className="filterPill";b0.textContent=lbl;
+        b0.setAttribute("aria-pressed",String(curF===id));
+        b0.onclick=()=>{filterByKind[v]=id;T(0,!1);l.scrollTop=0};
+        return b0;
+      }));
+    }
+
+    let list=K.filter($=>{
+      let st=Zt(t,$);
+      if(curF==="all")return true;
+      if(v==="track"){
+        if(curF==="t1")return($.tier||1)===1;
+        if(curF==="t2")return $.tier===2;
+        if(curF==="t3")return $.tier===3;
+        if(curF==="owned")return t.owns($.id);
+      }else{
+        if(curF==="ready")return st==="ready";
+        if(curF==="owned")return st==="owned"||st==="equipped";
+        if(curF==="locked")return st==="locked"||st==="short";
+      }
+      return true;
+    });
+
+    const makeCard=($)=>{
       let C=Zt(t,$),E=document.createElement("button");
+      E.type="button";E.className="shopCard";
       E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
-      let A=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
-      let bonusBadge=$.creditBonus?'<em class="cardBonus">+'+$.creditBonus+'% CREDITS</em>':($.creditMult>1?'<em class="cardBonus">'+$.creditMult.toFixed(2).replace(/0$/,"")+'x CR</em>':"");
-      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas>'+bonusBadge+"<b>"+$.name.toUpperCase()+"</b><span>"+A+"</span>";
-      let Z=E.firstChild.getContext("2d");
+      let stateTag=C==="equipped"?"IN USE":C==="owned"?"OWNED":C==="ready"?"BUY":C==="short"?"NEED CR":"LOCKED";
+      let bonusText=$.creditBonus?"+"+$.creditBonus+"% CR":($.creditMult>1?$.creditMult.toFixed(2).replace(/0$/,"")+"× CR":"");
+      let footer=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
+      E.innerHTML='<div class="cardTop"><i class="cardState">'+stateTag+'</i>'+(bonusText?'<em class="cardBonus">'+bonusText+'</em>':'')+'</div><canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+'</b><span>'+footer+'</span>';
+      let Z=E.querySelector("canvas").getContext("2d");
       Z.imageSmoothingEnabled=!0;
       Z.clearRect(0,0,220,130);
       if($.kind!=="deck")Z.scale(.5,.5);
       y(Z,$,0);
-      return E.onclick=()=>k($,K.indexOf($)<K.indexOf(o)?-1:1),E
-    });
-    l.replaceChildren(...B),k(o,h,g),h&&!p()&&B.forEach(($,C)=>b($.firstChild,[{opacity:.12,transform:"translateX("+h*12+"%)"},{transform:"none"}],315,Math.min(C,5)*32))
+      E.onclick=()=>k($,K.indexOf($)<K.indexOf(o)?-1:1);
+      return E;
+    };
+
+    let nodes=[];
+    if(v==="track"&&curF==="all"){
+      const tierMeta=[[1,"TIER 1 · BASEMENT SESSIONS"],[2,"TIER 2 · UNDERGROUND (1.3×–2.0× CR)"],[3,"TIER 3 · OVERDRIVE (2.1×–3.0× CR)"]];
+      for(const [tr,heading] of tierMeta){
+        let grp=list.filter($=>($.tier||1)===tr);
+        if(!grp.length)continue;
+        let hd=document.createElement("div");
+        hd.className="stockSection";
+        hd.innerHTML="<strong>"+heading+"</strong><span>"+grp.filter($=>t.owns($.id)).length+"/"+grp.length+"</span>";
+        nodes.push(hd);
+        for(const $ of grp)nodes.push(makeCard($));
+      }
+    }else if(list.length){
+      for(const $ of list)nodes.push(makeCard($));
+    }else{
+      let empty=document.createElement("div");
+      empty.className="stockEmpty";
+      empty.textContent="No items in this filter yet.";
+      nodes.push(empty);
+    }
+
+    l.replaceChildren(...nodes);
+    k(o,h,g);
+    h&&!p()&&nodes.filter(n=>n.tagName==="BUTTON").forEach(($,C)=>b($.querySelector("canvas"),[{opacity:.12,transform:"translateX("+h*12+"%)"},{transform:"none"}],315,Math.min(C,5)*32));
   }
   function w(){
-    let h=l.querySelector("[aria-pressed=true]");
+    let h=l.querySelector("button.shopCard[aria-pressed=true]");
+    if(!h)return;
     h.offsetTop<l.scrollTop?l.scrollTop=h.offsetTop:h.offsetTop+h.offsetHeight>l.clientHeight+l.scrollTop&&(l.scrollTop=h.offsetTop+h.offsetHeight-l.clientHeight)
   }
   function P(h){
