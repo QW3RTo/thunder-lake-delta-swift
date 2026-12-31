@@ -19,10 +19,18 @@
   display: none;
 }
 
+#clubPicker,
+#clubPicker *,
+.clubPanel {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
 .clubPanel {
   width: min(1120px, 100%);
   max-height: 100%;
-  overflow: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: clamp(20px, 4vw, 42px);
   border: 1px solid #ffffff20;
   background: #0c0e12;
@@ -152,7 +160,8 @@
 .clubCard[data-club="warehouse"] .clubArt {
   background:
     repeating-linear-gradient(90deg, transparent 0 12%, #f3453442 12.4% 12.8%, transparent 13.2% 25%),
-    linear-gradient(180deg, #4b1b1b 0%, #171317 80%);
+    linear-gradient(180deg, #4b1b1bb3 0%, #171317d9 80%),
+    url("../assets/textures/club-wide.webp") center 58% / cover no-repeat;
 }
 
 .clubCard[data-club="warehouse"] .clubArt::before {
@@ -164,7 +173,8 @@
 
 .clubCard[data-club="skyline"] .clubArt {
   background:
-    linear-gradient(180deg, #142d3e 0%, #13212d 64%, #1a232b 100%);
+    linear-gradient(180deg, #142d3ea6 0%, #13212dcc 64%, #1a232b 100%),
+    url("../assets/textures/menu-wide.webp") center / cover no-repeat;
 }
 
 .clubCard[data-club="skyline"] .clubArt::before {
@@ -185,7 +195,8 @@
 
 .clubCard[data-club="tidal"] .clubArt {
   background:
-    radial-gradient(ellipse at 50% 52%, #183b3c 0 25%, #0c2026 26% 50%, #11181e 73%);
+    radial-gradient(ellipse at 50% 52%, #183b3c99 0 25%, #0c2026b8 26% 50%, #11181e 73%),
+    url("../assets/textures/club-portrait.webp") center / cover no-repeat;
 }
 
 .clubCard[data-club="tidal"] .clubArt::before {
