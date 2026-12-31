@@ -6,6 +6,7 @@ export const Route = createFileRoute("/")({ component: Home });
 function Home() {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
+  const [intro, setIntro] = useState(true);
 
   useEffect(() => {
     const el = frame.current;
@@ -40,10 +41,13 @@ function Home() {
 
     window.addEventListener("keydown", forwardKey);
     window.addEventListener("keyup", forwardKey);
+
+    const introTimer = window.setTimeout(() => setIntro(false), 3000);
     return () => {
       el.removeEventListener("load", markReady);
       window.removeEventListener("keydown", forwardKey);
       window.removeEventListener("keyup", forwardKey);
+      window.clearTimeout(introTimer);
     };
   }, []);
 
@@ -64,6 +68,14 @@ function Home() {
           <p className="sub">UNDERGROUND</p>
         </div>
       )}
+      {intro && ready ? (
+        <div className="cinema-intro" role="presentation" aria-hidden="true">
+          <span className="cinema-kicker">SUBSHIFT PRESENTS</span>
+          <p>VOLTAGE</p>
+          <i />
+          <span className="cinema-sub">UNDERGROUND</span>
+        </div>
+      ) : null}
     </main>
   );
 }
