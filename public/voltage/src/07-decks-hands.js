@@ -462,11 +462,12 @@ function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
 }
 function Ps(t,e,n,s,a,o,i){
   Es??=ya();
+  let v={chromeclaws:"chain",violet:"pulse",circuit:"pulse",void:"chain",laser:"ink",crown:"rolexgold"}[e]??e;
   let{sleeve:r,hand:l,indexFinger:c,thumb:f,cuff:d}=Es,u=Math.min(15,Math.round(15*Math.max(0,o+.54*i))),p=Math.min(15,u+Math.round(6*i));
   ln(t,r,u),ln(t,l,u);
   let S=Math.min(1,Math.max(0,u/15+a*.26));
-  an(t,e,"hand",n,S),t.save(),t.translate(-55,48),t.rotate((a-1)*.115),t.translate(55,-48),ln(t,c,p),an(t,e,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.68+")",t.fill(c[3][1])),t.restore(),t.save(),t.translate(-50,105),t.rotate(a*.12+(s<0?.38:0)),t.translate(50,-105),ln(t,f,p),an(t,e,"thumb",n,S),t.restore(),ln(t,d,u);
-  let b=e==="rolexgold"&&s<0?"gilt":e;
+  an(t,v,"hand",n,S),t.save(),t.translate(-55,48),t.rotate((a-1)*.115),t.translate(55,-48),ln(t,c,p),an(t,v,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.68+")",t.fill(c[3][1])),t.restore(),t.save(),t.translate(-50,105),t.rotate(a*.12+(s<0?.38:0)),t.translate(50,-105),ln(t,f,p),an(t,v,"thumb",n,S),t.restore(),ln(t,d,u);
+  let b=v==="rolexgold"&&s<0?"gilt":v;
   if(an(t,b,"wrist",n,S),o||i){
     let m=Math.min(1,o*.74+.35*i);
     t.globalCompositeOperation="lighter",t.globalAlpha=m*.78,t.strokeStyle="#ffb486",t.lineWidth=1.5,t.beginPath(),t.moveTo(-145,75),t.lineTo(-121,49),t.lineTo(-104,46),t.lineTo(-96,36),t.lineTo(-82,34),t.lineTo(-73,26),t.lineTo(-54,25),t.moveTo(-175,101),t.lineTo(-151,94),t.stroke(),t.globalAlpha=m*.36,t.fillStyle="#ff9473";

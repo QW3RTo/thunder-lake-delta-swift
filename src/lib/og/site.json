@@ -1,5 +1,6 @@
 {
   "title": "VOLTAGE Underground",
   "type": "x:game",
-  "card": "custom"
+  "card": "custom",
+  "color": "FA201C"
 }
