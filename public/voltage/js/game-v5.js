@@ -158,55 +158,73 @@ function ns(t){
   return String(e).padStart(2,"0")+"-"+t.title+".mp3"
 }
 var m0={C:"C",S:"S",X:"C",Y:"S",H:"H"};
-function ss(t){
-  let{id:e,rows:n,bpm:s,drop:a,duration:o}=t,i=60/s,r=[];
+function thinChart(notes,keep,beginner){
+  const original=notes.length,groups=new Map();
+  for(const note of notes){
+    if(!groups.has(note.b))groups.set(note.b,[]);
+    groups.get(note.b).push(note)
+  }
+  const candidates=[];
+  for(const [b,group] of groups){
+    const important=group.some(n=>n.drop);
+    for(const [index,note] of group.entries()){
+      const lead=beginner&&group.length>1&&Math.floor(b/2)%2===1?1:0;
+      const priority=important?10000:(index===lead?8:0)+(Number.isInteger(b)?5:0)+(b%4===0?2:0)+Math.sin(b*13.53+note.side*5.31);
+      if(!important&&beginner&&index!==lead)continue;
+      candidates.push({note,priority})
+    }
+  }
+  candidates.sort((a,b)=>b.priority-a.priority);
+  return candidates.slice(0,Math.max(1,Math.round(original*keep))).map(x=>x.note).sort((a,b)=>a.b-b.b||a.side-b.side)
+}
+function stamp(notes){
+  notes.forEach((note,id)=>{note.id=id;note.chord=notes.some(other=>other!==note&&other.b===note.b)});
+  return notes
+}
+function ss(t,player="Normal",guide=!1){
+  let{id:e,rows:n,bpm:s,drop:a,duration:o}=t,i=60/s,all=[];
   n.forEach((l,c)=>{
     for(let f=0;f<l.length;f++){
       let d=l[f],u=c*4+f/2,p=d==="X"||d==="Y",S=(b,m,y=0)=>{
-        r.push({id:r.length,side:b,b:u,beat:i,sound:m,len:y,chord:p,drop:u===a||d==="H"})
+        all.push({id:all.length,side:b,b:u,beat:i,sound:m,len:y,chord:p,drop:u===a||d==="H"})
       };
       (d==="K"||p)&&S(0,"kick"),d==="B"&&S(1,"B"),m0[d]&&S(m0[d]==="C"?2:3,m0[d],d==="H"?4:0)
     }
   });
-  // Start with single presses on the beat, introduce offbeats gradually.
-  const beginner=t.difficulty==="Easy", medium=t.difficulty==="Medium";
-  const original=r.length;
-  if(beginner||medium){
-    const keep=beginner?.65:.86;
-    const groups=new Map();
-    for(const note of r){
-      if(!groups.has(note.b))groups.set(note.b,[]);
-      groups.get(note.b).push(note)
+  const songEasy=t.difficulty==="Easy",songMedium=t.difficulty==="Medium";
+  let timing=1,travel=1,notes;
+  if(player==="Hard")notes=all.slice();
+  else if(player==="Easy")notes=thinChart(all,.5,!0),timing=1.3,travel=1.28;
+  else if(songEasy)notes=thinChart(all,.65,!0),timing=1.25,travel=1.23;
+  else if(songMedium)notes=thinChart(all,.86,!1),timing=1.12,travel=1.08;
+  else notes=all.slice();
+  let phases=null;
+  if(guide){
+    const first=all.filter(note=>note.side===0&&!note.len).slice(0,8);
+    const endOne=first.length?first[first.length-1].b:16,two=new Map();
+    for(const note of all){
+      if(note.b<=endOne||note.b>endOne+16||note.side>1)continue;
+      const prev=two.get(note.b);
+      if(!prev||note.side<prev.side)two.set(note.b,note)
     }
-    const candidates=[];
-    for(const [b,notes] of groups){
-      const important=notes.some(n=>n.drop);
-      for(const [index,note] of notes.entries()){
-        const lead=beginner&&notes.length>1&&Math.floor(b/2)%2===1?1:0;
-        const priority=important?10000: (index===lead?8:0)+(Number.isInteger(b)?5:0)+(b%4===0?2:0)+Math.sin(b*13.53+note.side*5.31);
-        if(!important&&beginner&&index!==lead)continue;
-        candidates.push({note,priority})
-      }
-    }
-    candidates.sort((a,b)=>b.priority-a.priority);
-    r=candidates.slice(0,Math.round(original*keep)).map(x=>x.note).sort((a,b)=>a.b-b.b||a.side-b.side);
-    r.forEach((note,id)=>{note.id=id;note.chord=r.some(other=>other!==note&&other.b===note.b)})
+    notes=[...first,...[...two.values()].sort((x,y)=>x.b-y.b||x.side-y.side),...notes.filter(note=>note.b>endOne+16)];
+    phases={oneUntil:endOne,twoUntil:endOne+16}
   }
-  return {mode:e,record:t,beat:i,bpm:s,practice:!1,drop:a,notes:r,parts:n,duration:o,
-    timing:beginner?1.25:medium?1.12:1,travel:beginner?1.23:medium?1.08:1,pointUnit:Math.round(1000*original/r.length)}
+  stamp(notes);
+  return {mode:e,record:t,beat:i,bpm:s,practice:!1,drop:a,notes,parts:n,duration:o,timing,travel,pointUnit:Math.round(1000*all.length/Math.max(1,notes.length)),guide:phases,player}
 }
-var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
-function g0(t=Mt[0].id,e=!1){
+function g0(t=Mt[0].id,e=!1,player="Normal",guide=!1){
   let n=Mt.find(s=>s.id===t);
   if(!n)throw Error("Unknown SUBSHIFT track");
-  return{...ss(n),practice:e}
+  return{...ss(n,player,guide),practice:e,player}
 }
+var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
 function as(t,e){
   return e<t.record.intro?"INTRO":e>=t.drop-4&&e<t.drop?"BUILD":t.record.breaks.some(([n,s])=>e>=n&&e<s)?"BREAK":e>=t.drop&&e<t.drop+8?"DROP":"GROOVE"
 }
 var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.090001?2:Math.abs(t)<=.140001?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,Le=.14,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.window=Le*(e.timing||1),this.unit=e.pointUnit||1000,this.callback=n,this.events=[],this.restart(0)
+    this.set=e,this.gradeScale=(e.timing||1)*({Easy:1.286,Normal:1,Hard:.714}[e.player]??1),this.window=Le*this.gradeScale,this.unit=e.pointUnit||1000,this.callback=n,this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
@@ -262,7 +280,7 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
       this.lastPress[e]=n,this.commit({note:null,b:Math.max(0,n/this.set.beat),side:e,n:0,time:n,extra:!0});
       return
     }
-    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i/(this.set.timing||1)),side:e,b:o.b,delta:i};
+    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i/this.gradeScale),side:e,b:o.b,delta:i};
     this.lastPress[e]=n,o.len&&(this.active[e]=r),this.callback("strike",r),o.len||this.commit(r)
   }
   release(e,n,s=!1){
@@ -270,7 +288,7 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
     if(a<0)return;
     let o=this.active[a];
     this.active[a]=null;
-    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i/(this.set.timing||1)));
+    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i/this.gradeScale));
     this.commit({...o,time:n,n:r,delta:Math.abs(i)>Math.abs(o.delta)?i:o.delta,tail:!0})
   }
   update(e){
@@ -672,8 +690,8 @@ function Eo(t,e,n,s,a,o,i,r){
     if(g<0||g>3.1)continue;
     let v=1-Math.exp(-g*1.46);
     for(let K of[-1,1]){
-      let B=n*.395-n*.28*v,$=e*(.5+K*.316)+K*v*P*(.025+.04*$t(h*1.27+g*.81)),C=n*(.022+v*(.047+.049*g));
-      U(t,x,$,B,C,C*1.32,R((r?.85:.78)-g*(r?.36:.235))*i.director.pressure),g<.5&&U(t,k,$,B,C*.48,C*.97,.34*(1-2*g))
+      let B=n*.48-n*.62*v,$=e*(.5+K*.3)+K*v*P*(.02+.03*$t(h*1.27+g*.81)),C=n*(.028+v*(.06+.04*g));
+      U(t,k,$,B,C*.55,C*2.4,R((r?.9:.82)-g*(r?.3:.2))*i.director.pressure),g<.45&&U(t,k,$,B,C*.2,C*1.3,.7*(1-g*2))
     }
   }
   if(!r)for(let[h,g,v]of w){
@@ -694,7 +712,7 @@ function hs(t,e,n,s,gpu=false,level=1){
   let r=a/2,l=(i?.294:.312)*o,c=i?R(.2226*o,.3*a,.49*a):R(.7111*o,.29*a,.52*a),f=c*(i?.321:.207),d=o*(i?.072:.138),u=o*(i?.35:.402);
   t.save(),Lo(t,a,o,r,l,f,d,n);
   let p=t.createLinearGradient(0,u-o*.015,0,o*.5);
-  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.015,a,o*.5),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s)),t.restore()
+  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.015,a,o*.5),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s),faceShow(t,a,o,n,s)),t.restore()
 }
 var{PI:ee,sin:It,cos:Ie,min:De,max:Oe}=Math;
 function Tn(t,e,n,s,a){
@@ -2004,6 +2022,25 @@ class LightingDirector {
   }
 }
 
+function faceShow(t,w,h,show,low){
+  const d=show?.director;
+  if(!d)return;
+  const beat=show.b||0,drop=d.jet>=0&&d.jet<5.5,n=drop?16:low?8:11;
+  const open=(.7+.45*(show.audio?.low||0)+(drop?.5:0))*((Math.floor(beat*2)%4)===1?.4:1);
+  const oy=h*.14,far=h*.47,shape=Math.floor(beat*2)%4;
+  t.save(),t.globalCompositeOperation="lighter",t.lineCap="round",t.shadowBlur=drop?22:14;
+  for(let j=0;j<n;j++){
+    const v=j/(n-1)-.5,cyan=j%3!==0;
+    let spread=v*open;
+    if(shape===2)spread=v*open*(j%2?1:-.5);
+    const pulse=.6+.4*((.5+.5*Math.cos(beat*6.2832-j*.4))**2);
+    const x0=w*(.5+v*.12+Math.sin(beat*6.2832)*.02),x1=w*(.5+spread),a=(drop?1:.72)*pulse;
+    t.shadowColor=cyan?"#7ef6ff":"#ff2414";
+    Te(t,x0,oy,x1,far,drop?14:9,cyan?"#7eefff":"#ff3a22",a*.35);
+    Te(t,x0,oy,x1,far,drop?3.4:2.1,"#fff",a);
+  }
+  t.restore()
+}
 function panelLights(ctx,w,h,show,q){
   const d=show.director,step=Math.min(w,h)*.012;
   for(let side=-1;side<=1;side+=2){
@@ -2048,6 +2085,12 @@ function smokeFixtures(ctx,w,h,show,q){
    ctx.save();ctx.globalCompositeOperation='screen'
    const age=d.jet-(bank===.18?.55:0)
    if(age>=0){
+    const rise=1-Math.exp(-age*1.8),f=1-ve((age-1.1)/2.4);
+    const hgt=(h*(.16+.7*rise))/size;
+    ctx.globalAlpha=R(f*d.pressure*.9);
+    const fire=ctx.createLinearGradient(0,.1,0,-hgt);
+    fire.addColorStop(0,"#fff8e4");fire.addColorStop(.16,"#ffc15a");fire.addColorStop(.5,"#ff4a12bb");fire.addColorStop(1,"#ff160000");
+    ctx.fillStyle=fire;ctx.beginPath();ctx.moveTo(-.55,.08);ctx.lineTo(-(2.4+rise*5),-hgt);ctx.lineTo(2.4+rise*5,-hgt);ctx.lineTo(.55,.08);ctx.closePath();ctx.fill();
     const count=q===0?5:9
     for(let i=0;i<count;i++){
      const a=age-i*.18
@@ -2104,7 +2147,7 @@ const lightLevels=[
 class Atmosphere {
   constructor(canvas){
     this.canvas=canvas;
-    this.data=new Float32Array(12*160);
+    this.data=new Float32Array(12*280);
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.gl=null});
     canvas.addEventListener('webglcontextrestored',()=>this.init());
     this.init();
@@ -2154,12 +2197,13 @@ class Atmosphere {
       this.gl=g;this.width=0;
     }catch(error){console.warn('Atmosphere fallback',error);this.gl=null}
   }
-  add(x,y,z,w,r,s,type,power,green,blue,width){
+  add(x,y,z,w,r,s,type,power,green,blue,width,red=1){
+    if(this.count>=this.data.length/12)return;
     const a=this.data;
     let i=this.count++*12;
     a[i++]=x;a[i++]=y;a[i++]=z;a[i++]=w;
     a[i++]=r;a[i++]=s;a[i++]=type;a[i++]=power;
-    a[i++]=1;a[i++]=green;a[i++]=blue;a[i]=width;
+    a[i++]=red;a[i++]=green;a[i++]=blue;a[i]=width;
   }
   lamp(x,y,r,p,g,b){
     this.add(x-r/this.width,y,x+r/this.width,y,r,r,3,p,g,b,r);
@@ -2211,6 +2255,30 @@ class Atmosphere {
         }
         this.lamp(sx,sy,49*unit,energy*gain*1.35,.17,.055);
         this.lamp(sx,sy,13*unit,energy*gain*2,.88,.71);
+      }
+    }
+    const beat=show.b||0,kick=Math.max(d.kick||0,d.burst||0);
+    const drop=d.jet>=0&&d.jet<5.5;
+    const open=.55+.34*(d.bass||0)+(drop?.5:0)+kick*.12;
+    const swing=Math.sin(beat*Math.PI*2)*.08;
+    const rays=drop?16:11,shape=Math.floor(beat*2)%4;
+    for(let j=0;j<rays;j++){
+      const v=j/(rays-1)-.5;
+      let spread=v*open;
+      if(shape===1)spread*=.38;
+      if(shape===2)spread=v*open*(j%2?1.05:-.55);
+      const cyan=j%3!==0,core=unit*(drop?2.4:1.7);
+      const x0=.5+spread*.16+swing*v,y0=.3,x1=.5+spread*1.65+swing,y1=.98;
+      const power=energy*(drop?1.55:.95)*(.7+kick);
+      this.add(x0,y0,x1,y1,core*10,core*28,1,power*.45,cyan?.8:.2,cyan?.9:.08,core*2.2,cyan?.15:1);
+      this.add(x0,y0,x1,y1,core*2.2,core*7,1,power,cyan?1:.35,cyan?1:.12,core*.7,cyan?.45:1);
+    }
+    if(drop){
+      const age=d.jet,rise=1-Math.exp(-age*2.1),fade=age<3.4?1:Math.max(0,1-(age-3.4)/1.6);
+      for(const side of [-1,1])for(const bank of [.2,.36]){
+        const x=.5+side*bank,wdt=unit*(12+26*rise)*fade;
+        this.add(x,.92,x+side*.04*rise,.04+(1-rise)*.5,wdt*1.5,wdt*.22,2,fade*(d.pressure||1)*1.7,.78,.3,wdt,1);
+        this.lamp(x,.9,40*unit,fade*2.4,.95,.4);
       }
     }
   }
@@ -2920,7 +2988,7 @@ var On=class{
   }
 };
 
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={camera:true,lens:30,cinema:true,volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={camera:true,lens:30,cinema:true,volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -2998,6 +3066,7 @@ function Dt(){
   for(const id of ['camera','cinema'])I(id).checked=H[id]
   I('lens').value=H.lens
   I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  document.querySelectorAll("[data-difficulty]").forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty)))
 }
 function lo(){
   return H.music&&H.volume>0&&!H.muted&&!be&&!document.hidden&&O!=="game"&&O!=="calibration"&&!Ct&&!bt
@@ -3072,7 +3141,7 @@ async function d0(t="listen"){
   let e=zt;
   try{
     (H.muted||!H.volume)&&(H.muted=!1,H.volume=H.volume||94,Dt());
-    let n=t==="replay",s=n?t0.set:g0(Nt());
+    let n=t==="replay",s=n?t0.set:g0(Nt(),!1,H.difficulty);
     if(yt?.song?.id!==s.mode&&fe("Loading "+s.record.title+"\u2026",2e4),await c0(s),e!==zt||document.hidden)return;
     I("toast").hidden=!0,ge=t==="showcase",Ct=t==="listen",Ct&&(yt.song.levels??=Bn(yt.song.master),es(yt.song.master));
     let a=s.beat;
@@ -3126,14 +3195,16 @@ async function qt(t,e=!1,n=!1){
   bt=!0,I("stage").setAttribute("aria-busy","true"),Bt(),St();
   let s=zt;
   try{
-    let a=e?nt.set:g0(t,n);
+    let guide=!1;
+    if(!e&&tutorialPending.guide)guide=!0,tutorialPending.guide=!1;
+    let a=e?nt.set:g0(t,n,H.difficulty,guide);
     if(yt?.song?.id!==a.mode&&fe("Loading "+a.record.title+"\u2026",2e4),await c0(a),s!==zt||document.hidden)return;
     Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),Fe=0);
     if(!e&&!a.practice&&H.cinema&&!H.reduce){
       if(!await studioStart()||s!==zt||document.hidden)return
     }
     let o=nt.set.beat;
-    Yt=Fe,ct=new Ne(Y,yt,Wt.input,nt.set,Yt),ct.begin(Y.currentTime+(.055+4*o)-Yt*o),kt("game"),F(I("modeLabel"),a.record.title+" / "+(a.practice?"PRACTICE":a.bpm+" BPM")),I("hud").querySelector("#progress i").style.left=100*nt.set.drop/nt.set.duration+"%",co(),Qe=0,zn=0,po(performance.now())
+    Yt=Fe,ct=new Ne(Y,yt,Wt.input,nt.set,Yt),ct.begin(Y.currentTime+(.055+4*o)-Yt*o),kt("game"),F(I("modeLabel"),a.record.title+" / "+(a.guide?"GUIDE":a.practice?"PRACTICE":a.bpm+" BPM")),I("hud").querySelector("#progress i").style.left=100*nt.set.drop/nt.set.duration+"%",co(),Qe=0,zn=0,po(performance.now())
   }catch(a){
     console.warn(a.message),St(),kt("home"),fe("Couldn\u2019t start audio. Tap Play again.",5200)
   }finally{
@@ -3187,9 +3258,14 @@ function Ga(){
 }
 function ja(t){
   if(gt)return"";
-  if(t<Yt-.16)return Yt?"Resuming from the start of the bar":Xa?"Tap when the note hits the line":"Play with D F J K";
+  const g=nt.set.guide;
+  if(g&&t<=g.oneUntil+.2)return"Tap the left pad";
+  if(g&&t<=g.twoUntil+.2)return"Now two pads, left then next";
+  const hold=nt.set.notes.find(n=>n.len&&!nt.grade.has(n.id)&&n.b>t&&n.b-t<3);
+  if(hold)return"Hold "+Z0[hold.side]+", then lift";
+  if(t<Yt-.16)return Yt?"Resuming from the start of the bar":Xa?"Tap when the note hits the line":"Tap the pad on the red line";
   let{practice:e,drop:n}=nt.set;
-  return t>n-5.8&&t<n-.04?t<n-1.6?"Hold KEYS":"Release KEYS and hit KICK":!e&&nt.maxPrecision<(wt+8)/100&&nt.livePrecision<wt/100?"Aim for Perfect to stay in the set":e&&t<7.5?"Watch all four lanes":e&&t>=8&&t<15?"Follow the beat":e&&t>=15&&t<18.5?"Match each lane":""
+  return t>n-5.8&&t<n-.04?t<n-1.6?"Hold the KEYS pad":"Lift KEYS and tap KICK":!e&&nt.maxPrecision<(wt+8)/100&&nt.livePrecision<wt/100?"Aim for Perfect to stay in the set":e&&t<7.5?"Watch all four lanes":e&&t>=8&&t<15?"Follow the beat":e&&t>=15&&t<18.5?"Match each lane":""
 }
 function po(t){
   V0();
@@ -3201,7 +3277,7 @@ function po(t){
   }
   lt.draw(t,s,e,hn,H.reduce,null,Yt,H.reduce?null:ct.audioFrame()),F(I("score"),un(s.score)),I("done").style.transform="scaleX("+R(n/s.set.duration)+")";
   let a=I("combo"),o=I("feedback"),i=s.feedback,r=n<Yt-.06,l=!r&&s.dropped!=null&&n<s.set.drop+3.46&&n>=s.set.drop-1e-6,c=i&&e-i.time<.51;
-  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(Boolean)?"FILTER":as(s.set,n)));
+  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(u=>u&&u.note.len)?"HOLD":s.active.some(Boolean)?"FILTER":as(s.set,n)));
   const call=I("hitCall");
   if(call){
     const show=!r&&!l&&!!(c&&i&&i.n===3);
@@ -3211,8 +3287,8 @@ function po(t){
   let f=r?n-Math.floor(n):i?e-i.time:1;
   F(I("directions"),ja(n)),za(H.reduce,f);
   for(let d=0;d<z;d++){
-    let u=s.active[d],p=Me[d];
-    p.classList.toggle("hold",!!u),F(p.querySelector("span"),u?te(u.note)-e<.15?"LIFT":"HOLD":Z0[d])
+    let u=s.active[d],p=Me[d],g=s.set.guide,coach=!!(g&&n<=g.twoUntil&&(n<=g.oneUntil?d===0:d<=1));
+    p.classList.toggle("hold",!!u),p.classList.toggle("coach",coach),F(p.querySelector("span"),u?te(u.note)-e<.15?"LIFT":"HOLD":Z0[d])
   }
 }
 var eo=0;
@@ -3287,7 +3363,7 @@ window.addEventListener("keydown",t=>{
         St();
         return
       }
-      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
+      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="tutorial"?kt("home"):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
     }
     (t.code==="Space"||t.code==="Enter")&&!(t.target instanceof HTMLButtonElement)&&!(t.target instanceof HTMLInputElement)&&(t.preventDefault(),O==="calibration"?So(t):O==="home"?qt(Nt()):O==="menu"?I("menuPlay").click():O==="game"?n0():O==="pauseView"?qt(Xt,!0):(O==="result"||O==="gameOver")&&qt(Xt))
   }
@@ -3344,9 +3420,29 @@ I("sound").onclick=async()=>{
     await c0(),q0(.32)
   }catch{}
 };
-I("go").onclick=()=>qt(Nt());
-I("failPractice").onclick=I("trainAgain").onclick=()=>qt(Nt(),!1,!0);
-I("practice").onclick=()=>qt(Nt(),!1,!0);
+var tutorialPending={practice:!1,track:null};
+function startSet(practice=!1){
+  tutorialPending={practice,track:Nt()};
+  if(!H.tutorialSeen){kt("tutorial");return}
+  qt(Nt(),!1,practice)
+}
+I("go").onclick=()=>startSet(!1);
+I("failPractice").onclick=I("trainAgain").onclick=()=>startSet(!0);
+I("practice").onclick=()=>startSet(!0);
+I("tutorialStart").onclick=()=>{
+  H.tutorialSeen=!0;s0();
+  tutorialPending.guide=!0;
+  qt(tutorialPending.track||Nt(),!1,tutorialPending.practice)
+};
+I("tutorialSkip").onclick=()=>{
+  H.tutorialSeen=!0;s0();kt("home")
+};
+document.querySelectorAll("[data-difficulty]").forEach(t=>{
+  t.onclick=()=>{
+    if(!["Easy","Normal","Hard"].includes(t.dataset.difficulty))return;
+    H.difficulty=t.dataset.difficulty;s0();Dt()
+  }
+});
 I("pause").onclick=n0;
 I("resume").onclick=()=>qt(Xt,!0);
 I("retry").onclick=()=>qt(Xt,!1,nt.set.practice);
@@ -3427,7 +3523,11 @@ var gn=Zs({show:kt,profile:Xe,discs:Q0,playable:oo,library:uo,refreshLibrary:r0,
 },tracks:mt,selection:Nt,color(t,e,n){
   (lt.skin!==t.id||lt.deck!==e||lt.hand!==n)&&(lt.deck=e,lt.hand=n,lt.skin=t.id,lt.accent=t.id==="red"?null:t.color,lt.reset())
 },start(t){
-  bt||(t!==Nt()&&ke(mt.findIndex(e=>e.id===t)),qt(t))
+  if(bt)return;
+  t!==Nt()&&ke(mt.findIndex(e=>e.id===t));
+  tutorialPending={practice:!1,track:t};
+  if(!H.tutorialSeen){kt("tutorial");return}
+  qt(t)
 }}),za=gs();
 I("libraryBack").onclick=Y0;
 I("buyTrack").onclick=()=>{

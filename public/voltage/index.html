@@ -10,6 +10,7 @@
 <link rel="icon" href="assets/textures/favicon.svg">
 <link rel="stylesheet" href="css/game-v5.css">
 <link rel="stylesheet" href="css/menu-live.css">
+<link rel="stylesheet" href="css/menu-poster.css">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -90,6 +91,13 @@
  <div id="marquee" aria-hidden="true"><i></i><i></i><b></b></div>
  <section id="menu" class="screen" aria-label="Voltage Underground main menu">
    <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="sweep"></i></div>
+   <div class="poster" aria-hidden="true">
+     <i class="arch"></i>
+     <i class="laser a"></i><i class="laser b"></i><i class="laser c"></i><i class="laser d"></i>
+     <i class="smoke l"></i><i class="smoke r"></i>
+     <div class="vinyl"><b></b><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-14h-7z"/></svg><i></i></div>
+     <i class="floor"></i>
+   </div>
    <button id="player" aria-label="Player profile">
      <svg class="avatar" aria-hidden="true"><use href="#deejay"/></svg>
      <span id="identity"><b id="nickname">PLAYER</b><span id="levelRow"><b id="level">LVL 1</b><i><i id="levelFill"></i></i></span><span id="fameRow"><svg class="icon"><use href="#fameIcon"/></svg><b id="fame">0</b> FAME</span></span>
@@ -324,6 +332,12 @@
     <div class="meta"><span id="trackBpm"></span><i></i><span id="trackDuration"></span><i></i><span id="trackLevel"></span></div>
     <div id="record" hidden><svg class="icon"><use href="#win"/></svg><span></span></div>
    </div>
+   <div id="difficulty" role="group" aria-label="Difficulty">
+    <span>DIFFICULTY</span>
+    <button type="button" data-difficulty="Easy">EASY</button>
+    <button type="button" data-difficulty="Normal" aria-pressed="true">NORMAL</button>
+    <button type="button" data-difficulty="Hard">HARD</button>
+   </div>
    <div id="actions">
     <button class="link" id="practice"><svg class="icon"><use href="#phones"/></svg>PRACTICE</button>
     <button id="sample" class="secondary" aria-label="Listen to track" aria-pressed="false">
@@ -338,6 +352,25 @@
    </div>
   </div>
  </section>
+  <section id="tutorial" class="screen modal" hidden>
+   <div class="card tutorialCard">
+    <span class="tutorialKicker">QUICK START</span>
+    <h2>HIT THE LINE</h2>
+    <p>Notes fall in four lanes. Tap that pad when the note reaches the red line.</p>
+    <div class="tutorialKeys" aria-label="Touch pads">
+     <div><b>1</b><span>KICK</span></div>
+     <div><b>2</b><span>BASS</span></div>
+     <div><b>3</b><span>CLAP</span></div>
+     <div><b>4</b><span>KEYS</span></div>
+    </div>
+    <p class="tutorialTip">The first bars use only pad 1. Then pads 1 and 2. After that, all four.</p>
+    <div class="tutorialHold" aria-hidden="true"><i></i><span>HOLD</span></div>
+    <p class="tutorialTip">Long note: keep your finger down, then lift when the pad says LIFT.</p>
+    <p class="tutorialKeysHint">Keyboard: D F J K</p>
+    <button class="primary" id="tutorialStart">START THE SET</button>
+    <button class="link" id="tutorialSkip">SHOW THIS ONLY ONCE</button>
+   </div>
+  </section>
  <section id="game" class="screen" hidden>
   <div id="hitCall" hidden aria-hidden="true"><b></b><span>PERFECT</span></div>
   <div id="surface" aria-label="Play with four pads"></div>
