@@ -42,7 +42,11 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       let A=C==="locked"?Ue("storeLock")+jt($.fame)+" FAME":C==="equipped"?"\u2713 EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
       E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+"</b><span>"+A+"</span>";
       let Z=E.firstChild.getContext("2d");
-      return $.kind!=="deck"&&Z.scale(.5,.5),y(Z,$,0),E.onclick=()=>k($,K.indexOf($)<K.indexOf(o)?-1:1),E
+      Z.imageSmoothingEnabled=!0;
+      Z.clearRect(0,0,220,130);
+      if($.kind!=="deck")Z.scale(.5,.5);
+      y(Z,$,0);
+      return E.onclick=()=>k($,K.indexOf($)<K.indexOf(o)?-1:1),E
     });
     l.replaceChildren(...B),k(o,h,g),h&&!p()&&B.forEach(($,C)=>b($.firstChild,[{opacity:.12,transform:"translateX("+h*12+"%)"},{transform:"none"}],315,Math.min(C,5)*32))
   }
