@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/effects.css">
 <link rel="stylesheet" href="css/club-maps.css">
 <link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/equipment-shop.css">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -186,7 +187,17 @@
      <div id="shopPanel" hidden>
        <div id="shopBalance">
          <span><svg class="icon"><use href="#fameIcon"/></svg><b id="shopFame"></b> FAME</span>
+         <div id="shopPowerBadge" aria-label="Overall gear power rating"><span class="pwrBolt">⚡</span><span>PWR</span><b id="shopPowerVal">230</b><span class="pwrMult" id="shopMultVal">CR ×1.00</span></div>
+         <button id="openLoadoutsBtn" type="button" aria-expanded="false">★ SETUPS (<span id="loadoutCount">0</span>/6)</button>
          <button id="storeDaily" aria-label="Credits and daily rewards"><svg class="icon"><use href="#pulseIcon"/></svg><b id="shopCredits"></b> CREDITS <i>+</i></button>
+       </div>
+       <div id="loadoutsDrawer" hidden>
+         <div class="ldHead"><strong>DJ SETUP PRESETS</strong><small>Save &amp; swap full gear + FX rigs</small></div>
+         <form id="loadoutForm" class="ldForm">
+           <input id="loadoutName" maxlength="18" placeholder="Setup name (e.g. Festival Rig)" autocomplete="off">
+           <button type="submit">SAVE RIG</button>
+         </form>
+         <div id="loadoutsList"></div>
        </div>
        <nav id="categories" aria-label="Store categories">
          <button data-category="track"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.1"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12A6.5 6.5 0 0 1 12 18.5"/></svg>TRACKS</button>
@@ -200,7 +211,11 @@
        <div id="shelf">
          <div id="display">
            <div id="preview">
+             <div class="preview3dGrid" aria-hidden="true"></div>
+             <div class="preview3dRing" aria-hidden="true"></div>
+             <span id="rarityBadge">COMMON</span>
              <canvas id="sampleArt" width="440" height="260" aria-hidden="true"></canvas>
+             <span id="previewDragHint" aria-hidden="true">360° DRAG</span>
              <i id="caseShine" aria-hidden="true"></i>
              <span id="serial"></span>
              <button id="prevProduct" aria-label="Previous item"><svg class="icon"><use href="#prev"/></svg></button>
@@ -211,6 +226,8 @@
              <div class="productHeading"><h3 id="productTitle"></h3><span id="productStatus"></span></div>
              <div id="productInfo"></div>
              <div id="productStats"></div>
+             <div id="gearCompare" hidden></div>
+             <div id="multPreview" hidden></div>
              <div id="progressBar"><i></i></div>
            </div>
            <button id="shopAction" class="primary"></button>

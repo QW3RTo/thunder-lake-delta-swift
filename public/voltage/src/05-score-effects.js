@@ -441,6 +441,16 @@ var Un=class{
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})));
     this.career=careerMigrate(this,n.career);
+    let rawLd=Array.isArray(n.loadouts)?n.loadouts:[];
+    this.loadouts=rawLd.filter(x=>x&&typeof x==="object"&&typeof x.id==="string"&&typeof x.name==="string").slice(0,6).map(x=>({
+      id:x.id,name:x.name.slice(0,18),
+      deck:this.owns(x.deck)?x.deck:this.deck,
+      hand:this.owns(x.hand)?x.hand:this.hand,
+      equipped:this.owns(x.equipped)?x.equipped:this.equipped,
+      tapFx:this.ownedTapFx.includes(x.tapFx)?x.tapFx:this.tapFx,
+      handFx:this.ownedHandFx.includes(x.handFx)?x.handFx:this.handFx
+    }));
+    this.seenUnlocked=Array.isArray(n.seenUnlocked)?n.seenUnlocked.filter(x=>typeof x==="string"):Rn.filter(o=>Zt(this,o)!=="locked").map(o=>o.id);
   }
   #e(){
     try{
@@ -700,5 +710,50 @@ var Un=class{
     else this.tapFx=id;
     this.#e();
     return true;
+  }
+  saveLoadout(name){
+    this.refresh();
+    let clean=String(name||"").trim().slice(0,18);
+    if(!clean)clean="SETUP "+(this.loadouts.length+1);
+    if(this.loadouts.length>=6)return null;
+    let entry={
+      id:"ld_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,5),
+      name:clean,
+      deck:this.deck,
+      hand:this.hand,
+      equipped:this.equipped,
+      tapFx:this.tapFx,
+      handFx:this.handFx
+    };
+    this.loadouts.push(entry);
+    this.#e();
+    return entry;
+  }
+  loadLoadout(id){
+    this.refresh();
+    let entry=this.loadouts.find(x=>x.id===id);
+    if(!entry)return false;
+    if(this.owns(entry.deck))this.deck=entry.deck;
+    if(this.owns(entry.hand))this.hand=entry.hand;
+    if(this.owns(entry.equipped))this.equipped=entry.equipped;
+    if(this.ownedTapFx.includes(entry.tapFx))this.tapFx=entry.tapFx;
+    if(this.ownedHandFx.includes(entry.handFx))this.handFx=entry.handFx;
+    this.#e();
+    return true;
+  }
+  deleteLoadout(id){
+    this.refresh();
+    let before=this.loadouts.length;
+    this.loadouts=this.loadouts.filter(x=>x.id!==id);
+    if(this.loadouts.length===before)return false;
+    this.#e();
+    return true;
+  }
+  markUnlockedSeen(id){
+    this.refresh();
+    if(!this.seenUnlocked.includes(id)){
+      this.seenUnlocked.push(id);
+      this.#e();
+    }
   }
 };

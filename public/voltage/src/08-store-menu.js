@@ -1,3 +1,82 @@
+// ============================================================================
+// FUTURISTIC DJ EQUIPMENT SHOP HELPERS (Rarity, Gear Power, Multiplier, VFX)
+// ============================================================================
+var RARITIES=[
+  {id:"common",label:"COMMON",rank:0,color:"#9fb4c7"},
+  {id:"rare",label:"RARE",rank:1,color:"#38d9ff"},
+  {id:"epic",label:"EPIC",rank:2,color:"#c77dff"},
+  {id:"legendary",label:"LEGENDARY",rank:3,color:"#ffbe3b"},
+  {id:"mythic",label:"MYTHIC",rank:4,color:"#ff3b9a"}
+];
+function gearRarity(item){
+  if(!item)return RARITIES[0];
+  if(item.gems>0)return RARITIES[4];
+  let cr=Number(item.credits||0);
+  if(cr>1500)return RARITIES[4];
+  if(cr>900)return RARITIES[3];
+  if(cr>420)return RARITIES[2];
+  if(cr>110)return RARITIES[1];
+  return RARITIES[0];
+}
+function boothRarity(lvl){
+  if(lvl>=5)return RARITIES[4];
+  if(lvl>=4)return RARITIES[3];
+  if(lvl>=3)return RARITIES[2];
+  if(lvl>=2)return RARITIES[1];
+  return RARITIES[0];
+}
+function itemPower(item){
+  if(!item)return 0;
+  let r=gearRarity(item).rank,b=Number(item.creditBonus||0);
+  if(item.kind==="deck")return 100+r*65+b*18;
+  if(item.kind==="hand")return 70+r*50+b*15;
+  if(item.kind==="light")return 60+r*45+b*14;
+  return 0;
+}
+function calcGearPower(profile,override){
+  let dkId=override?.deck??profile.deck;
+  let hdId=override?.hand??profile.hand;
+  let ltId=override?.equipped??profile.equipped;
+  let dk=Ut.deck.find(x=>x.id===dkId)||Ut.deck[0];
+  let hd=Ut.hand.find(x=>x.id===hdId)||Ut.hand[0];
+  let lt=Ut.light.find(x=>x.id===ltId)||Ut.light[0];
+  let pwr=itemPower(dk)+itemPower(hd)+itemPower(lt);
+  let booth=profile.booth||{};
+  for(let part of boothParts){
+    let lv=boothLevel(booth,part.id)+(override?.boothUp===part.id?1:0);
+    lv=Math.min(boothMaxLevel,lv);
+    pwr+=lv*45+(lv>=boothMaxLevel?25:0);
+  }
+  let tfId=override?.tapFx??profile.tapFx;
+  let tf=tapFxList.find(x=>x.id===tfId);
+  if(tf&&tf.id!=="default")pwr+=55+gearRarity(tf).rank*45;
+  let hfId=override?.handFx??profile.handFx;
+  let hf=handFxList.find(x=>x.id===hfId);
+  if(hf&&hf.id!=="none")pwr+=55+gearRarity(hf).rank*45;
+  return pwr;
+}
+function totalCreditMult(profile,override){
+  let boothPct=boothBonusPct(profile.booth||{});
+  if(override?.boothUp){
+    let bp=boothParts.find(x=>x.id===override.boothUp);
+    if(bp&&boothLevel(profile.booth,bp.id)<boothMaxLevel)boothPct+=bp.bonus;
+  }
+  let owned=profile.owned||[];
+  if(override?.addOwnedId&&!owned.includes(override.addOwnedId))owned=[...owned,override.addOwnedId];
+  let stylePct=typeof styleBonusPct==="function"?styleBonusPct(owned):0;
+  let careerPct=profile.careerPerk?.creditPct||0;
+  return 1+(boothPct+stylePct+careerPct)/100;
+}
+function spawnEquipFx(host,kind,label,rar,reduced){
+  if(!host)return;
+  host.querySelectorAll(".eqFxBurst").forEach(n=>n.remove());
+  let fx=document.createElement("div");
+  fx.className="eqFxBurst eqFx-"+kind;
+  fx.dataset.rarity=rar?.id||"rare";
+  fx.innerHTML=(reduced?"":'<div class="eqLaser"></div><div class="eqRing"></div>')+'<div class="eqBanner">'+label+'</div>';
+  host.append(fx);
+  setTimeout(()=>fx.remove(),reduced?650:1050);
+}
 function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
   let o,i,r,l=_("products"),c=_("sampleArt").getContext("2d"),f=[..._("categories").children],d={},u=matchMedia("(prefers-reduced-motion: reduce)"),p=()=>u.matches||_("stage").hasAttribute("data-reduce"),S=new WeakMap;
   function b(h,g,v,K=0){
@@ -13,22 +92,146 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     if(g.kind==="light")return ka(h,g.color,v,h===c);
     h.save(),h.translate(220,130),h.rotate(v*.75),h.drawImage(n[g.index],-122,-122,244,244),h.restore()
   }
+  let rotYaw=0,rotPitch=6,draggingRot=!1,dragStartX=0,dragStartY=0,dragStartYaw=0,dragAxis=null,lastPwr=0;
+  const previewEl=_("preview");
+  if(previewEl){
+    previewEl.onpointerdown=ev=>{
+      if(!ev.isPrimary||ev.button!==0||ev.target.closest("button"))return;
+      draggingRot=!0;dragAxis=null;dragStartX=ev.clientX;dragStartY=ev.clientY;dragStartYaw=rotYaw;
+    };
+    previewEl.onpointermove=ev=>{
+      if(!draggingRot)return;
+      let dx=ev.clientX-dragStartX,dy=ev.clientY-dragStartY;
+      if(!dragAxis){
+        if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){draggingRot=!1;return;}
+        if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.2){dragAxis="x";try{previewEl.setPointerCapture(ev.pointerId)}catch{}}
+      }
+      if(dragAxis==="x"){
+        rotYaw=dragStartYaw+dx*0.55;
+        c.canvas.style.transform="perspective(860px) rotateY("+(rotYaw%360).toFixed(1)+"deg) rotateX("+rotPitch+"deg)";
+      }
+    };
+    previewEl.onpointerup=previewEl.onpointercancel=previewEl.onlostpointercapture=()=>{draggingRot=!1;dragAxis=null;};
+  }
+  function updatePowerHeader(pulse=!1){
+    let pwr=calcGearPower(t),mult=totalCreditMult(t);
+    let pEl=_("shopPowerVal"),mEl=_("shopMultVal"),lEl=_("loadoutCount"),badge=_("shopPowerBadge");
+    if(pEl)pEl.textContent=jt(pwr);
+    if(mEl)mEl.textContent="CR ×"+mult.toFixed(2);
+    if(lEl)lEl.textContent=String(t.loadouts?.length||0);
+    if(badge&&(pulse||pwr!==lastPwr&&lastPwr>0)&&!p()){
+      badge.classList.remove("pulse");void badge.offsetWidth;badge.classList.add("pulse");
+    }
+    lastPwr=pwr;
+  }
+  function renderLoadouts(){
+    let listEl=_("loadoutsList"),cntEl=_("loadoutCount");
+    if(!listEl)return;
+    let lds=t.loadouts||[];
+    if(cntEl)cntEl.textContent=String(lds.length);
+    if(!lds.length){
+      listEl.innerHTML='<div class="ldEmpty">No saved DJ setups yet. Name your current rig and click SAVE RIG!</div>';
+      return;
+    }
+    listEl.replaceChildren(...lds.map(ld=>{
+      let row=document.createElement("div");
+      row.className="ldCard";row.dataset.loadoutId=ld.id;
+      let dkN=(Ut.deck.find(x=>x.id===ld.deck)?.name||ld.deck);
+      let hdN=(Ut.hand.find(x=>x.id===ld.hand)?.name||ld.hand);
+      let ltN=(Ut.light.find(x=>x.id===ld.equipped)?.name||ld.equipped);
+      let ldPwr=calcGearPower(t,{deck:ld.deck,hand:ld.hand,equipped:ld.equipped,tapFx:ld.tapFx,handFx:ld.handFx});
+      row.innerHTML='<div class="ldMeta"><b>'+ld.name+' · ⚡'+jt(ldPwr)+'</b><small>'+dkN+' · '+hdN+' · '+ltN+'</small></div><div class="ldBtns"><button type="button" class="ldLoad">LOAD</button><button type="button" class="ldDel" aria-label="Delete setup">✕</button></div>';
+      row.querySelector(".ldLoad").onclick=()=>{
+        if(t.loadLoadout(ld.id)){
+          s();T(0,"equip");updatePowerHeader(!0);renderLoadouts();
+          spawnEquipFx(_("preview"),"equip","RIG LOADED!",RARITIES[1],p());
+        }
+      };
+      row.querySelector(".ldDel").onclick=()=>{
+        if(t.deleteLoadout(ld.id)){renderLoadouts();updatePowerHeader(!1);}
+      };
+      return row;
+    }));
+  }
+  let ldBtn=_("openLoadoutsBtn"),ldDrawer=_("loadoutsDrawer"),ldForm=_("loadoutForm");
+  if(ldBtn&&ldDrawer){
+    ldBtn.onclick=()=>{
+      let open=ldDrawer.hidden;
+      ldDrawer.hidden=!open;
+      ldBtn.setAttribute("aria-expanded",String(open));
+      if(open)renderLoadouts();
+    };
+  }
+  if(ldForm){
+    ldForm.onsubmit=ev=>{
+      ev.preventDefault();
+      let inp=_("loadoutName");
+      let saved=t.saveLoadout(inp?.value||"");
+      if(saved){
+        if(inp)inp.value="";
+        renderLoadouts();updatePowerHeader(!0);
+        spawnEquipFx(_("preview"),"purchase","RIG SAVED!",RARITIES[2],p());
+      }
+    };
+  }
   function x(h,g){
     g||=u.matches;
-    if(cosmOpen&&!g&&h-i>=45){i=h;let tm=h/1e3;for(let p of cosmPreviewCanvases)drawCosmPreview(p.cv,p.kind,p.item,tm);return}
-    !(!o||g&&r===g||h-i<40&&r===g)&&(i=h,r=g,y(c,o,g?0:h/1e3))
+    if(cosmOpen&&!g&&h-i>=45){i=h;let tm=h/1e3;for(let q of cosmPreviewCanvases)drawCosmPreview(q.cv,q.kind,q.item,tm);return}
+    if(boothOpen&&!g&&h-i>=55){
+      i=h;let tm=h/1e3;
+      for(let card of _("boothParts").querySelectorAll(".boothPart")){
+        let cv=card.querySelector("canvas");
+        if(cv)cv.style.transform="perspective(520px) rotateY("+(Math.sin(tm*1.4+Number(card.dataset.idx||0))*14).toFixed(1)+"deg) rotateX(6deg)";
+      }
+      return;
+    }
+    if(!(!o||g&&r===g||h-i<40&&r===g)){
+      i=h;r=g;y(c,o,g?0:h/1e3);
+      if(!g&&!draggingRot){
+        rotYaw=Math.sin(h/1400)*16;
+        c.canvas.style.transform="perspective(860px) rotateY("+rotYaw.toFixed(1)+"deg) rotateX("+rotPitch+"deg)";
+      }else if(g){
+        c.canvas.style.transform="none";
+      }
+    }
   }
   function k(h,g=0,v=!1){
     o=d[h.kind]=h;
     for(let A of l.querySelectorAll("button.shopCard"))A.setAttribute("aria-pressed",String(A.dataset.product===h.id));
-    let K=Zt(t,h);
-    _("display").style.setProperty("--tone",h.color),_("display").dataset.state=K,r=void 0,y(c,h,0);
+    let K=Zt(t,h),rar=gearRarity(h);
+    _("display").style.setProperty("--tone",h.color),_("display").dataset.state=K,_("display").dataset.rarity=rar.id,r=void 0,y(c,h,0);
+    let rBadge=_("rarityBadge");if(rBadge)rBadge.textContent=rar.label;
+    if((K==="ready"||K==="short")&&Array.isArray(t.seenUnlocked)&&!t.seenUnlocked.includes(h.id)){
+      t.markUnlockedSeen(h.id);
+      spawnEquipFx(_("preview"),"unlock","UNLOCKED!",rar,p());
+    }
+    updatePowerHeader(!1);
     let B=Ut[h.kind].indexOf(h)+1;
     _("serial").textContent="VLT / "+String(B).padStart(2,"0"),_("productTitle").textContent=h.name.toUpperCase(),_("productInfo").textContent=h.info,_("productStatus").textContent={equipped:"IN USE",owned:"OWNED",locked:"LOCKED",ready:"AVAILABLE",short:"UNLOCKED"}[K];
     let $=t.owns(h.id);
     let bonusPill=h.creditBonus?'<span class="storeBonusTag">+'+h.creditBonus+'% CREDITS</span>':(h.creditMult>1?'<span class="storeBonusTag">'+h.creditMult.toFixed(2).replace(/0$/,"")+'x CREDITS</span>':"");
     let lvlReq=h.reqLevel&&h.reqLevel>1&&t.level<h.reqLevel?'<span>LVL '+t.level+' / '+h.reqLevel+'</span>':"";
     _("productStats").innerHTML=($?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span>"+lvlReq+"<span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>")+(bonusPill?" "+bonusPill:""),_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
+    let gc=_("gearCompare"),mp=_("multPreview");
+    let isEquipKind=h.kind==="deck"||h.kind==="hand"||h.kind==="light";
+    if(gc&&mp){
+      if(isEquipKind){
+        let eqId=t[wn[h.kind]],curItem=Ut[h.kind].find(x=>x.id===eqId)||Ut[h.kind][0];
+        let curRar=gearRarity(curItem),newRar=rar;
+        let curP=itemPower(curItem),newP=itemPower(h),dP=newP-curP;
+        gc.hidden=!1;
+        gc.innerHTML='<div class="gcCol" data-rarity="'+curRar.id+'"><small>CURRENT EQUIPPED</small><b>'+curItem.name.toUpperCase()+'</b><span>'+curRar.label+' · +'+(curItem.creditBonus||0)+'% CR · ⚡'+curP+'</span></div><div class="gcArrow">→</div><div class="gcCol" data-rarity="'+newRar.id+'"><small>SELECTED GEAR</small><b>'+h.name.toUpperCase()+'</b><span>'+newRar.label+' · +'+(h.creditBonus||0)+'% CR · ⚡'+newP+(dP!==0?' ('+(dP>0?'+':'')+dP+')':'')+'</span></div>';
+        let multNow=totalCreditMult(t),multAfter=$?multNow:totalCreditMult(t,{addOwnedId:h.id});
+        let pwrNow=calcGearPower(t),pwrAfter=calcGearPower(t,{[wn[h.kind]]:h.id});
+        let dMult=multAfter-multNow,dPwrTot=pwrAfter-pwrNow;
+        let mCls=dMult>0.001?"mpUp":dMult<-0.001?"mpDown":"mpSame";
+        let pCls=dPwrTot>0?"mpUp":dPwrTot<0?"mpDown":"mpSame";
+        mp.hidden=!1;
+        mp.innerHTML='<span>EARNINGS: <b class="'+mCls+'">CR ×'+multNow.toFixed(2)+' → ×'+multAfter.toFixed(2)+'</b></span><span>RIG POWER: <b class="'+pCls+'">⚡'+jt(pwrNow)+' → ⚡'+jt(pwrAfter)+(dPwrTot!==0?' ('+(dPwrTot>0?'+':'')+dPwrTot+')':'')+'</b></span>';
+      }else{
+        gc.hidden=!0;mp.hidden=!0;
+      }
+    }
     let C=_("shopAction");
     C.disabled=["locked","short","equipped"].includes(K);
     let lockMsg=h.reqLevel&&t.level<h.reqLevel?(t.fame<h.fame?"LVL "+h.reqLevel+" & "+jt(h.fame-t.fame)+" FAME NEEDED":"REACH LEVEL "+h.reqLevel+" TO UNLOCK"):jt(h.fame-t.fame)+" MORE FAME NEEDED";
@@ -101,11 +304,12 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     const makeCard=($)=>{
       let C=Zt(t,$),E=document.createElement("button");
       E.type="button";E.className="shopCard";
-      E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
-      let stateTag=C==="equipped"?"IN USE":C==="owned"?"OWNED":C==="ready"?"BUY":C==="short"?"NEED CR":"LOCKED";
+      let crRar=gearRarity($);
+      E.dataset.product=$.id,E.dataset.state=C,E.dataset.rarity=crRar.id,E.style.setProperty("--tone",$.color);
+      let stateTag=C==="equipped"?"● EQUIPPED":C==="owned"?"OWNED":C==="ready"?"BUY":C==="short"?"NEED CR":"LOCKED";
       let bonusText=$.creditBonus?"+"+$.creditBonus+"% CR":($.creditMult>1?$.creditMult.toFixed(2).replace(/0$/,"")+"× CR":"");
-      let footer=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
-      E.innerHTML='<div class="cardTop"><i class="cardState">'+stateTag+'</i>'+(bonusText?'<em class="cardBonus">'+bonusText+'</em>':'')+'</div><canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+'</b><span>'+footer+'</span>';
+      let footer=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ IN RIG":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
+      E.innerHTML='<div class="cardTop"><i class="cardState">'+stateTag+'</i><span class="cardRarity">'+crRar.label+'</span>'+(bonusText?'<em class="cardBonus">'+bonusText+'</em>':'')+'</div><canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+'</b><span>'+footer+'</span>';
       E.querySelector("b").title=E.querySelector("b").textContent;
       let Z=E.querySelector("canvas").getContext("2d");
       Z.imageSmoothingEnabled=!0;
@@ -356,16 +560,22 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     _("boothBonusNow").textContent="+"+v+"%";
     _("boothBonusMax").textContent="+"+K+"%";
     _("boothLevels").textContent=boothParts.reduce((E,A)=>E+boothLevel(g,A.id),0)+" / "+boothParts.length*boothMaxLevel;
-    let B=boothParts.map(E=>{
-      let A=boothLevel(g,E.id),Z=boothUpgradeCost(E.id,A),C=document.createElement("article");
+    updatePowerHeader(!1);
+    let multNow=totalCreditMult(t);
+    let B=boothParts.map((E,bIdx)=>{
+      let A=boothLevel(g,E.id),Z=boothUpgradeCost(E.id,A),C=document.createElement("article"),bRar=boothRarity(A);
       C.className="boothPart";
       C.dataset.part=E.id;
       C.dataset.level=A;
+      C.dataset.idx=bIdx;
+      C.dataset.rarity=bRar.id;
       C.style.setProperty("--tone",E.color);
       let $=Array.from({length:boothMaxLevel},(j,D)=>'<i class="'+(D<A?"on":"")+'"></i>').join("");
       let q=Z==null?"MAX LEVEL":t.credits>=Z?"UPGRADE \u00B7 "+jt(Z)+" CR":jt(Z-t.credits)+" MORE CR";
-      C.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><div class="boothPartText"><b>'+E.name+'</b><span class="boothLevel">LEVEL '+A+" / "+boothMaxLevel+" \u00B7 "+E.levels[A]+'</span><span class="boothPips" aria-hidden="true"></span><span class="boothBonus">+'+E.bonus+"% CREDITS PER LEVEL \u00B7 NOW +"+E.bonus*A+'%</span><small>'+E.info+'</small></div><button type="button" class="boothBuy"'+(Z==null||t.credits<Z?" disabled":"")+'>'+q+"</button>";
-      C.querySelector("b").title=C.querySelector("b").textContent;
+      let multNext=A<boothMaxLevel?totalCreditMult(t,{boothUp:E.id}):multNow;
+      let prevLine=A<boothMaxLevel?'<span class="boothMultPrev">CR ×'+multNow.toFixed(2)+' → ×'+multNext.toFixed(2)+' · +45 PWR</span>':'<span class="boothMultPrev">★ MAXED · MYTHIC RIG</span>';
+      C.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><div class="boothPartText"><b>'+E.name+' <span class="cardRarity">'+bRar.label+'</span></b><span class="boothLevel">LEVEL '+A+" / "+boothMaxLevel+" \u00B7 "+E.levels[A]+'</span><span class="boothPips" aria-hidden="true"></span><span class="boothBonus">+'+E.bonus+"% CREDITS PER LEVEL \u00B7 NOW +"+E.bonus*A+'%</span>'+prevLine+'<small>'+E.info+'</small></div><button type="button" class="boothBuy"'+(Z==null||t.credits<Z?" disabled":"")+'>'+q+"</button>";
+      C.querySelector("b").title=E.name;
       C.querySelector(".boothPips").innerHTML=$;
       C.querySelector(".boothPips").setAttribute("aria-label","Level "+A+" of "+boothMaxLevel);
       boothIcon(C.querySelector("canvas"),E);
@@ -373,7 +583,15 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
         if(t.upgradeBooth(E.id)){
           s();
           renderBooth();
-          h.querySelector('[data-part="'+E.id+'"] .boothBuy')?.focus({preventScroll:true});
+          updatePowerHeader(!0);
+          let upCard=h.querySelector('[data-part="'+E.id+'"]');
+          if(upCard){
+            let newLv=boothLevel(t.booth,E.id);
+            upCard.classList.add("upgrading");
+            spawnEquipFx(upCard,"upgrade","LEVEL "+newLv+"!",boothRarity(newLv),p());
+            setTimeout(()=>upCard.classList.remove("upgrading"),800);
+            upCard.querySelector(".boothBuy")?.focus({preventScroll:true});
+          }
         }
       };
       return C
@@ -409,12 +627,17 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };
   return _("shopAction").onclick=()=>{
-    let h=o,g=t.owns(h.id);
+    let h=o,g=t.owns(h.id),boughtNow=!1;
     if(g){
       if(h.kind==="track")return e(h.id);
       t.equip(h.id)
-    }else t.buy(h.id)&&h.kind==="track"&&a(h.id);
-    s(),T(0,t.owns(h.id)&&(g?"equip":"purchase")),w()
+    }else{
+      boughtNow=t.buy(h.id);
+      if(boughtNow&&h.kind==="track")a(h.id);
+    }
+    s(),T(0,t.owns(h.id)&&(g?"equip":"purchase")),w(),updatePowerHeader(!0);
+    if(boughtNow)spawnEquipFx(_("preview"),"purchase","ACQUIRED!",gearRarity(h),p());
+    else if(g&&h.kind!=="track")spawnEquipFx(_("preview"),"equip","EQUIPPED!",gearRarity(h),p());
   },{open:L,refresh:T,frame:x}
 }
 var Q=t=>document.getElementById(t),tt=(t,e)=>{
