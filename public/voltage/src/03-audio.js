@@ -112,8 +112,141 @@ async function S0(t,e,n){
   }
   return t.decodeAudioData(a)
 }
+function renderSynthTrack(ctx,chart){
+  let sr=ctx.sampleRate||44100,dur=chart.duration*chart.beat,len=Math.max(1,Math.round(dur*sr));
+  let buf=ctx.createBuffer(2,len,sr),L=buf.getChannelData(0),R0=buf.getChannelData(1);
+  let rec=chart.record,syn=rec.synth||{root:40,scale:[0,3,5,7,10,12],style:"tech",acid:.3,cutoff:1300};
+  let beatS=chart.beat*sr,midiHz=m=>440*Math.pow(2,(m-69)/12);
+  let seed=0;for(let c of rec.id)seed=(seed*31+c.charCodeAt(0))>>>0;
+  let rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  let isBreak=b=>rec.breaks.some(([a,z0])=>b>=a&&b<z0);
+  // Pre-build a deterministic bass & arp pattern per track
+  let bassPat=Array.from({length:16},(_,i)=>syn.scale[(i*3+Math.floor(rnd()*3))%syn.scale.length]);
+  let arpPat=Array.from({length:16},(_,i)=>syn.scale[(i*2+Math.floor(rnd()*4))%syn.scale.length]+12);
+  let hard=syn.style==="hard"||syn.style==="peak";
+  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic";
+
+  // 1. Render per-beat drums (909 kick, crisp clap/snare, offbeat open/closed hats)
+  for(let b=0;b<chart.duration;b++){
+    let inBrk=isBreak(b),inIntro=b<rec.intro,inBuild=b>=rec.drop-4&&b<rec.drop,inDrop=b>=rec.drop;
+    let start=Math.round(b*beatS);
+    // Four-on-the-floor kick (skip during breaks except buildup rolls)
+    if((!inBrk&&!inIntro)||inBuild){
+      let kLen=Math.min(len-start,Math.round(sr*.28));
+      let f0=hard?168:142,fEnd=hard?44:48,drive=hard?1.9:1.35;
+      let ph=0;
+      for(let i=0;i<kLen;i++){
+        let t=i/sr,env=Math.exp(-t*(hard?11:13));
+        let f=fEnd+(f0-fEnd)*Math.exp(-t*38);
+        ph+=2*Math.PI*f/sr;
+        let v=Math.tanh(Math.sin(ph)*drive)*env*(inDrop?.68:.56);
+        L[start+i]+=v;R0[start+i]+=v;
+      }
+    }
+    // Snare/clap on beats 2 & 4 (plus buildup 8th/16th snare roll)
+    let clapHits=(!inBrk&&b%2===1)?[0]:inBuild?[0,.5,.75]:[];
+    for(let off of clapHits){
+      let s0=Math.round((b+off)*beatS),cLen=Math.min(len-s0,Math.round(sr*.16));
+      let lp=0;
+      for(let i=0;i<cLen;i++){
+        let t=i/sr,env=Math.exp(-t*28)*(1+.35*Math.exp(-Math.abs(t-.012)*420));
+        let n=(rnd()*2-1);lp+=(n-lp)*.42;
+        let v=(n-lp)*.34*env*(inBuild?.75:1);
+        L[s0+i]+=v*.95;R0[s0+i]+=v*1.05;
+      }
+    }
+    // Crisp offbeat hi-hats (every 8th & 16th groove)
+    for(let sub=0;sub<4;sub++){
+      if(inBrk&&sub%2===1)continue;
+      let s0=Math.round((b+sub*.25)*beatS),open=sub===2;
+      let hLen=Math.min(len-s0,Math.round(sr*(open?.11:.042)));
+      let prev=0;
+      for(let i=0;i<hLen;i++){
+        let t=i/sr,env=Math.exp(-t*(open?24:75));
+        let n=(rnd()*2-1),hp=n-prev;prev=n;
+        let g=(open?.18:.09)*(inDrop?1.15:.9);
+        L[s0+i]+=hp*g*env*(sub%2?.85:1.1);
+        R0[s0+i]+=hp*g*env*(sub%2?1.1:.85);
+      }
+    }
+  }
+
+  // 2. Render driving bassline / 303 acid line on 16th grid
+  let lpL=0,lpR=0,resL=0;
+  let totalSteps=chart.duration*4,stepS=beatS/4;
+  for(let st=0;st<totalSteps;st++){
+    let b=st/4;
+    if(isBreak(b)&&b<rec.drop-4)continue;
+    let s0=Math.round(st*stepS),sLen=Math.min(len-s0,Math.round(stepS*.94));
+    let note=syn.root+bassPat[st%16]+(st%8===6&&syn.acid>.4?12:0);
+    let hz=midiHz(note),inDrop=b>=rec.drop;
+    let ph=0,ac=syn.acid||0;
+    let cutBase=syn.cutoff*(inDrop?1.35:1)*(1+.55*Math.sin(b*.35));
+    for(let i=0;i<sLen;i++){
+      let t=i/sr,env=Math.min(1,t*280)*Math.exp(-t*(ac>.4?9.5:6.5));
+      ph=(ph+hz/sr)%1;
+      let saw=ph*2-1,sub=Math.sin(ph*Math.PI*2);
+      let raw=ac>.4?(saw*.72+sub*.28):(sub*.58+saw*.42);
+      let fc=Math.min(sr*.42,Math.max(120,cutBase*(.35+1.4*env)));
+      let alpha=1-Math.exp(-2*Math.PI*fc/sr);
+      // Resonant lowpass for acid squelch
+      let fb=ac*1.35*(lpL-resL);
+      lpL+=alpha*(raw-fb-lpL);resL+=alpha*.6*(lpL-resL);
+      let v=Math.tanh(lpL*(1.2+ac*1.5))*env*(inDrop?.36:.28);
+      // Sidechain duck on kick beats
+      let beatFrac=b-Math.floor(b)+(i/beatS);
+      let duck=Math.min(1,Math.pow(beatFrac%1,.32)*1.15);
+      L[s0+i]+=v*duck;R0[s0+i]+=v*duck;
+    }
+  }
+
+  // 3. Render house/techno chord stabs, pads & arps for stereo width and musical identity
+  let chordSteps=deep?4:2;
+  for(let b=0;b<chart.duration;b+=chordSteps){
+    let s0=Math.round(b*beatS),inBuild=b>=rec.drop-4&&b<rec.drop,inDrop=b>=rec.drop;
+    let cLen=Math.min(len-s0,Math.round(beatS*(deep?3.6:1.4)));
+    let deg=(Math.floor(b/chordSteps)%4);
+    let rootN=syn.root+12+syn.scale[deg%syn.scale.length];
+    let freqs=[midiHz(rootN),midiHz(rootN+3),midiHz(rootN+7),midiHz(rootN+10)];
+    let phs=[0,0,0,0];
+    for(let i=0;i<cLen;i++){
+      let t=i/sr,env=Math.min(1,t*(deep?12:120))*Math.exp(-t*(deep?1.1:4.2));
+      let sL=0,sR=0;
+      for(let f=0;f<4;f++){
+        phs[f]=(phs[f]+freqs[f]*(1+(f-1.5)*.0025)/sr)%1;
+        let w=deep?Math.sin(phs[f]*Math.PI*2)*.65+(phs[f]*2-1)*.35:(phs[f]*2-1);
+        if(f%2===0)sL+=w;else sR+=w;
+      }
+      let amp=(inDrop?.16:inBuild?.19:.13)*env;
+      L[s0+i]+=sL*amp;R0[s0+i]+=sR*amp;
+    }
+  }
+
+  // 4. Melodic/progressive/techno 8th-note synth arp + build riser
+  for(let st=0;st<chart.duration*2;st++){
+    let b=st/2,inDrop=b>=rec.drop,inBuild=b>=rec.drop-4&&b<rec.drop;
+    if(!inDrop&&!inBuild&&b<rec.intro)continue;
+    let s0=Math.round(b*beatS),aLen=Math.min(len-s0,Math.round(beatS*.44));
+    let hz=midiHz(syn.root+arpPat[st%16]+(inDrop?12:0));
+    let ph=0;
+    for(let i=0;i<aLen;i++){
+      let t=i/sr,env=Math.min(1,t*200)*Math.exp(-t*11);
+      ph=(ph+hz/sr)%1;
+      let v=((ph<.5?1:-1)*.35+Math.sin(ph*Math.PI*2)*.65)*env*(inDrop?.14:.09);
+      let pan=.5+.35*Math.sin(st*.7);
+      L[s0+i]+=v*(1-pan*.5);R0[s0+i]+=v*(.5+pan*.5);
+    }
+  }
+
+  // Soft master limiter so stereo output is punchy, loud, and clip-free
+  for(let i=0;i<len;i++){
+    L[i]=Math.tanh(L[i]*1.15)*.92;
+    R0[i]=Math.tanh(R0[i]*1.15)*.92;
+  }
+  return buf;
+}
 async function fs(t,e){
-  let n=await S0(t,e.mode,"subshift/"+ns(e.record));
+  let n=e.record.synth?renderSynthTrack(t,e):await S0(t,e.mode,"subshift/"+ns(e.record));
   if(Math.abs(n.duration-e.duration*e.beat)>.12)throw Error("Wrong recording duration");
   return Mo(t,e,n)
 }

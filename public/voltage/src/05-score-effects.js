@@ -171,10 +171,34 @@ function gs(){
     }
   }
 }
-var Ae={credits:100,gems:2},v0=10,Go={lowline:[0,0],ivory:[60,60],afterhours:[150,90],bongo:[260,110],sidewinder:[390,140],shutter:[550,170],blackice:[740,200],redline:[950,240],nightbus:[1190,280],overdrive:[1500,350]},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s},a)=>{
-  let[o,i]=Go[t];
-  return{id:t,name:e,kind:"track",fame:o,credits:i,index:a,info:n+" \xB7 "+s+" BPM",color:"#ff392d"}
-}),we=[...Zn].sort((t,e)=>t.fame-e.fame),
+const STYLE_BONUS_MAX=40;
+function cosmeticCreditBonus(credits){
+  if(!credits||credits<=0)return 0;
+  if(credits<=150)return 2;
+  if(credits<=450)return 3;
+  if(credits<=900)return 4;
+  return 5;
+}
+function styleBonusPct(owned){
+  if(!Array.isArray(owned))return 0;
+  let total=0;
+  for(let id of owned){
+    let item=Rn.find(x=>x.id===id&&(x.kind==="deck"||x.kind==="hand"||x.kind==="light"));
+    if(item&&item.creditBonus)total+=item.creditBonus;
+  }
+  return Math.min(STYLE_BONUS_MAX,total);
+}
+const DIFF_CREDIT_MULT={Easy:1,Normal:1.25,Hard:1.6};
+var Ae={credits:100,gems:2},v0=10,Go={
+  lowline:[0,0,1],ivory:[60,60,1],afterhours:[150,90,1],bongo:[260,110,1],sidewinder:[390,140,1],
+  shutter:[550,170,1],blackice:[740,200,1],redline:[950,240,1],nightbus:[1190,280,1],overdrive:[1500,350,1],
+  velvet:[180,220,2],submerge:[320,280,2],acidrain:[500,350,3],monolith:[720,420,3],horizon:[960,500,4],
+  motorcity:[1250,600,4],twostep:[1550,700,5],solstice:[1900,820,5],turbine:[2300,960,6],hyperdrive:[2800,1150,7]
+},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s,tier:tr,creditMult:cm,color:col},a)=>{
+  let[o,i,lvl=1]=Go[t]||[0,0,1];
+  let multStr=cm&&cm>1?" · "+cm.toFixed(2).replace(/0$/,"")+"x CR":"";
+  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=2?"TIER 2 · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
+}),we=[...Zn].sort((t,e)=>(t.tier-e.tier)||(t.fame-e.fame)),
 jo=[
 ["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],
 ["chrome","Polar Chrome","#5af5ff",100,110,"Brushed silver and ice-blue LEDs"],
@@ -187,7 +211,7 @@ jo=[
 ["hologram","Hologram","#d8b6ff",4200,1250,"Prismatic glass and shifting holographic trim"],
 ["titanium","Titanium Pro","#b9c8d6",5600,1550,"Aerospace alloy with precision white LEDs"],
 ["hellfire","Hellfire","#ff7200",7200,1900,"Forged steel with molten orange reactor core"]
-].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck"})),
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck",creditBonus:cosmeticCreditBonus(a)})),
 _o=[
 ["bare","Original","#ff3427",0,0,"Bare hands and striped sleeves"],
 ["chain","Chain Link","#c8e7ff",60,55,"Silver bracelets and rings"],
@@ -200,7 +224,7 @@ _o=[
 ["void","Void Gloves","#7b86a8",3900,860,"Black tactical gloves with white signal marks"],
 ["laser","Laser Gauntlets","#ff3de0",5100,1100,"Rose-laser gauntlets and reinforced wrists"],
 ["crown","Crowd Crown","#fff2a6",6800,1400,"Gold performance cuffs for elite DJs"]
-].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand"})),
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand",creditBonus:cosmeticCreditBonus(a)})),
 k0=[
 ["red","Voltage Red","#ff221c",0,0],
 ["cyan","Ice Cyan","#18e7ff",80,70],
@@ -212,14 +236,14 @@ k0=[
 ["white","Starlight","#f5f7ff",3600,690],
 ["blue","Signal Blue","#3f7cff",4700,830],
 ["prism","Prism Rift","#d8a8ff",6100,1050]
-].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects"})),
+].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects",creditBonus:cosmeticCreditBonus(a)})),
 Ut={deck:jo,hand:_o,light:k0,track:we},Rn=Object.values(Ut).flat(),wn={deck:"deck",hand:"hand",light:"equipped"};
 function Zt(t,e){
   if(t.owns(e.id)){
     let n=wn[e.kind];
     return n&&t[n]===e.id?"equipped":"owned"
   }
-  return t.fame<e.fame?"locked":t.credits>=e.credits?"ready":"short"
+  return(t.fame<e.fame||(e.reqLevel&&t.level<e.reqLevel))?"locked":t.credits>=e.credits?"ready":"short"
 }
 
 // DJ booth upgrades. Each part has 5 levels; level 0 is the stock booth.
@@ -384,7 +408,7 @@ var Un=class{
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,boothBonus:0,boothCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -397,14 +421,19 @@ var Un=class{
       return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
     },0);
     let firstClear=!this.runs.some(c=>c.mode===e);
-    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(firstClear?35:0),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(r*boothBonus/100),baseCredits=r;
-    r+=boothCredits;
+    let trackRec=Mt.find(m=>m.id===e),trackMult=trackRec?.creditMult||1,diffMult=DIFF_CREDIT_MULT[d]||1;
+    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0;
+    let rawBase=Math.round((o+(firstClear?35:0))*1.25);
+    let baseCredits=Math.round(rawBase*trackMult*diffMult);
+    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
+    let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
+    let r=baseCredits+boothCredits+styleCredits;
+    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d});
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=2?1.25:1));
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null

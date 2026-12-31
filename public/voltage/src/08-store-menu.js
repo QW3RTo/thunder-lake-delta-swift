@@ -26,10 +26,13 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let B=Ut[h.kind].indexOf(h)+1;
     _("serial").textContent="VLT / "+String(B).padStart(2,"0"),_("productTitle").textContent=h.name.toUpperCase(),_("productInfo").textContent=h.info,_("productStatus").textContent={equipped:"IN USE",owned:"OWNED",locked:"LOCKED",ready:"AVAILABLE",short:"UNLOCKED"}[K];
     let $=t.owns(h.id);
-    _("productStats").innerHTML=$?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span><span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>",_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
+    let bonusPill=h.creditBonus?'<span class="storeBonusTag">+'+h.creditBonus+'% CREDITS</span>':(h.creditMult>1?'<span class="storeBonusTag">'+h.creditMult.toFixed(2).replace(/0$/,"")+'x CREDITS</span>':"");
+    let lvlReq=h.reqLevel&&h.reqLevel>1&&t.level<h.reqLevel?'<span>LVL '+t.level+' / '+h.reqLevel+'</span>':"";
+    _("productStats").innerHTML=($?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span>"+lvlReq+"<span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>")+(bonusPill?" "+bonusPill:""),_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
     let C=_("shopAction");
     C.disabled=["locked","short","equipped"].includes(K);
-    let E={locked:Ue("storeLock")+jt(h.fame-t.fame)+" MORE FAME NEEDED",short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" \xB7 "+jt(h.credits)+" CREDITS",equipped:"\u2713 EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
+    let lockMsg=h.reqLevel&&t.level<h.reqLevel?(t.fame<h.fame?"LVL "+h.reqLevel+" & "+jt(h.fame-t.fame)+" FAME NEEDED":"REACH LEVEL "+h.reqLevel+" TO UNLOCK"):jt(h.fame-t.fame)+" MORE FAME NEEDED";
+    let E={locked:Ue("storeLock")+lockMsg,short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" · "+jt(h.credits)+" CREDITS",equipped:"✓ EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
     C.innerHTML=E[K],(g||v)&&m(g,v)
   }
   function T(h=0,g=!1){
@@ -46,8 +49,9 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let B=K.map($=>{
       let C=Zt(t,$),E=document.createElement("button");
       E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
-      let A=C==="locked"?Ue("storeLock")+jt($.fame)+" FAME":C==="equipped"?"\u2713 EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
-      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+"</b><span>"+A+"</span>";
+      let A=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
+      let bonusBadge=$.creditBonus?'<em class="cardBonus">+'+$.creditBonus+'% CREDITS</em>':($.creditMult>1?'<em class="cardBonus">'+$.creditMult.toFixed(2).replace(/0$/,"")+'x CR</em>':"");
+      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas>'+bonusBadge+"<b>"+$.name.toUpperCase()+"</b><span>"+A+"</span>";
       let Z=E.firstChild.getContext("2d");
       Z.imageSmoothingEnabled=!0;
       Z.clearRect(0,0,220,130);
@@ -372,7 +376,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
@@ -395,8 +399,53 @@ function Vs(t,e,n){
   }),o=s();
   e.prepend(o);
   let i=new Image;
+  function drawSynthDisc(canvas,track,idx){
+    let d=canvas.getContext("2d"),col=track.color||"#ff392d";
+    d.save();
+    d.beginPath(),d.arc(176,176,175,0,Math.PI*2),d.moveTo(196,176),d.arc(176,176,20,0,Math.PI*2),d.clip("evenodd");
+    let bg=d.createRadialGradient(176,176,24,176,176,176);
+    bg.addColorStop(0,"#18131d");bg.addColorStop(.38,"#0d0a12");bg.addColorStop(.78,"#15101b");bg.addColorStop(1,"#08060c");
+    d.fillStyle=bg;d.fillRect(0,0,352,352);
+    // Concentric vinyl grooves
+    for(let r=42;r<170;r+=5.5){
+      d.beginPath();d.arc(176,176,r,0,Math.PI*2);
+      d.strokeStyle=r%11<5.5?"rgba(255,255,255,.065)":"rgba(0,0,0,.35)";
+      d.lineWidth=1.2;d.stroke();
+    }
+    // Holographic neon sheen wedges
+    d.save();d.translate(176,176);d.rotate((idx-10)*.62);
+    for(let w=0;w<2;w++){
+      d.beginPath();d.moveTo(0,0);d.arc(0,0,172,w*Math.PI-.28,w*Math.PI+.38);d.closePath();
+      let sg=d.createRadialGradient(0,0,28,0,0,172);
+      sg.addColorStop(0,col+"55");sg.addColorStop(.65,col+"24");sg.addColorStop(1,"transparent");
+      d.fillStyle=sg;d.fill();
+    }
+    // Geometric emblem ring
+    let sides=3+((idx-10)%6);
+    d.beginPath();
+    for(let k=0;k<=sides;k++){
+      let ang=k*Math.PI*2/sides;
+      let px=Math.cos(ang)*118,py=Math.sin(ang)*118;
+      k===0?d.moveTo(px,py):d.lineTo(px,py);
+    }
+    d.strokeStyle=col+"99";d.lineWidth=2.5;d.stroke();
+    d.restore();
+    // Center record label with track color & typography
+    d.beginPath();d.arc(176,176,68,0,Math.PI*2);
+    let lg=d.createRadialGradient(160,158,6,176,176,68);
+    lg.addColorStop(0,col);lg.addColorStop(1,"#1c0d16");
+    d.fillStyle=lg;d.fill();
+    d.lineWidth=3;d.strokeStyle="#ffffff44";d.stroke();
+    d.fillStyle="#09070d";d.font="900 16px system-ui,sans-serif";d.textAlign="center";
+    d.fillText(track.title,176,144);
+    d.fillStyle="#fff";d.font="700 11px system-ui,sans-serif";
+    d.fillText("TIER 2 · "+track.bpm+" BPM",176,222);
+    d.restore();
+  }
+  a.forEach((r,l)=>{if(l>=10)drawSynthDisc(r,Mt[l],l);});
   return i.onload=()=>{
     a.forEach((r,l)=>{
+      if(l>=10)return;
       let c=[185,542,898][l%3],f=[185,545,905,1265][Math.floor(l/3)],d=r.getContext("2d");
       d.beginPath(),d.arc(176,176,175,0,Math.PI*2),d.moveTo(196,176),d.arc(176,176,20,0,Math.PI*2),d.clip("evenodd"),d.drawImage(i,c-176,f-176,352,352,0,0,352,352)
     }),o.getContext("2d").drawImage(a[0],0,0)

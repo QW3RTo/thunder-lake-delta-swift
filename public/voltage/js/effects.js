@@ -61,6 +61,10 @@
     const creditsFinal = Math.round(award.credits || 0);
     const boothBonus = Math.round(award.boothBonus || 0);
     const boothCredits = Math.round(award.boothCredits || 0);
+    const styleBonus = Math.round(award.styleBonus || 0);
+    const styleCredits = Math.round(award.styleCredits || 0);
+    const trackMult = Number(award.trackMult || 1);
+    const diffMult = Number(award.diffMult || 1);
     const gemsFinal = Math.round(award.gems || 0);
     const xpFinal = Math.round(award.xp || 0);
     const levelBefore = award.levelBefore || 1;
@@ -98,8 +102,14 @@
           '<div class="vx-card credits">' +
             '<span class="vx-card-label">CREDITS EARNED</span>' +
             '<strong class="vx-card-val" data-vx="credits">+0</strong>' +
+            ((trackMult > 1 || diffMult > 1)
+              ? '<span class="vx-mult-line">' + (trackMult > 1 ? trackMult.toFixed(2).replace(/0$/, '') + '× TRACK' : '') + (trackMult > 1 && diffMult > 1 ? ' · ' : '') + (diffMult > 1 ? diffMult + '× ' + (detail?.difficulty || '').toUpperCase() : '') + '</span>'
+              : '') +
             (boothBonus > 0
               ? '<span class="vx-booth-line">BOOTH BONUS +' + boothBonus + '% → +' + fmt(boothCredits) + ' CR</span>'
+              : '') +
+            (styleBonus > 0
+              ? '<span class="vx-style-line">STYLE BONUS +' + styleBonus + '% → +' + fmt(styleCredits) + ' CR</span>'
               : '') +
             (gemsFinal > 0 ? '<span class="vx-gem-badge">+' + gemsFinal + ' GEM</span>' : '') +
           '</div>' +
