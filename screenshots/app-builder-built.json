@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "VOLTAGE Underground",
+      "hasCanvas": false,
+      "bodyTextLen": 19,
+      "bodyTextHash": "6e8e45d6b3f7e5a690266bff48dc1e52006283690af5c53b6af44002f19b5067",
+      "bodyTextPrefix": "VOLTAGE UNDERGROUND",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "VOLTAGE Underground",
+      "hasCanvas": false,
+      "bodyTextLen": 19,
+      "bodyTextHash": "6e8e45d6b3f7e5a690266bff48dc1e52006283690af5c53b6af44002f19b5067",
+      "bodyTextPrefix": "VOLTAGE UNDERGROUND",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

@@ -1,0 +1,206 @@
+function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
+  let o,i,r,l=_("products"),c=_("sampleArt").getContext("2d"),f=[..._("categories").children],d={},u=matchMedia("(prefers-reduced-motion: reduce)"),p=()=>u.matches||_("stage").hasAttribute("data-reduce"),S=new WeakMap;
+  function b(h,g,v,K=0){
+    S.get(h)?.cancel(),!p()&&h.animate&&S.set(h,h.animate(g,{duration:v,delay:K,fill:"backwards",easing:"cubic-bezier(.16,.76,.22,1)"}))
+  }
+  function m(h,g){
+    let v=h*13+"%";
+    b(c.canvas,[{opacity:.46,transform:g?"scale(1.09)":"translateX("+v+") scale(1.12)"},{opacity:1,transform:"none"}],340),b(_("caseShine"),[{transform:"translateX(-84%) skewX(-17deg)",opacity:0},{opacity:.78,offset:.19},{transform:"translateX(185%) skewX(-17deg)",opacity:0}],770,36),b(_("productStatus"),[{opacity:.3,transform:"scale(1.12)"},{opacity:1,transform:"none"}],370),g?g==="purchase"&&(b(_("stockCount"),[{color:"#ffdc95",transform:"scale(1.17)"},{transform:"none"}],510),b(_("shopCredits"),[{color:"#ffdc95",transform:"translateY(-28%)"},{transform:"none"}],420)):(b(_("productTitle"),[{opacity:.32,transform:"translateX("+v+") skewX(-10deg)"},{opacity:1,transform:"skewX(-5deg)"}],260),b(_("progressBar").firstChild,[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],400))
+  }
+  function y(h,g,v){
+    if(h.clearRect(0,0,440,260),g.kind==="deck")return C0(h,g.id,v);
+    if(g.kind==="hand")return As(h,g.id,v);
+    if(g.kind==="light")return ka(h,g.color,v,h===c);
+    h.save(),h.translate(220,130),h.rotate(v*.75),h.drawImage(n[g.index],-122,-122,244,244),h.restore()
+  }
+  function x(h,g){
+    g||=u.matches,!(!o||g&&r===g||h-i<40&&r===g)&&(i=h,r=g,y(c,o,g?0:h/1e3))
+  }
+  function k(h,g=0,v=!1){
+    o=d[h.kind]=h;
+    for(let A of l.children)A.setAttribute("aria-pressed",String(A.dataset.product===h.id));
+    let K=Zt(t,h);
+    _("display").style.setProperty("--tone",h.color),_("display").dataset.state=K,r=void 0,y(c,h,0);
+    let B=Ut[h.kind].indexOf(h)+1;
+    _("serial").textContent="VLT / "+String(B).padStart(2,"0"),_("productTitle").textContent=h.name.toUpperCase(),_("productInfo").textContent=h.info,_("productStatus").textContent={equipped:"IN USE",owned:"OWNED",locked:"LOCKED",ready:"AVAILABLE",short:"UNLOCKED"}[K];
+    let $=t.owns(h.id);
+    _("productStats").innerHTML=$?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span><span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>",_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
+    let C=_("shopAction");
+    C.disabled=["locked","short","equipped"].includes(K);
+    let E={locked:Ue("storeLock")+jt(h.fame-t.fame)+" MORE FAME NEEDED",short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" \xB7 "+jt(h.credits)+" CREDITS",equipped:"\u2713 EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
+    C.innerHTML=E[K],(g||v)&&m(g,v)
+  }
+  function T(h=0,g=!1){
+    let v=o.kind;
+    l.dataset.kind=v,_("preview").dataset.kind=v;
+    let K=Ut[v];
+    _("shopCredits").textContent=jt(t.credits),_("shopFame").textContent=jt(t.fame),_("stockTitle").textContent=ws[v],_("scrollHint").hidden=v!=="track",_("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",Ut[$.dataset.category].some(C=>Zt(t,C)==="ready"));
+    let B=K.map($=>{
+      let C=Zt(t,$),E=document.createElement("button");
+      E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
+      let A=C==="locked"?Ue("storeLock")+jt($.fame)+" FAME":C==="equipped"?"\u2713 EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
+      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+"</b><span>"+A+"</span>";
+      let Z=E.firstChild.getContext("2d");
+      return $.kind!=="deck"&&Z.scale(.5,.5),y(Z,$,0),E.onclick=()=>k($,K.indexOf($)<K.indexOf(o)?-1:1),E
+    });
+    l.replaceChildren(...B),k(o,h,g),h&&!p()&&B.forEach(($,C)=>b($.firstChild,[{opacity:.12,transform:"translateX("+h*12+"%)"},{transform:"none"}],315,Math.min(C,5)*32))
+  }
+  function w(){
+    let h=l.querySelector("[aria-pressed=true]");
+    h.offsetTop<l.scrollTop?l.scrollTop=h.offsetTop:h.offsetTop+h.offsetHeight>l.clientHeight+l.scrollTop&&(l.scrollTop=h.offsetTop+h.offsetHeight-l.clientHeight)
+  }
+  function P(h){
+    let g=Ut[o.kind];
+    k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
+  }
+  _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
+  function L(h,g=h?.kind??o?.kind??"deck",v=1){
+    let K=Ut[g];
+    o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
+  }
+  for(let h of f)h.onclick=()=>{
+    let g=f.findIndex(v=>v.dataset.category===o.kind);
+    h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
+  };
+  return _("shopAction").onclick=()=>{
+    let h=o,g=t.owns(h.id);
+    if(g){
+      if(h.kind==="track")return e(h.id);
+      t.equip(h.id)
+    }else t.buy(h.id)&&h.kind==="track"&&a(h.id);
+    s(),T(0,t.owns(h.id)&&(g?"equip":"purchase")),w()
+  },{open:L,refresh:T,frame:x}
+}
+var Q=t=>document.getElementById(t),tt=(t,e)=>{
+  Q(t).textContent=e
+},Rt=t=>t.toLocaleString("en-US"),A0={artist:["DJ PROFILE","VOLTAGE"],shop:["STORE","VOLTAGE"],board:["LEADERBOARDS","TOP 10 ON THIS DEVICE"],daily:["DAILY REWARDS","VOLTAGE"]};
+function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start:i,library:r,showcase:l,settings:c,tracks:f,selection:d,color:u,busy:p}){
+  let S=Us({profile:t,library:r,discs:e,sync:L,bought:a}),b=Object.values(Ut).flat(),m=()=>we.find(M=>!t.owns(M.id));
+  function y(M){
+    return M.name+" \xB7 "+(t.fame<M.fame?Rt(M.fame-t.fame)+" MORE FAME":Rt(M.credits)+" CREDITS")+"  \u203A"
+  }
+  let x=Q("nameHint").textContent;
+  function k(M){
+    Q("playerName").setAttribute("aria-invalid",String(M)),tt("nameHint",M?"Enter a DJ name to save your profile.":x)
+  }
+  let T=f.map(M=>[M.id,M.title]),w="",P=0;
+  function L(){
+    t.refresh(),tt("nickname",t.name),tt("level","LVL "+t.level),Q("levelFill").style.width=t.levelProgress/t.levelSize*100+"%",tt("credits",Rt(t.credits)),tt("fame",Rt(t.fame));
+    let M=b.filter(J=>Zt(t,J)==="ready").length;
+    Q("readyCount").hidden=!M,tt("readyCount",M),tt("gemCount",Rt(t.gems)),Q("creditButton").setAttribute("aria-label",Rt(t.credits)+" credits. Earn more"),Q("gemButton").setAttribute("aria-label",Rt(t.gems)+" gems. Earn more"),Q("alertDot").hidden=!t.canClaim,Q("dailyButton").classList.toggle("claimed",!t.canClaim),Q("dailyButton").setAttribute("aria-label",t.canClaim?"Daily rewards available":"Daily rewards claimed");
+    let V=k0.find(J=>J.id===t.equipped);
+    u(V,t.deck,t.hand)
+  }
+  function h(M,V){
+    if(!p()){
+      w=M,L(),Q("lounge").dataset.tab=M,o("lounge");
+      for(let J in A0)Q(J+"Panel").hidden=M!==J;
+      tt("panelTitle",A0[M][0]),tt("panelTag",A0[M][1]),M==="artist"&&(g(),Q("playerName").value=t.name,k(!1)),M==="board"&&(P=T.findIndex(J=>J[0]===d()),B()),M==="shop"&&S.open(V),M==="daily"&&K()
+    }
+  }
+  function g(){
+    tt("passName",t.name),tt("profileLV","LEVEL "+t.level),tt("profileXP",Rt(t.fame)+" FAME"),document.querySelector(".xpTrack i").style.width=t.levelProgress/t.levelSize*100+"%";
+    let M=we.filter(J=>t.owns(J.id)).length;
+    tt("collection",M+" / "+we.length+" TRACKS  \xB7  "+(t.owned.length-M)+" / "+(b.length-we.length)+" STYLES");
+    let V=m();
+    tt("careerGoal",V?"NEXT  \xB7  "+y(V):"ALL TRACKS OWNED  \u203A"),Q("careerGoal").onclick=()=>V?h("shop",V):r()
+  }
+  function v(){
+    w="",L(),o("menu")
+  }
+  Q("panelBack").onclick=v,Q("player").onclick=()=>h("artist"),Q("playerName").oninput=()=>k(!1),Q("artistPanel").onsubmit=M=>{
+    M.preventDefault(),t.rename(Q("playerName").value)?v():(Q("playerName").value="",k(!0),Q("playerName").focus())
+  },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
+  function K(M=!1){
+    let V=t.canClaim;
+    Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),tt("dailyCredits","+"+Ae.credits),tt("dailyGems","+"+Ae.gems),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
+  }
+  Q("claim").onclick=()=>{
+    let M=t.claim();
+    L(),K(!!M)
+  },Q("tradeGems").onclick=()=>{
+    let M=t.exchange();
+    L(),K(),M&&tt("dailyStatus","+"+Rt(M)+" credits added to your balance.")
+  };
+  function B(){
+    let[M,V]=T[P];
+    tt("boardAction",t.owns(M)?"PLAY TRACK":"VIEW IN LIBRARY"),Q("playBoard").querySelector("use").setAttribute("href",t.owns(M)?"#play":"#notesIcon"),tt("boardTitle",V.toUpperCase());
+    let J=f[P];
+    tt("boardMeta",J.genre.toUpperCase()+" \xB7 "+J.bpm+" BPM");
+    let N=Q("boardVinyl").getContext("2d");
+    N.clearRect(0,0,160,160),N.drawImage(e[P],0,0,160,160);
+    let X=Q("boardPanel");
+    X.dataset.track!==M&&(X.dataset.track=M,X.classList.toggle("alternateSide"));
+    let q=t.runs.filter(D=>D.mode===M),j=Q("leaderList");
+    j.replaceChildren(),j.hidden=!q.length,Q("noScores").hidden=q.length>0;
+    for(let[D,st]of q.entries()){
+      let vt=document.createElement("div");
+      vt.style.setProperty("--place",D);
+      for(let Kt of[String(D+1).padStart(2,"0"),st.name,(st.precision*100).toFixed(1)+"%",Rt(st.score)]){
+        let At=document.createElement("span");
+        At.textContent=Kt,vt.append(At)
+      }
+      j.append(vt)
+    }
+    j.scrollTop=0
+  }
+  let $=M=>{
+    P=(P+M+T.length)%T.length,B()
+  };
+  Q("nextBoard").onclick=()=>$(1),Q("prevBoard").onclick=()=>$(-1),xe(Q("boardPanel").querySelector(".boardAlbum"),$),Q("playBoard").onclick=()=>{
+    let M=T[P][0];
+    t.owns(M)?i(M):r(M)
+  };
+  let C=[["LOWLINE","DEMO",l],["10 TRACKS","SUBSHIFT",()=>r()],["DJ SETS","IN STORE",()=>h("shop")]],E=0;
+  function A(M){
+    E=(E+M+C.length)%C.length;
+    let[V,J,N]=C[E];
+    Q("news").dataset.item=E,tt("newsTop",V),tt("newsBottom",J);
+    for(let[X,q]of[...Q("newsDots").children].entries())q.classList.toggle("on",X===E);
+    Q("readNews").onclick=N
+  }
+  Q("prevNews").onclick=()=>A(-1),Q("nextNews").onclick=()=>A(1),A(0);
+  function Z(){
+    let M=Q("stage").dataset.screen;
+    M!=="menu"&&M!=="lounge"&&M!=="home"||(L(),M==="home"&&s(),M==="lounge"&&(w==="daily"&&K(),w==="board"&&B(),w==="shop"&&S.refresh(),w==="artist"&&g()))
+  }
+  return window.addEventListener("focus",Z),window.addEventListener("storage",M=>{
+    (!M.key||M.key==="voltage.profile.v1")&&Z()
+  }),document.addEventListener("visibilitychange",()=>{
+    document.hidden||Z()
+  }),setInterval(()=>{
+    !document.hidden&&t.canClaim===Q("alertDot").hidden&&Z()
+  },3e4),L(),{close:v,sync:L,frame(M,V){
+    w==="shop"&&S.frame(M,V)
+  },finish(M,V){
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best});
+    Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
+    let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
+    if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
+      let X=J.newItems.length-1;
+      tt("nextUnlock",J.newItems.length?"NEW IN STORE  \xB7  "+N.name.toUpperCase()+(X>0?"  +"+X:"")+"  \u203A":"NEXT TRACK  \xB7  "+y(N)),Q("nextUnlock").onclick=()=>h("shop",N)
+    }
+  }}
+}
+var Js="assets/textures/disc-atlas.webp";
+function Vs(t,e,n){
+  function s(){
+    let r=document.createElement("canvas");
+    return r.className="disc",r.setAttribute("aria-hidden","true"),r.width=r.height=352,r
+  }
+  let a=Mt.map((r,l)=>{
+    let c=document.createElement("button");
+    c.className="album",c.setAttribute("aria-label",r.title),c.onclick=()=>n(l),c.innerHTML='<span class="jewel" aria-hidden="true"><i class="tray"></i><i class="hinge"></i><i class="hub"></i><i class="lid"></i></span><span class="caption"><small>'+String(l+1).padStart(2,"0")+"</small>"+r.title+"</span>";
+    let f=s();
+    return c.firstChild.children[0].after(f),t.append(c),f
+  }),o=s();
+  e.prepend(o);
+  let i=new Image;
+  return i.onload=()=>{
+    a.forEach((r,l)=>{
+      let c=[185,542,898][l%3],f=[185,545,905,1265][Math.floor(l/3)],d=r.getContext("2d");
+      d.beginPath(),d.arc(176,176,175,0,Math.PI*2),d.moveTo(196,176),d.arc(176,176,20,0,Math.PI*2),d.clip("evenodd"),d.drawImage(i,c-176,f-176,352,352,0,0,352,352)
+    }),o.getContext("2d").drawImage(a[0],0,0)
+  },i.src=Js,a
+}

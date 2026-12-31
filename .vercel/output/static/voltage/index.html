@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e0606">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>VOLTAGE Underground · SUBSHIFT</title>
+<link rel="icon" href="assets/textures/favicon.svg">
+<link rel="stylesheet" href="css/game-v5.css">
+<link rel="stylesheet" href="css/menu-live.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M4 9H8L13 5V19L8 15H4Z" fill="currentColor" stroke="none"/><path d="M16 9Q19 12 16 15M18.5 6Q24 12 18.5 18"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M4 9H8L13 5V19L8 15H4Z" fill="currentColor" stroke="none"/><path d="M16.5 9.5L21.5 14.5M21.5 9.5L16.5 14.5"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2.6H14L14.6 5 17 6.3 19.3 5.7 21.3 9.2 19.5 11 19.5 13 21.3 14.8 19.3 18.3 17 17.7 14.6 19 14 21.4H10L9.4 19 7 17.7 4.7 18.3 2.7 14.8 4.5 13V11L2.7 9.2 4.7 5.7 7 6.3 9.4 5Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="pausePic" viewBox="0 0 24 24"><path d="M6 4H10V20H6ZM14 4H18V20H14Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 2.4 6.6 3.2L20 11Q21.7 12 20 13L6.6 20.8Q5 21.6 5 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="phones" viewBox="0 0 24 24"><path d="M3 16V12C3 0 21 0 21 12V16M3 14Q3 12 5 12H7V20H5Q3 20 3 18ZM21 14Q21 12 19 12H17V20H19Q21 20 21 18Z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></symbol>
+<symbol id="retryIcon" viewBox="0 0 24 24"><path d="M4 10A8.3 8.3 0 1 1 5 17M4 4V10H10"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M15 5L8 12 15 19"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 12H6L10 3 14 21 17 12H22"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></symbol>
+<symbol id="win" viewBox="0 0 24 24"><path d="M7 3H17V8C17 16 7 16 7 8Z M7 5H3Q3 12 8 11 M17 5H21Q21 12 16 11 M12 14V19 M8 20H16"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 10H10V4 M14 4V10H20 M20 14H14V20 M10 20V14H4"/></symbol>
+<symbol id="slash" viewBox="0 0 300 24">
+<path fill="currentColor" d="M0 21L57 13 32 14 92 8 87 10 135 6 174 5 242 1 232 3 294 0 268 5 294 4 238 8 248 9 166 11 102 17 106 15 46 21 51 20 17 23 32 20Z M3 17l58-7-10 3z M116 18l112-9 24 1-29 1 9 1-109 7 11-2z M256 8l43-3-39 5z M3 22l16-3-7 3z"/>
+</symbol>
+<symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20M4 6q8 4 16 0M4 18q8-4 16 0"/></symbol>
+<symbol id="deejay" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="30" fill="#190c11" stroke="#fdd3be" stroke-width="1.25"/>
+ <circle cx="32" cy="32" r="26.4" fill="#350e10" stroke="#f43523" stroke-width="1" stroke-dasharray="1.8 3.2"/>
+ <path d="M10 50L14 44 24 40 25 36 21 29 22 17 26 13 37 12 43 18 42 30 39 36 40 40 51 45 54 51Q32 69 10 50Z" fill="#ffb193"/>
+ <path d="M10 50L14 46 25 40 31 45 39 40 51 46 54 52Q32 70 10 50M22 22L20 16 24 17 23 12 36 11 43 16 43 26 39 21 30 23 26 21 22 25M23 27L30 26 35 26 42 25 41 30 35 31 33 28 30 32 25 31Z" fill="#130810"/>
+ <path d="M24 33L33 39 40 32 38 40 32 43 26 40M21 19L25 16 40 15 36 12 24 13Z" fill="#ab2c23"/>
+ <path d="M16 28V24C16 2 48 2 48 24V28" stroke="#090509" fill="none" stroke-width="7"/>
+ <path d="M16 29V24C16 2 48 2 48 24V29M13 46L19 44 25 50 27 58M51 46L45 44 39 50 37 58" stroke="#ff291c" fill="none" stroke-width="3"/>
+ <path d="M16 20C19 1 43 2 48 20" fill="none" stroke="#ffd7c7" stroke-width="1.6"/>
+ <g stroke="#160909" stroke-width="1.6" fill="#ff4934"><rect x="13" y="23" width="9" height="14" rx="3"/><rect x="42" y="23" width="9" height="14" rx="3"/></g>
+ <path d="M16 26V32 M47 26V32" stroke="#ffeda4" stroke-width="2"/>
+</symbol>
+<symbol id="person" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="30" fill="#0b0607" stroke="#e9cfc5" stroke-width="1.6"/>
+ <path fill="#947a76" d="M12 48Q13 44 24 41L26 37Q22 34 21 29C18 27 18 23 20 23C18 15 24 11 32 11C41 11 45 16 44 23C46 24 45 28 43 29Q42 35 38 37L40 41Q52 44 52 48Q32 69 12 48Z"/>
+ <path fill="#160908" d="M25 40L30 45 32 43 34 45 39 40 36 48 32 46 28 48Z"/>
+</symbol>
+<symbol id="fameIcon" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 1L20.4 10.6L31 12 23 19.2 25.3 30 16 24.7 6.7 30 9 19.2 1 12 11.6 10.6Z"/></symbol>
+<symbol id="storeLock" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 1 1 10 0v4" stroke-width="2.6"/><path d="M4 10h16v12H4Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pulseIcon" viewBox="0 0 32 32"><path d="M1 17H7L10 9 13 24 17 2 20 29 23 12 25 17H31"/></symbol>
+<symbol id="gemIcon" viewBox="0 0 32 32"><path d="M2 12L8 4H24L30 12 16 28Z M2 12H30 M8 4L11 12 16 28 21 12 24 4 M11 12L16 4 21 12" fill="#e916163b"/></symbol>
+<symbol id="cogIcon" viewBox="0 0 32 32"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M13 1h6l1 4 2 .8 3.5-2 4 4.5-2.1 3.2.9 2L32 14v5l-4 1-1 2.2 2 3.4-4.3 4-3.5-2-2 .8L18 32h-5l-1-4-2-.9-3.5 2-4.1-4.3 2-3.5-.8-2L0 18v-5l4-1 .9-2.4-2-3.1 4.4-4 3.3 2 1.8-.6ZM16 9a7 7 0 1 0 0 14 7 7 0 0 0 0-14"/></symbol>
+<symbol id="playSolid" viewBox="0 0 32 32"><path d="M5 3Q5 1 7 2L31 15Q33 16 31 17L7 30Q5 31 5 29Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="notesIcon" viewBox="0 0 32 32"><path d="M10 6L29 2V22.6C29 29 18 30.5 18 25C18 21 22.4 19.8 25.3 20.1V9L13.5 11.6V25C13.5 31.6 2 32.7 2 27.1C2 23 6.7 21.7 10 22.3Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="cartIcon" viewBox="0 0 32 32">
+ <path d="M1 3H5L10 23H26M7 8H30L26 18H9M14 9L15 17M22 9L21 17M9 13H27" stroke-width="2.6"/>
+ <circle cx="12" cy="28" r="2" fill="currentColor"/><circle cx="24" cy="28" r="2" fill="currentColor"/>
+</symbol>
+<symbol id="rankIcon" viewBox="0 0 32 32"><path d="M1 19H7V30H1ZM9 11H15V30H9ZM17 3H23V30H17ZM25 8H31V30H25Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="giftIcon" viewBox="0 0 36 36">
+ <path d="M4 17V33H32V17 M2 10H34V17H2Z M16 10V33M20 10V33M18 10C-3 10 11-7 18 10C25-7 39 10 18 10Z" stroke-width="2.2"/>
+</symbol>
+</defs>
+</svg>
+<div id="environment"></div>
+<main id="stage" data-screen="menu">
+ <button id="skipSet" hidden>SKIP INTRO ›</button>
+ <div id="venue" aria-hidden="true">
+  <div id="room">
+    <div id="photo" class="scene"><i></i></div>
+    <canvas id="rig"></canvas><canvas id="atmosphere" hidden></canvas>
+  </div>
+  <canvas id="fans"></canvas><canvas id="dance" hidden></canvas>
+  <div id="shade"></div>
+  <div id="booth" class="scene"><i></i></div>
+  <canvas id="lights"></canvas>
+  <div id="vignette"></div>
+ </div>
+ <canvas aria-hidden="true" id="field"></canvas>
+ <div id="emblem">
+  <h1>VOLTAGE</h1>
+  <svg class="slash" viewBox="0 0 300 24" preserveAspectRatio="none"><use href="#slash"/></svg>
+  <div>UNDERGROUND<svg class="icon"><use href="#world"/></svg></div>
+ </div>
+ <div id="cover" aria-hidden="true"></div>
+ <div id="marquee" aria-hidden="true"><i></i><i></i><b></b></div>
+ <section id="menu" class="screen" aria-label="Voltage Underground main menu">
+   <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="sweep"></i></div>
+   <button id="player" aria-label="Player profile">
+     <svg class="avatar" aria-hidden="true"><use href="#deejay"/></svg>
+     <span id="identity"><b id="nickname">PLAYER</b><span id="levelRow"><b id="level">LVL 1</b><i><i id="levelFill"></i></i></span><span id="fameRow"><svg class="icon"><use href="#fameIcon"/></svg><b id="fame">0</b> FAME</span></span>
+   </button>
+   <div id="wallet">
+     <button id="creditButton" class="money"><svg class="icon"><use href="#pulseIcon"/></svg><span id="credits">0</span><i></i></button>
+     <button id="gemButton" class="money"><svg class="icon"><use href="#gemIcon"/></svg><span id="gemCount">0</span><i></i></button>
+     <button id="menuSettings" aria-label="Settings"><svg class="icon"><use href="#cogIcon"/></svg></button>
+   </div>
+   <button id="menuSound" aria-label="Enable menu music">
+     <svg class="icon"><use href="#speaker"/></svg>
+     <span id="menuTrack">TAP FOR SOUND</span>
+     <span id="musicMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+   </button>
+   <canvas id="menuLights" aria-hidden="true" hidden></canvas>
+   <nav id="choices" aria-label="Main menu">
+     <button id="menuPlay" class="slice"><svg class="icon"><use href="#playSolid"/></svg><span>PLAY</span><strong id="onDeck"><b id="cueTitle"></b><small id="cueBpm"></small></strong></button>
+     <button id="openLibrary" class="slice"><svg class="icon"><use href="#notesIcon"/></svg><span>MUSIC LIBRARY</span></button>
+     <button id="openStore" class="slice"><svg class="icon"><use href="#cartIcon"/></svg><span>STORE</span><b id="readyCount" hidden></b></button>
+     <button id="openRanks" class="slice"><svg class="icon"><use href="#rankIcon"/></svg><span>LEADERBOARDS</span></button>
+   </nav>
+   <div id="news" role="group" aria-label="Highlights">
+     <button id="prevNews" aria-label="Previous highlight"><svg class="icon"><use href="#prev"/></svg></button>
+     <button id="readNews"><span aria-live="polite"><b id="newsTop"></b><em id="newsBottom"></em></span></button>
+     <button id="nextNews" aria-label="Next highlight"><svg class="icon"><use href="#prev"/></svg></button>
+     <span id="newsDots" aria-hidden="true"><i></i><i></i><i></i></span>
+   </div>
+   <button id="dailyButton">
+     <svg class="icon"><use href="#giftIcon"/></svg><span>DAILY<br>REWARDS</span><i aria-hidden="true" id="alertDot">!</i>
+   </button>
+ </section>
+ <section id="lounge" class="screen" aria-labelledby="panelTitle" hidden>
+   <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="sweep"></i></div>
+   <button id="panelBack" class="circle right" aria-label="Back to main menu"><svg class="icon"><use href="#x"/></svg></button>
+   <div class="panelContent">
+     <div class="tag" id="panelTag">VOLTAGE</div>
+     <h2 id="panelTitle"></h2>
+     <form id="artistPanel" novalidate hidden>
+       <div class="passColumn">
+         <div class="tourPass">
+           <div class="passType"><span>VOLTAGE</span><i></i>ARTIST PASS</div>
+           <div class="profileHeader">
+             <svg class="djPortrait" viewBox="0 0 96 104" aria-hidden="true">
+               <path fill="#240911" d="M0 104V97Q5 86 31 80L36 68H60L65 80Q91 86 96 97V104"/>
+               <path fill="#12080b" d="M21 43L24 28L20 26L26 24L24 19L33 18L32 14L43 14L45 10L50 13L62 11L60 15L71 18L68 20L76 24L72 28L75 31L71 51L65 66L56 77H40L31 66Z"/>
+               <path fill="#721317" d="M46 75L39 73L31 61L32 52L35 60L38 64L40 71ZM59 19L69 25L67 37L66 27L57 23L52 20ZM27 38L29 25L40 22L37 25L31 28Z"/>
+               <path d="M16 48C12 -6 84 -6 80 48" stroke="#1b090d" stroke-width="8" fill="none"/>
+               <path d="M15 38C15 -5 81 -5 81 38" stroke="#fdd3be" stroke-width="1.5" fill="none"/>
+               <g fill="#200b0d" stroke="#ffe0cc" stroke-width="1.5">
+                <path d="M12 41L22 38L29 61L20 65L14 58Z M84 41L74 38L67 61L76 65L82 58Z"/>
+               </g>
+               <path fill="#ff503c" d="M16 45L19 44L24 59L21 60Z M80 45L77 44L72 59L75 60Z M11 90L31 82L42 102L27 86Z M85 90L65 82L54 102L69 86Z"/>
+             </svg>
+             <div><strong id="passName"></strong><b id="profileLV"></b><span><svg class="icon"><use href="#fameIcon"/></svg><span id="profileXP"></span></span><div class="xpTrack"><i></i></div></div>
+           </div>
+           <div id="collection"></div>
+           <div class="passStrip" aria-hidden="true"><i></i><svg class="icon"><use href="#world"/></svg></div>
+         </div>
+         <button id="careerGoal" type="button"></button>
+       </div>
+       <div class="passEditor">
+         <p id="careerNote">Earn fame and credits at 60% accuracy or higher. Each track pays 35 extra credits on your first clear.</p>
+         <label for="playerName">DJ NAME</label>
+         <input id="playerName" maxlength="14" placeholder="Enter your DJ name" autocomplete="off" spellcheck="false" aria-describedby="nameHint" required>
+         <p id="nameHint" aria-live="polite">Your name appears on this device’s leaderboards.</p>
+         <button class="primary" type="submit">SAVE PROFILE</button>
+       </div>
+     </form>
+     <div id="shopPanel" hidden>
+       <div id="shopBalance">
+         <span><svg class="icon"><use href="#fameIcon"/></svg><b id="shopFame"></b> FAME</span>
+         <button id="storeDaily" aria-label="Credits and daily rewards"><svg class="icon"><use href="#pulseIcon"/></svg><b id="shopCredits"></b> CREDITS <i>+</i></button>
+       </div>
+       <nav id="categories" aria-label="Store categories">
+         <button data-category="deck"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="10" cy="12" r="5"/><path d="M10 12h.2M19 8v5l-2 2"/></svg>DJ SETS</button>
+         <button data-category="hand"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 20 2.7 12.5c-1-2 1.2-3.1 2.5-1.6l2 2V5a1.6 1.6 0 0 1 3.2 0V10 3a1.6 1.6 0 0 1 3.2 0v7-5a1.6 1.6 0 0 1 3.2 0v6-3a1.6 1.6 0 0 1 3.2 0v6l-2 6ZM7 17h11"/></svg>HANDS</button>
+         <button data-category="light"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>PAD LIGHTS</button>
+         <button data-category="track"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.1"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12A6.5 6.5 0 0 1 12 18.5"/></svg>TRACKS</button>
+       </nav>
+       <div id="shelf">
+         <div id="display">
+           <div id="preview">
+             <canvas id="sampleArt" width="440" height="260" aria-hidden="true"></canvas>
+             <i id="caseShine" aria-hidden="true"></i>
+             <span id="serial"></span>
+             <button id="prevProduct" aria-label="Previous item"><svg class="icon"><use href="#prev"/></svg></button>
+             <button id="nextProduct" aria-label="Next item"><svg class="icon"><use href="#prev"/></svg></button>
+             <span id="displayBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+           </div>
+           <div id="description" aria-live="polite">
+             <div class="productHeading"><h3 id="productTitle"></h3><span id="productStatus"></span></div>
+             <div id="productInfo"></div>
+             <div id="productStats"></div>
+             <div id="progressBar"><i></i></div>
+           </div>
+           <button id="shopAction" class="primary"></button>
+         </div>
+         <div id="stock">
+           <div id="stockHeader"><b id="stockTitle"></b><small id="scrollHint" hidden>SCROLL</small><span id="stockCount"></span></div>
+           <div id="products"></div>
+         </div>
+       </div>
+     </div>
+     <div id="boardPanel" hidden>
+       <div class="boardHead">
+         <button id="prevBoard" aria-label="Previous leaderboard"><svg class="icon"><use href="#prev"/></svg></button>
+         <div class="boardAlbum">
+           <canvas id="boardVinyl" width="160" height="160" aria-hidden="true"></canvas>
+           <div><b id="boardTitle" aria-live="polite"></b><span id="boardMeta"></span></div>
+         </div>
+         <button id="nextBoard" aria-label="Next leaderboard"><svg class="icon"><use href="#prev"/></svg></button>
+       </div>
+       <div class="liveChart">
+         <div class="chartHead"><span>#</span><span>DJ</span><span>ACCURACY</span><span>SCORE</span></div>
+         <div id="leaderList"></div>
+         <div id="noScores">
+           <svg class="goldCup" aria-hidden="true" viewBox="0 0 180 128">
+             <defs>
+               <linearGradient id="trophyGold"><stop stop-color="#86300a"/><stop offset=".18" stop-color="#ffc16a"/><stop offset=".3" stop-color="#fff5c3"/><stop offset=".43" stop-color="#f8b451"/><stop offset=".62" stop-color="#aa470f"/><stop offset=".88" stop-color="#ffe89a"/><stop offset="1" stop-color="#db6a0d"/></linearGradient>
+             </defs>
+             <g fill="none" stroke="url(#trophyGold)" stroke-width="5">
+               <path d="M65 70Q32 61 33 23H59 M115 70Q148 61 147 23H121"/>
+             </g>
+             <g fill="url(#trophyGold)" stroke="#ffdf91">
+               <path d="M50 14H130L126 47Q122 73 96 81V91L112 100H68L84 91V81Q58 73 54 47Z"/>
+               <path d="M47 8H133V15H47ZM60 99H120L127 117H53Z"/>
+             </g>
+             <path fill="#48180e" d="M90 24L97 37L112 40L101 51L104 65L90 58L76 65L79 51L68 40L83 37Z M61 104H119L122 112H58Z"/>
+             <path fill="#ffe698" d="M19 54L22 64L30 66L22 68L19 78L16 68L8 66L16 64ZM160 7L163 17L171 19L163 21L160 31L157 21L149 19L157 17ZM140 82L144 96L155 99L144 102L140 116L136 102L125 99L136 96Z"/>
+           </svg>
+           <b>BE THE FIRST</b>
+           <p>Finish a set to post the first score.</p>
+         </div>
+       </div>
+       <button class="primary" id="playBoard"><svg class="icon"><use href="#play"/></svg><span id="boardAction">PLAY TRACK</span></button>
+     </div>
+     <div id="dailyPanel" hidden>
+       <div class="rewardVault" aria-hidden="true">
+         <svg viewBox="0 0 340 234" class="vaultArt">
+           <defs>
+             <linearGradient id="vaultRed" x1="0" x2="0.08" y2="1">
+               <stop stop-color="#ff7660"/><stop offset=".12" stop-color="#eb251b"/><stop offset=".72" stop-color="#92000d"/><stop offset="1" stop-color="#4c030c"/>
+             </linearGradient>
+             <linearGradient id="vaultSteel">
+               <stop stop-color="#430919"/><stop offset=".09" stop-color="#ff5c4d"/><stop offset=".21" stop-color="#ffdcc0"/><stop offset=".38" stop-color="#983c3d"/><stop offset=".5" stop-color="#290a0e"/><stop offset=".7" stop-color="#0e0509"/><stop offset=".92" stop-color="#ad3940"/><stop offset="1" stop-color="#ff9d85"/>
+             </linearGradient>
+             <linearGradient id="vaultLid" x1="0" y1="0" x2=".95" y2="1">
+               <stop stop-color="#5a060d"/><stop offset=".55" stop-color="#ee2e25"/><stop offset=".58" stop-color="#ff5b47"/><stop offset=".67" stop-color="#cc1010"/><stop offset="1" stop-color="#ff5845"/>
+             </linearGradient>
+             <path id="vaultSpark" d="M0 -12L2 -2L9 0L2 2L0 12L-2 2L-9 0L-2 -2Z"/>
+           </defs>
+           <ellipse cx="176" cy="199" rx="125" ry="17" fill="#060305" opacity=".8"/>
+           <g fill="#ffd7a2" class="vaultSparks">
+             <use href="#vaultSpark" x="48" y="58"/><use href="#vaultSpark" x="308" y="122"/><use href="#vaultSpark" x="220" y="13"/><use href="#vaultSpark" x="34" y="162"/><use href="#vaultSpark" x="278" y="194"/>
+           </g>
+           <g class="caseBody">
+             <path fill="#500610" stroke="#ff6257" d="M227 122L286 87L283 176L224 216Z"/>
+             <path fill="url(#vaultRed)" stroke="#ff8275" d="M54 97L227 122L224 216L58 187Z"/>
+             <path d="M61 111L217 134L216 204L65 178ZM235 132L278 104L276 169L232 198Z" fill="none" stroke="#270810" stroke-width="3"/>
+             <path d="M69 174L210 197M236 192L274 166" stroke="#ff6353" stroke-width="2"/>
+             <path fill="url(#vaultSteel)" d="M66 103L82 105L86 192L70 189ZM194 116L211 119L209 214L192 211ZM267 99L280 92L278 179L264 188Z"/>
+             <path fill="#19060d" stroke="#f5443d" stroke-width="2" d="M239 133L273 113V144L239 165Z"/>
+             <path d="M241 150L243 139L270 122L269 132Z" fill="url(#vaultSteel)"/>
+             <path d="M129 124L119 157L133 159L117 180L161 148L145 145L164 129L137 142L143 127Z" fill="#fff2d6" class="vaultFlash"/>
+             <g class="caseTop">
+               <path fill="url(#vaultLid)" stroke="#ff8678" stroke-width="2" d="M50 61L118 29L294 48L228 85Z"/>
+               <path fill="#430410" stroke="#f2584c" stroke-width="2" d="M228 85L294 48L292 83L227 120Z"/>
+               <path fill="url(#vaultRed)" stroke="#ff7968" d="M50 61L228 85L227 120L53 95Z"/>
+               <path fill="url(#vaultSteel)" d="M64 63L132 31L148 32L81 65L83 101L66 98ZM195 80L260 44L276 46L212 82L211 119L194 116Z"/>
+               <path fill="#1f0811" stroke="#ffa297" d="M108 87L169 96V105L109 96Z"/>
+               <path d="M76 62L141 32M206 80L271 46" stroke="#ffd1bc" stroke-width="2"/>
+               <path d="M120 59L138 49L211 57L195 68Z" fill="#8d101b"/>
+               <path d="M138 53L197 60" fill="none" stroke="#ffc4b3" stroke-width="2"/>
+             </g>
+             <path fill="none" stroke="#fff9cd" stroke-width="3" d="M54 96L227 121L290 85" class="vaultFlash"/>
+             <g fill="#200911" stroke="#ffc593"><path d="M63 84L83 87L85 115L65 112Z M192 103L213 106L212 134L192 131Z"/></g>
+             <path fill="url(#vaultSteel)" d="M67 89L80 91L81 110L68 108Z M196 108L209 110L208 129L195 127Z"/>
+           </g>
+           <g class="vaultSeal">
+             <circle cx="259" cy="173" r="31" fill="#240e0b" stroke="#ffe0a6" stroke-width="2"/>
+             <circle cx="259" cy="173" r="26" fill="#ffcc72" stroke="#ffeeac" stroke-width="3"/>
+             <path d="M246 173L255 182L273 163" fill="none" stroke="#33140d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+           </g>
+         </svg>
+       </div>
+       <div class="rewardContent">
+         <div class="balances">
+           <span><svg class="icon"><use href="#pulseIcon"/></svg><b id="dailyCredits"></b> CREDITS</span>
+           <span><svg class="icon"><use href="#gemIcon"/></svg><b id="dailyGems"></b> GEMS</span>
+         </div>
+         <p id="dailyStatus" role="status"></p>
+         <button class="primary" id="claim">CLAIM REWARDS</button>
+         <button class="link" id="tradeGems" hidden></button>
+         <button class="link" id="rewardStore">VISIT STORE</button>
+       </div>
+     </div>
+   </div>
+ </section>
+ <section hidden id="home" class="screen" aria-label="Track selection">
+  <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="sweep"></i></div>
+  <button id="libraryBack" aria-label="Back to main menu"><svg class="icon"><use href="#prev"/></svg>MUSIC LIBRARY</button>
+  <div class="top">
+   <button id="sound" class="circle" aria-label="Mute"><svg class="icon"><use href="#speaker"/></svg></button>
+   <button id="full" class="circle" aria-label="Enter full screen" hidden><svg class="icon"><use href="#expand"/></svg></button>
+   <button id="openSettings" class="circle" aria-label="Settings"><svg class="icon"><use href="#gear"/></svg></button>
+  </div>
+  <header id="release">
+    <strong><i></i>SUBSHIFT</strong>
+    <div>UNDERGROUND SESSIONS</div>
+    <aside id="crateBalance" aria-label="Career progress">
+      <span><svg class="icon" aria-hidden="true"><use href="#notesIcon"/></svg><b id="crateCount"></b> OWNED</span>
+      <span><svg class="icon" aria-hidden="true"><use href="#fameIcon"/></svg><b id="crateFame"></b> FAME</span>
+      <span><svg class="icon" aria-hidden="true"><use href="#pulseIcon"/></svg><b id="crateCredits"></b> CREDITS</span>
+    </aside>
+  </header>
+  <div id="crate" role="group" aria-label="SUBSHIFT · 10 tracks"></div>
+  <div id="selection">
+   <div id="playhead"></div>
+   <div id="timeline" aria-hidden="true" hidden>
+    <canvas id="groove" width="1024" height="64"></canvas><i></i>
+    <b id="elapsed"></b>
+   </div>
+   <div class="titleRow">
+    <button id="previousTrack" aria-label="Previous track"><svg class="icon"><use href="#prev"/></svg></button>
+    <div class="trackIdentity">
+      <h2 id="trackTitle" aria-live="polite"></h2>
+      <span id="trackInfo"></span>
+    </div>
+    <button id="nextTrack" aria-label="Next track"><svg class="icon"><use href="#prev"/></svg></button>
+   </div>
+   <div class="facts">
+    <div class="meta"><span id="trackBpm"></span><i></i><span id="trackDuration"></span><i></i><span id="trackLevel"></span></div>
+    <div id="record" hidden><svg class="icon"><use href="#win"/></svg><span></span></div>
+   </div>
+   <div id="actions">
+    <button class="link" id="practice"><svg class="icon"><use href="#phones"/></svg>PRACTICE</button>
+    <button id="sample" class="secondary" aria-label="Listen to track" aria-pressed="false">
+     <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+     <span id="previewText">LISTEN</span>
+    </button>
+    <button class="primary" id="go"><svg class="icon"><use href="#playSolid"/></svg><span>PLAY</span></button>
+    <button class="primary" id="buyTrack" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#cartIcon"/></svg>
+      <span><b id="trackPrice"></b><small id="trackNeed"></small></span>
+    </button>
+   </div>
+  </div>
+ </section>
+ <section id="game" class="screen" hidden>
+  <div id="hitCall" hidden aria-hidden="true"><b></b><span>PERFECT</span></div>
+  <div id="surface" aria-label="Play with four pads"></div>
+  <div id="hud">
+   <div id="progress"><div id="done"></div><i></i></div>
+   <div id="score">000 000</div>
+   <button id="pause" class="circle" aria-label="Pause"><svg class="icon"><use href="#pausePic"/></svg></button>
+  </div>
+  <div id="modeLabel"></div>
+  <div id="liveAccuracy"><span>ACCURACY</span><strong id="accuracyNow">—</strong><span id="accuracyGoal"></span></div>
+  <div id="judge">
+   <div id="comboBox"><span id="combo">4</span></div>
+   <div id="feedback"></div>
+  </div>
+  <div id="directions"></div>
+ </section>
+ <div id="hands" role="group" aria-label="Pads">
+  <button data-pad="0" aria-keyshortcuts="D"><kbd>D</kbd><span>KICK</span></button>
+  <button data-pad="1" aria-keyshortcuts="F"><kbd>F</kbd><span>BASS</span></button>
+  <button data-pad="2" aria-keyshortcuts="J"><kbd>J</kbd><span>CLAP</span></button>
+  <button data-pad="3" aria-keyshortcuts="K"><kbd>K</kbd><span>KEYS</span></button>
+ </div>
+ <section id="pauseView" class="screen modal" hidden>
+  <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="spark s1"></i><i class="sweep"></i></div>
+  <button class="circle right" id="pauseSettings" aria-label="Settings"><svg class="icon"><use href="#gear"/></svg></button>
+  <div class="card">
+   <div class="pauseHero">
+    <div class="pauseRecord" aria-hidden="true"><i></i><svg class="icon"><use href="#pausePic"/></svg></div>
+    <h2>PAUSED</h2>
+    <div class="tag" id="pauseTitle">LOWLINE</div>
+   </div>
+   <div class="pauseActions">
+    <p>You’ll resume from the start of the bar.</p>
+    <button class="primary" id="resume"><svg class="icon"><use href="#play"/></svg>RESUME</button>
+    <button class="secondary" id="retry"><svg class="icon"><use href="#retryIcon"/></svg>RESTART</button>
+    <button class="link" id="backHome"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11 12 3 21 11V21H14V14H10V21H3Z"/></svg>MAIN MENU</button>
+   </div>
+  </div>
+ </section>
+ <section id="settings" class="screen modal" hidden>
+  <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="sweep"></i></div>
+  <button class="circle right" id="closeSettings" aria-label="Close settings"><svg class="icon"><use href="#x"/></svg></button>
+  <div class="card">
+   <div class="mixHead"><h2>SETTINGS</h2><i class="meterStrip" aria-hidden="true"></i></div>
+   <div class="faders">
+    <label for="volume"><svg class="icon"><use href="#speaker"/></svg>Volume <output id="volValue"></output></label>
+    <input type="range" min="0" max="100" step="1" id="volume">
+    <label for="offset"><svg class="icon"><use href="#clock"/></svg>Timing offset <output id="offValue"></output></label>
+    <input type="range" min="-150" max="400" step="5" id="offset">
+    <p class="note">If the sound is late, move the slider right or calibrate the audio.</p>
+    <button class="secondary" id="calibrate"><svg class="icon"><use href="#wave"/></svg>CALIBRATE AUDIO</button>
+   </div>
+   <div class="switches">
+    <label class="row"><svg class="icon"><use href="#notesIcon"/></svg>Menu music<input id="musicEnabled" type="checkbox" role="switch" checked></label>
+    <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="M2 7h8m-6 5h4m-6 5h8"/><circle cx="16" cy="12" r="5"/></svg>Reduced motion<input id="reduce" type="checkbox" role="switch"></label>
+    <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Graphics<select id="lite"><option value="-1">Auto</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label>
+    <label class="row"><svg class="icon"><use href="#wave"/></svg>Light flashes<select id="flashes"><option value="0">Off</option><option value="35">Soft</option><option value="70">Normal</option><option value="100">Full</option></select></label>
+    <label class="row">Camera motion<input id="camera" type="checkbox" role="switch"></label>
+    <label class="row">Fisheye<select id="lens"><option value="0">Off</option><option value="30">Soft</option><option value="65">Wide</option><option value="100">Max</option></select></label>
+    <label class="row">Show intro<input id="cinema" type="checkbox" role="switch"></label>
+   </div>
+   <button id="settingsDone" class="primary"><svg viewBox="0 0 24 24" class="icon"><path d="m4 12 5 5L20 6"/></svg>DONE</button>
+  </div>
+ </section>
+ <section id="calibration" class="screen modal" hidden>
+  <button class="circle right" id="cancelCal" aria-label="Cancel calibration"><svg class="icon"><use href="#x"/></svg></button>
+  <div class="card">
+   <div class="calInfo">
+    <div class="tag">124 BPM</div><h2>CALIBRATION</h2>
+    <p id="calHelp" aria-live="polite">Listen to the beat. Tap the circle in time with eight claps.</p>
+   </div>
+   <button id="calTap" aria-label="Tap to the beat">0 / 8</button>
+   <button id="calSave" class="primary" hidden><svg viewBox="0 0 24 24" class="icon"><path d="m4 12 5 5L20 6"/></svg>SAVE</button>
+   <button id="calRetry" class="link"><svg class="icon"><use href="#retryIcon"/></svg>TRY AGAIN</button>
+  </div>
+ </section>
+ <section id="gameOver" class="screen" hidden aria-labelledby="failTitle" aria-describedby="failTrack failStats failTip" tabindex="-1">
+  <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="sweep"></i></div>
+  <canvas id="failCrt" aria-hidden="true"></canvas>
+  <div id="lostSignal">
+    <div class="failBrand" aria-hidden="true">
+     <svg viewBox="0 0 300 24" preserveAspectRatio="none"><use href="#slash"/></svg>
+    </div>
+    <h2 id="failTitle"><span>GAME OVER</span></h2>
+  </div>
+  <div id="failReport">
+   <div id="failTrack"></div>
+   <div id="failStats">
+    <div><strong id="failAccuracy"></strong><small>ACCURACY</small></div>
+    <div><strong id="failTarget"></strong><small>TO PASS</small></div>
+   </div>
+   <p id="failTip"></p>
+   <button id="failRetry"><svg class="icon"><use href="#retryIcon"/></svg>RETRY</button>
+   <div id="failNav">
+    <button id="failPractice"><svg class="icon"><use href="#phones"/></svg>PRACTICE</button>
+    <button id="failHome"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11 12 3 21 11V21H14V14H10V21H3Z"/></svg>MAIN MENU</button>
+   </div>
+  </div>
+ </section>
+ <section id="result" class="screen modal" hidden>
+  <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="spark s1"></i><i class="sweep"></i></div>
+  <div class="card">
+   <div class="ticket">
+    <div class="tag" id="endmode">LOWLINE</div>
+    <h2 id="rank">SET COMPLETE</h2>
+    <div id="finalScore"></div>
+    <div id="best"></div>
+    <div class="stats">
+     <div><strong id="percent"></strong><small>ACCURACY</small></div>
+     <div><strong id="streak"></strong><small>BEST COMBO</small></div>
+    </div>
+    <div id="breakdown"></div>
+   </div>
+   <div class="receipt">
+    <div id="endtip"></div><div id="earned" hidden></div>
+    <button id="nextUnlock" hidden></button>
+   </div>
+   <div class="resultActions">
+    <button class="primary" id="replay"><svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN</button>
+    <button class="secondary" id="listen"><svg class="icon"><use href="#phones"/></svg>REPLAY MY SET</button>
+    <div class="footNav">
+     <button id="trainAgain" class="link" hidden>PRACTICE AGAIN</button>
+     <button class="link" id="endHome"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11 12 3 21 11V21H14V14H10V21H3Z"/></svg>MAIN MENU</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <div id="signal" aria-hidden="true"><i></i><b></b><i></i></div>
+ <div id="feedbackLayer" aria-hidden="true"></div>
+ <canvas id="edge" aria-hidden="true"></canvas>
+ <div id="toast" role="status" hidden></div>
+</main>
+
+
+
+
+
+
+
+
+
+
+
+<script src="js/game-v5.js"></script>
+</body></html>
+
+<!--
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2010 The Road Rage Project Authors (https://github.com/googlefonts/road-rage)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->

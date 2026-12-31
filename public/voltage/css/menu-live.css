@@ -1,0 +1,156 @@
+/* Entrance motion from the four animated menu boards. Game controls stay put. */
+.live-fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.live-fx .beam {
+  position: absolute;
+  top: -4%;
+  width: 3px;
+  height: 48%;
+  transform-origin: top center;
+  background: linear-gradient(#ff2a1f, transparent);
+  box-shadow: 0 0 14px #ff2a1f;
+  opacity: 0.55;
+}
+.live-fx .b1 { left: 18%; --a: -46deg; --b: -12deg; }
+.live-fx .b2 { left: 48%; --a: -16deg; --b: 22deg; animation-duration: 2.8s; }
+.live-fx .b3 { left: 74%; --a: 18deg; --b: 48deg; animation-duration: 3.1s; }
+.live-fx .spark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background:
+    linear-gradient(#fff, #fff) center / 100% 1.5px no-repeat,
+    linear-gradient(#fff, #fff) center / 1.5px 100% no-repeat,
+    radial-gradient(circle, #fff 0 2px, transparent 6px);
+}
+.live-fx .s1 { left: 12%; top: 18%; }
+.live-fx .s2 { left: 62%; top: 12%; animation-duration: 2.4s; }
+.live-fx .s3 { left: 80%; top: 28%; animation-duration: 1.7s; }
+.live-fx .sweep {
+  position: absolute;
+  top: 0;
+  left: -25%;
+  width: 16%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ff1e1e66 42%, #fff6 92%, transparent);
+  opacity: 0;
+}
+
+#stage:not([data-reduce]) .live-fx .beam { animation: vu-laser 2.4s ease-in-out infinite alternate; }
+#stage:not([data-reduce]) .live-fx .spark { animation: vu-tw 2s ease-in-out infinite; }
+#stage:not([data-reduce]) .live-fx .sweep { animation: vu-bar 4.2s ease-in-out infinite; }
+
+#stage:not([data-reduce]) #menu #player { animation: vu-drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+#stage:not([data-reduce]) #menu #wallet { animation: vu-drop 0.55s 0.08s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+#stage:not([data-reduce]) #menu #choices .slice { animation: vu-wipe 0.62s ease-out backwards; }
+#stage:not([data-reduce]) #menu #choices .slice:nth-child(1) { animation-delay: 0.08s; }
+#stage:not([data-reduce]) #menu #choices .slice:nth-child(2) { animation-delay: 0.16s; }
+#stage:not([data-reduce]) #menu #choices .slice:nth-child(3) { animation-delay: 0.24s; }
+#stage:not([data-reduce]) #menu #choices .slice:nth-child(4) { animation-delay: 0.32s; }
+#stage:not([data-reduce]) #menu #news { animation: vu-up 0.5s 0.38s backwards; }
+#stage:not([data-reduce]) #menu #dailyButton { animation: vu-pop 0.55s 0.46s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+#stage:not([data-reduce]) #menu #menuPlay span { animation: vu-glitch 3.6s steps(1) infinite; }
+
+#stage:not([data-reduce]) #home { animation: vu-in 0.45s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#stage:not([data-reduce]) #home .album { animation: vu-pop 0.48s backwards; }
+#stage:not([data-reduce]) #home .album:nth-child(2) { animation-delay: 0.05s; }
+#stage:not([data-reduce]) #home .album:nth-child(3) { animation-delay: 0.1s; }
+#stage:not([data-reduce]) #home .album:nth-child(4) { animation-delay: 0.15s; }
+#stage:not([data-reduce]) #home .album:nth-child(5) { animation-delay: 0.2s; }
+#stage:not([data-reduce]) #home .album:nth-child(6) { animation-delay: 0.25s; }
+#stage:not([data-reduce]) #home .album:nth-child(7) { animation-delay: 0.3s; }
+#stage:not([data-reduce]) #home .album:nth-child(8) { animation-delay: 0.35s; }
+#stage:not([data-reduce]) #home .album:nth-child(9) { animation-delay: 0.4s; }
+#stage:not([data-reduce]) #home .album:nth-child(10) { animation-delay: 0.45s; }
+#stage:not([data-reduce]) #home .album[aria-pressed="true"] {
+  animation: vu-pop 0.48s backwards, vu-glow 0.96s 0.5s ease-in-out infinite alternate;
+}
+#stage:not([data-reduce]) #home #go { animation: vu-pop 0.5s 0.2s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+
+#stage:not([data-reduce]) #lounge { animation: vu-in 0.45s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#stage:not([data-reduce]) #lounge #categories button { animation: vu-pop 0.45s backwards; }
+#stage:not([data-reduce]) #lounge #categories button:nth-child(2) { animation-delay: 0.06s; }
+#stage:not([data-reduce]) #lounge #categories button:nth-child(3) { animation-delay: 0.12s; }
+#stage:not([data-reduce]) #lounge #categories button:nth-child(4) { animation-delay: 0.18s; }
+#stage:not([data-reduce]) #lounge #display { animation: vu-drop 0.5s 0.08s backwards; }
+#stage:not([data-reduce]) #caseShine { animation: vu-shine 2.8s ease-in-out infinite; }
+#stage:not([data-reduce]) #settings .card { animation: vu-in 0.42s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#stage:not([data-reduce]) #settings .row,
+#stage:not([data-reduce]) #settings .faders label { animation: vu-left 0.4s backwards; }
+#stage:not([data-reduce]) #settings .row:nth-child(2) { animation-delay: 0.04s; }
+#stage:not([data-reduce]) #settings .row:nth-child(3) { animation-delay: 0.08s; }
+#stage:not([data-reduce]) #settings .row:nth-child(4) { animation-delay: 0.12s; }
+#stage:not([data-reduce]) #settings .row:nth-child(5) { animation-delay: 0.16s; }
+#stage:not([data-reduce]) #settings .row:nth-child(6) { animation-delay: 0.2s; }
+#stage:not([data-reduce]) #settings .row:nth-child(7) { animation-delay: 0.24s; }
+#home,
+#settings,
+#pauseView,
+#gameOver,
+#result {
+  isolation: isolate;
+}
+#settings > .circle,
+#lounge > .circle {
+  z-index: 2;
+}
+
+#hitCall {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  z-index: 7;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  font-family: Score, sans-serif;
+  line-height: 0.82;
+  color: #ff1410;
+  text-shadow:
+    0 0 18px #ff140c,
+    3px 0 #fff,
+    -3px 0 #7a0400;
+  animation: vu-pop 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+#hitCall b { font-size: min(16cqw, 11cqh); font-weight: 400; }
+#hitCall span { font-size: min(11cqw, 7.2cqh); letter-spacing: 0.08em; }
+#pauseView :is(.primary, .secondary, .link),
+#gameOver :is(#failRetry, #failPractice, #failHome),
+#result :is(.primary, .secondary, .link) {
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+#hands button:nth-child(1) kbd { text-shadow: 0 0 8px #ff1a12; }
+#hands button:nth-child(2) kbd { text-shadow: 0 0 14px #ff4a32; }
+#hands button:nth-child(3) kbd { color: #fff; text-shadow: 0 0 8px #fff; }
+#hands button:nth-child(4) kbd { text-shadow: 0 0 6px #ffe7dc; }
+
+@keyframes vu-laser { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+@keyframes vu-tw { 50% { opacity: 0.25; transform: scale(0.55) rotate(18deg); } }
+@keyframes vu-bar {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 0.55; }
+  100% { transform: translateX(780%); opacity: 0; }
+}
+@keyframes vu-drop { from { opacity: 0; transform: translateY(-26px) scale(0.94); } }
+@keyframes vu-wipe { from { opacity: 0; clip-path: inset(0 100% 0 0); } }
+@keyframes vu-up { from { opacity: 0; transform: translateY(22px); } }
+@keyframes vu-pop { from { opacity: 0; transform: scale(0.72); } }
+@keyframes vu-in { from { transform: translateX(16%); } }
+@keyframes vu-left { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes vu-glitch {
+  0%, 90%, 100% { transform: none; text-shadow: none; }
+  92% { transform: translate(2px, -1px); text-shadow: -3px 0 #ff2a1f; }
+  94% { transform: translate(-2px, 1px); text-shadow: 3px 0 #fff; }
+}
+@keyframes vu-glow { to { filter: drop-shadow(0 0 12px #ff2a1f); } }
+@keyframes vu-shine {
+  0% { opacity: 0; transform: translateX(-50%); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(90%); }
+}
