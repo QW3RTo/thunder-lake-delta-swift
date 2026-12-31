@@ -344,11 +344,24 @@ function Qa(t,e,n,s,a,o,gpuReflect=!1){
   t.restore()
 }
 
+function tapFxColors(fx,q,tNow){
+  if(fx==="fire")return{rip:"#ff7b1c",rim:"#ffd260",fill:"#ff3c08",sp1:"#fff2a6",sp2:"#ff7418"};
+  if(fx==="electric")return{rip:"#56ecff",rim:"#ffffff",fill:"#10263a",sp1:"#ffffff",sp2:"#3ce2ff"};
+  if(fx==="purple")return{rip:"#c25eff",rim:"#f4ccff",fill:"#2d0b44",sp1:"#f6d6ff",sp2:"#a838ff"};
+  if(fx==="ice")return{rip:"#8cf2ff",rim:"#e8feff",fill:"#123042",sp1:"#ffffff",sp2:"#68e4ff"};
+  if(fx==="gold")return{rip:"#ffd64a",rim:"#fff8c8",fill:"#5c3b06",sp1:"#fff9d0",sp2:"#ffbe2e"};
+  if(fx==="glitch")return{rip:"#ff3898",rim:"#58ffea",fill:"#1a0822",sp1:"#58ffea",sp2:"#ff3898"};
+  if(fx==="rainbow"){
+    let h=((tNow||0)*240)%360;
+    return{rip:"hsl("+h.toFixed(0)+",100%,64%)",rim:"hsl("+((h+55)%360).toFixed(0)+",100%,82%)",fill:"hsl("+((h+180)%360).toFixed(0)+",75%,22%)",sp1:"#ffffff",sp2:"hsl("+((h+120)%360).toFixed(0)+",100%,68%)"};
+  }
+  return{rip:q===3?"#fff4d6":q===2?"#ff9878":"#ff281d",rim:q===3?"#fff2d8":q===2?"#ff7e5c":"#ff3b28",fill:q===3?"#ff3824":"#190a0e",sp1:q===3?"#fff7d8":"#ffb266",sp2:"#ff4c2e"};
+}
 class HitFX{
   constructor(){
-    this.shards=Array.from({length:72},()=>({a:0,x:0,y:0,vx:0,vy:0,rot:0,vr:0,s:0,t:0,life:1,q:2,k:0}));
-    this.sparks=Array.from({length:96},()=>({a:0,x:0,y:0,vx:0,vy:0,t:0,life:1,q:2}));
-    this.ripples=Array.from({length:16},()=>({a:0,x:0,y:0,rx:0,ry:0,t:0,life:1,q:0,col:"#ff281d"}));
+    this.shards=Array.from({length:72},()=>({a:0,x:0,y:0,vx:0,vy:0,rot:0,vr:0,s:0,t:0,life:1,q:2,k:0,fx:"default"}));
+    this.sparks=Array.from({length:96},()=>({a:0,x:0,y:0,vx:0,vy:0,t:0,life:1,q:2,fx:"default"}));
+    this.ripples=Array.from({length:16},()=>({a:0,x:0,y:0,rx:0,ry:0,t:0,life:1,q:0,col:"#ff281d",fx:"default"}));
     this.popups=Array.from({length:24},()=>({a:0,side:-1,x:0,y:0,t:0,life:.62,pts:"",label:"",col:"#ffe68a",q:3}));
     this.depress=[0,0,0,0];
     this.depVel=[0,0,0,0];
@@ -362,16 +375,16 @@ class HitFX{
     for(let o of this.popups)o.a=0;
     this.depress.fill(0);this.depVel.fill(0);
   }
-  press(side,p,accent,hitFlash,reduce){
+  press(side,p,accent,hitFlash,reduce,fx="default"){
     if(side<0||side>=z)return;
     this.depress[side]=1;
     this.depVel[side]=0;
     if(!p||hitFlash===0)return;
     let pw=p.padWidth/z,x=p.w/2+(side-1.5)*pw,i=(side-1.5)/1.5,y=p.padTop-p.bow*.76*i*i+p.padHeight*.38;
     let r=this.ripples[this.ri++%this.ripples.length];
-    r.a=1;r.x=x;r.y=y;r.rx=pw*.22;r.ry=p.padHeight*.2;r.t=0;r.life=reduce?.2:.28;r.q=0;r.col=accent||"#ff2c20";
+    let pal=tapFxColors(fx,0,performance.now()/1e3);r.a=1;r.x=x;r.y=y;r.rx=pw*.22;r.ry=p.padHeight*.2;r.t=0;r.life=reduce?.2:.28;r.q=0;r.col=fx==="default"?(accent||"#ff2c20"):pal.rip;r.fx=fx;
   }
-  shatter(side,quality,p,accent,hitFlash,reduce){
+  shatter(side,quality,p,accent,hitFlash,reduce,fx="default"){
     if(!p||side<0||side>=z||hitFlash===0)return;
     let x=p.at(side+.5,1),y=p.y(1,side+.5),pw=p.padWidth/z,ph=p.padHeight;
     let scale=hitFlash===1?.55:1;
@@ -380,7 +393,7 @@ class HitFX{
     for(let k=0;k<rCount;k++){
       let r=this.ripples[this.ri++%this.ripples.length];
       r.a=1;r.x=x;r.y=y;r.rx=pw*(.16+k*.08);r.ry=ph*(.14+k*.06);
-      r.t=0;r.life=(quality===3?.38:.28)+k*.08;r.q=quality;r.col=accent||"#ff281d";
+      let pal=tapFxColors(fx,quality,performance.now()/1e3);r.t=0;r.life=(quality===3?.38:.28)+k*.08;r.q=quality;r.col=fx==="default"?(accent||"#ff281d"):pal.rip;r.fx=fx;
     }
     if(reduce)return;
     // Angular glass/obsidian & glowing-red note shards
@@ -394,7 +407,7 @@ class HitFX{
       o.vy=-Math.abs(Math.cos(spread))*spd*(.85+this.rand()*.55)-ph*.9;
       o.rot=this.rand()*U0*2;o.vr=(this.rand()-.5)*16;
       o.s=Pt(pw,ph)*(.11+this.rand()*.13)*(quality===3?1.18:.92);
-      o.t=0;o.life=.32+this.rand()*.24;o.q=quality;o.k=i%3;
+      o.t=0;o.life=.32+this.rand()*.24;o.q=quality;o.k=i%3;o.fx=fx;
     }
     // High-energy bright sparks
     let pCount=Math.round((quality===3?18:quality===2?11:6)*scale);
@@ -404,7 +417,7 @@ class HitFX{
       let spd=ph*(2.8+this.rand()*4.8)*(quality===3?1.2:.88);
       o.a=1;o.x=x+(this.rand()-.5)*pw*.42;o.y=y;
       o.vx=Math.cos(ang)*spd;o.vy=Math.sin(ang)*spd;
-      o.t=0;o.life=.24+this.rand()*.22;o.q=quality;
+      o.t=0;o.life=.24+this.rand()*.22;o.q=quality;o.fx=fx;
     }
   }
   popup(side,quality,pts,p,reduce){
@@ -448,9 +461,24 @@ class HitFX{
       let rx=r.rx+pw*(r.q===3?.75:r.q>=1?.52:.38)*u;
       let ry=r.ry+ph*(r.q===3?.55:r.q>=1?.38:.28)*u;
       t.globalAlpha=inv*inv*(r.q===3?.92:.68);
-      t.strokeStyle=r.q===3?"#fff4d6":r.q===2?"#ff9878":r.col;
-      t.lineWidth=Ft(1.2,ph*.038*inv);
-      t.beginPath(),t.ellipse(r.x,r.y,rx,ry,0,0,U0*2),t.stroke();
+      let flM=H?(.45+.55*(H.flashes/100)):1;
+      t.globalAlpha*=flM;
+      t.strokeStyle=r.fx&&r.fx!=="default"?r.col:(r.q===3?"#fff4d6":r.q===2?"#ff9878":r.col);
+      t.lineWidth=Ft(1.4,ph*(r.fx==="electric"?.046:.038)*inv);
+      if(r.fx==="electric"){
+        // Crackling lightning arc ring
+        t.beginPath();
+        for(let a0=0;a0<=12;a0++){
+          let ang=a0/12*U0*2,j=1+(a0%2?.14:-.12);
+          let ex=r.x+Math.cos(ang)*rx*j,ey=r.y+Math.sin(ang)*ry*j;
+          a0?t.lineTo(ex,ey):t.moveTo(ex,ey);
+        }
+        t.stroke();
+      }else if(r.fx==="glitch"){
+        t.strokeRect(r.x-rx,r.y-ry,rx*2,ry*2);
+      }else{
+        t.beginPath(),t.ellipse(r.x,r.y,rx,ry,0,0,U0*2),t.stroke();
+      }
       if(r.q>=2&&u<.4){
         re(t,r.x,r.y,rx*.85,ry*.85,r.q===3?"#fff2d088":"#ff482866");
       }
@@ -509,14 +537,18 @@ class HitFX{
       o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=grav*dt;o.rot+=o.vr*dt;
       let inv=1-o.t/o.life,sz=o.s*(.55+.45*inv);
       t.save(),t.translate(o.x,o.y),t.rotate(o.rot),t.globalAlpha=R(inv*1.25);
+      let pal=tapFxColors(o.fx,o.q,o.t*3+o.k);
       t.beginPath();
-      if(o.k===0){t.moveTo(-sz,-sz*.45);t.lineTo(sz*.9,-sz*.25);t.lineTo(sz*.15,sz*.85);}
+      if(o.fx==="gold"){t.arc(0,0,sz*.68,0,U0*2);}
+      else if(o.fx==="glitch"){t.rect(-sz*.65,-sz*.5,sz*1.3,sz);}
+      else if(o.fx==="ice"){t.moveTo(0,-sz);t.lineTo(sz*.55,0);t.lineTo(0,sz);t.lineTo(-sz*.55,0);}
+      else if(o.k===0){t.moveTo(-sz,-sz*.45);t.lineTo(sz*.9,-sz*.25);t.lineTo(sz*.15,sz*.85);}
       else if(o.k===1){t.moveTo(-sz*.8,-sz*.5);t.lineTo(sz*.75,-sz*.3);t.lineTo(sz*.55,sz*.65);t.lineTo(-sz*.55,sz*.45);}
       else{t.moveTo(0,-sz);t.lineTo(sz*.7,sz*.55);t.lineTo(-sz*.65,sz*.35);}
       t.closePath();
-      t.fillStyle=o.q===3&&o.k===2?"#ff3824":"#190a0e";
+      t.fillStyle=o.fx==="default"?(o.q===3&&o.k===2?"#ff3824":"#190a0e"):pal.fill;
       t.fill();
-      t.strokeStyle=o.q===3?"#fff2d8":o.q===2?"#ff7e5c":"#ff3b28";
+      t.strokeStyle=o.fx==="default"?(o.q===3?"#fff2d8":o.q===2?"#ff7e5c":"#ff3b28"):pal.rim;
       t.lineWidth=Ft(1.1,sz*.13);
       t.stroke();
       t.restore();
@@ -531,7 +563,7 @@ class HitFX{
       o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=grav*.85*dt;
       let inv=1-o.t/o.life;
       t.globalAlpha=inv*.95;
-      t.strokeStyle=o.q===3?"#fff7d8":o.q===2?"#ffb266":"#ff4c2e";
+      let sp=tapFxColors(o.fx,o.q,o.t*4);t.strokeStyle=o.fx==="default"?(o.q===3?"#fff7d8":o.q===2?"#ffb266":"#ff4c2e"):(o.q===3?sp.sp1:sp.sp2);
       t.lineWidth=Ft(1.1,ph*.024*inv);
       t.beginPath(),t.moveTo(px-o.vx*.018,py-o.vy*.018),t.lineTo(o.x,o.y),t.stroke();
     }
@@ -838,7 +870,7 @@ var On=class{
     this.reflections=new Reflections(rt("reflect"));
     this.grain=new FilmGrain(rt("grain"));
     this.pyro=new PyroShow(rt("pyro"));
-    this.hitFx=new HitFX();
+    this.hitFx=new HitFX();this.tapFx="default";this.handFx="none";
     this.stageFx=new StageFX();
     this.anticipate=[0,0,0,0];
     this.rig=rt("rig").getContext("2d"),this.back=rt("lights").getContext("2d"),this.field=rt("field").getContext("2d"),this.static=document.createElement("canvas").getContext("2d"),this.fallback=rt("dance").getContext("2d"),this.edge=rt("edge").getContext("2d"),this.bpm=126,this.sheets=[],this.tiles=[js(!1),js(!0)],this.reset();
@@ -859,17 +891,17 @@ var On=class{
   }
   strike(e,n=!1,q=0){
     this.scored[e]=n,this.glow[e]=performance.now();
-    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
-    if(q>0)this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce,this.tapFx);
+    if(q>0)this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce,this.tapFx);
   }
   shatter(e,q=2){
-    this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+    this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce,this.tapFx);
   }
   popup(e,q,pts){
     this.hitFx?.popup(e,q,pts,this.p,!!H?.reduce);
   }
   pressEffect(e){
-    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce,this.tapFx);
   }
   resize(){
     let e=rt("stage").getBoundingClientRect(),n=rt("hands").getBoundingClientRect();
@@ -954,7 +986,7 @@ var On=class{
       u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low,this.gpuReflect),u.wave&&Ja(y,this.p,u.wave));
       Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored,this.hitFx.depress);
       this.hitFx.draw(y,this.p,dt,o);
-      n&&Rs(y,this.p,b,held,e,o,u,this.hand,this.pressure,this.anticipate);
+      n&&Rs(y,this.p,b,held,e,o,u,this.hand,this.pressure,this.anticipate,this.handFx);
       this.dirty=b.some(x=>x>0)||a.some(Boolean)||this.hitFx.depress.some(x=>x>.005)
     }
     this.grain.draw(e,H.grain,o,this.level);

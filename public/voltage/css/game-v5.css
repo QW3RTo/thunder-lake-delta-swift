@@ -7727,3 +7727,156 @@ button:not([data-pad]):active {
     animation: none !important;
   }
 }
+
+
+/* === Cosmetics / Style FX Shop (cosmetics-fx) === */
+#categories {
+  grid-template-columns: repeat(6, 1fr);
+}
+#cosmeticsShop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 0.25em 0.35em 1.2em;
+}
+#cosmeticsShop[hidden] {
+  display: none;
+}
+#cosmeticsShop * {
+  touch-action: pan-y;
+}
+#cosmeticsSummary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55em;
+  flex: none;
+}
+#cosmeticsSummary > div {
+  background: rgba(14, 5, 9, 0.86);
+  border: 1px solid rgba(255, 195, 180, 0.28);
+  border-radius: 0.4em;
+  padding: 0.5em 0.7em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18em;
+}
+#cosmeticsSummary small {
+  font: 700 0.68em/1 BarlowB, sans-serif;
+  letter-spacing: 0.14em;
+  color: #cfaba2;
+}
+#cosmeticsSummary b {
+  font: 700 0.95em/1.1 BarlowB, sans-serif;
+  color: #fff3eb;
+  letter-spacing: 0.04em;
+}
+.cosmSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+}
+.cosmHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 88, 68, 0.32);
+  padding-bottom: 0.28em;
+}
+.cosmHead b {
+  font: 700 1.05em/1 BarlowB, sans-serif;
+  letter-spacing: 0.12em;
+  color: #fff4ec;
+}
+.cosmHead span {
+  font: 600 0.72em/1 BarlowB, sans-serif;
+  letter-spacing: 0.1em;
+  color: #d7a69b;
+}
+.cosmGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65em;
+}
+.cosmCard {
+  background: linear-gradient(180deg, rgba(24, 9, 13, 0.92), rgba(10, 4, 7, 0.96));
+  border: 1px solid rgba(255, 195, 180, 0.25);
+  border-radius: 0.48em;
+  padding: 0.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  transition: transform 0.18s cubic-bezier(0.16, 1.2, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.cosmCard.equipped {
+  border-color: var(--tone, #ff4430);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tone, #ff4430) 45%, transparent);
+}
+.cosmCard.locked {
+  opacity: 0.78;
+}
+.cosmCard canvas {
+  width: 100%;
+  aspect-ratio: 180 / 96;
+  border-radius: 0.32em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #090306;
+  display: block;
+}
+.cosmInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18em;
+  flex: 1;
+}
+.cosmInfo b {
+  font: 700 0.88em/1.1 BarlowB, sans-serif;
+  letter-spacing: 0.06em;
+  color: #fff5ef;
+}
+.cosmInfo small {
+  font: 500 0.7em/1.25 BarlowB, sans-serif;
+  color: #cdb0aa;
+}
+.cosmBtn {
+  width: 100%;
+  padding: 0.46em 0.5em;
+  border-radius: 0.32em;
+  border: 1px solid rgba(255, 188, 168, 0.55);
+  background: linear-gradient(180deg, #ff3a28, #b80a0c);
+  color: #fff8f2;
+  font: 700 0.78em/1 BarlowB, sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.cosmCard.equipped .cosmBtn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--tone, #ff4430);
+  color: #ffe8c8;
+}
+.cosmBtn:disabled:not(.cosmCard.equipped .cosmBtn) {
+  opacity: 0.48;
+  cursor: default;
+}
+@media (hover: hover) {
+  .cosmCard:hover {
+    transform: translate3d(0, -3px, 0) scale(1.015);
+    border-color: var(--tone, #ff543c);
+    box-shadow: 0 6px 18px rgba(255, 38, 26, 0.28);
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #categories {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2cqw;
+  }
+  .cosmGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2cqw;
+  }
+}

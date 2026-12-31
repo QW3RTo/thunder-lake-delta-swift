@@ -156,7 +156,7 @@ function z0(t,e,n){
     let v=Sn(g,h.detail?h:void 0);
     if((g.closest("#products,#crate,#boothParts")||h.detail===0)&&k(v),d=v,setTimeout(()=>{
       d===v&&(d=null)
-    },90),g.id==="shopAction"&&ot("display").dataset.state==="ready"||g.matches(W0)||g.classList.contains("boothBuy")){
+    },90),g.id==="shopAction"&&ot("display").dataset.state==="ready"||g.matches(W0)||g.classList.contains("boothBuy")||g.classList.contains("cosmBtn")){
       let $=Sn(g),C=ot("credits").textContent,E=c;
       requestAnimationFrame(()=>{
         c===E&&ot("credits").textContent!==C&&k($,!0)
@@ -166,6 +166,10 @@ function z0(t,e,n){
     if(g.closest("#categories")){
       requestAnimationFrame(()=>{
         syncCatBar();
+        if(g.dataset.category==="cosmetics"&&!i()){
+          let cards=ot("cosmeticsShop")?.querySelectorAll(".cosmCard")||[];
+          cards.forEach((card,idx)=>m(card,[{transform:"translateY(10px) scale(.97)",opacity:.88},{transform:"translateY(0) scale(1)",opacity:1}],180,Math.min(idx*18,90),$over));
+        }
         if(g.dataset.category==="booth"&&!i()){
           let cards=ot("boothParts")?.querySelectorAll(".boothPart")||[];
           cards.forEach((card,idx)=>m(card,[{transform:"translateY(12px) scale(.97)",opacity:.25},{transform:"translateY(0) scale(1)",opacity:1}],210,Math.min(idx*26,110),$over));
