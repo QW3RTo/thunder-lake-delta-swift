@@ -7498,3 +7498,232 @@ input[role='switch'] {
     opacity: 0.82;
   }
 }
+
+
+/* === Menu Transitions & Lively PS2 Red-Neon Menu Motion (menu-motion) === */
+
+/* 1. Forward / Back screen entrance glitch-slice feel */
+#stage[data-entering][data-dir="fwd"] > .screen:not([hidden]) {
+  animation: mmEnterFwd 0.3s cubic-bezier(0.16, 1.08, 0.3, 1);
+}
+#stage[data-entering][data-dir="back"] > .screen:not([hidden]) {
+  animation: mmEnterBack 0.3s cubic-bezier(0.16, 1.08, 0.3, 1);
+}
+@keyframes mmEnterFwd {
+  0% { opacity: 0.45; transform: translate3d(18px, 0, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes mmEnterBack {
+  0% { opacity: 0.45; transform: translate3d(-18px, 0, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* 2. Primary button slow-beat neon pulse + diagonal shine sweep */
+#menuPlay,
+#go,
+#shopAction,
+#claim,
+#playBoard,
+#resume,
+#replay,
+#settingsDone,
+#calSave,
+#clubAction {
+  position: relative;
+  overflow: hidden;
+  animation: mmBtnBeat 2.8s ease-in-out infinite;
+}
+#menuPlay::after,
+#go::after,
+#shopAction::after,
+#claim::after,
+#playBoard::after,
+#resume::after,
+#replay::after,
+#clubAction::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45%;
+  width: 36%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 245, 238, 0.28) 50%, transparent 100%);
+  transform: skewX(-22deg) translate3d(-120%, 0, 0);
+  animation: mmShineSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+@keyframes mmBtnBeat {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 34, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+  50% { box-shadow: 0 0 24px rgba(255, 58, 36, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.34); }
+}
+@keyframes mmShineSweep {
+  0%, 62% { transform: skewX(-22deg) translate3d(-140%, 0, 0); opacity: 0; }
+  70% { opacity: 0.95; }
+  100% { transform: skewX(-22deg) translate3d(520%, 0, 0); opacity: 0; }
+}
+
+/* 3. Title logo neon glow & subtle PS2 club flicker */
+#stage[data-screen="menu"] #emblem {
+  animation: mmLogoGlow 4.6s ease-in-out infinite;
+}
+@keyframes mmLogoGlow {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 30, 22, 0.55)); opacity: 1; }
+  48% { filter: drop-shadow(0 0 20px rgba(255, 62, 42, 0.85)); opacity: 1; }
+  50% { filter: drop-shadow(0 0 8px rgba(255, 24, 18, 0.45)); opacity: 0.92; }
+  52% { filter: drop-shadow(0 0 22px rgba(255, 84, 52, 0.9)); opacity: 1; }
+}
+
+/* 4. Gentle staggered icon bobbing on menu buttons & wallet */
+#choices .slice .icon,
+#wallet .money .icon {
+  animation: mmIconBob 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+#openLibrary .icon { animation-delay: 0.35s; }
+#openStore .icon { animation-delay: 0.7s; }
+#openRanks .icon { animation-delay: 1.05s; }
+#gemButton .icon { animation-delay: 0.55s; }
+@keyframes mmIconBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2.5px, 0); }
+}
+
+/* 5. Menu background pointer parallax (GPU-only translate3d) */
+#menu .poster {
+  transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0);
+  transition: transform 0.28s ease-out;
+  will-change: transform;
+}
+#menu .live-fx {
+  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 6px), 0);
+  transition: transform 0.32s ease-out;
+}
+
+/* 6. Selected track crate glow & spin pulse */
+#crate button[aria-pressed="true"],
+#crate button.selected {
+  animation: mmCratePulse 2.4s ease-in-out infinite;
+}
+@keyframes mmCratePulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 42, 28, 0.55)); }
+  50% { filter: drop-shadow(0 0 18px rgba(255, 96, 52, 0.9)); }
+}
+
+/* 7. Card hover / press tilt & neon glow (store, booth, tracks, clubs, daily) */
+#products button,
+.boothPart,
+.clubCard,
+.rewardDay {
+  transition: transform 0.18s cubic-bezier(0.16, 1.2, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+@media (hover: hover) {
+  #products button:hover,
+  .boothPart:hover,
+  .clubCard:hover,
+  .rewardDay:hover {
+    transform: translate3d(0, -3px, 0) scale(1.015);
+    box-shadow: 0 6px 20px rgba(255, 36, 24, 0.34), 0 0 0 1px rgba(255, 168, 148, 0.5);
+  }
+}
+
+/* 8. Universal tactile button press squash (works with touch & keyboard) */
+button:not([data-pad]) {
+  transition: transform 0.14s cubic-bezier(0.16, 1.25, 0.3, 1), filter 0.14s ease;
+}
+button:not([data-pad])[data-down],
+button:not([data-pad]):active {
+  transform: scale(0.955);
+  filter: brightness(1.12);
+}
+
+/* 9. Sliding neon underline for store #categories */
+#categories {
+  position: relative;
+}
+#categories .tabGlide {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff3222, #ffd890, #ff3222);
+  box-shadow: 0 0 10px rgba(255, 58, 36, 0.9), 0 0 18px rgba(255, 178, 86, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1.22, 0.3, 1), width 0.26s cubic-bezier(0.16, 1.22, 0.3, 1), opacity 0.18s ease;
+  will-change: transform, width;
+}
+
+/* 10. Springy toggles, faders & toast notification pop */
+#settings input[type="checkbox"],
+#settings input[role="switch"] {
+  transition: transform 0.18s cubic-bezier(0.16, 1.4, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+#settings input[type="checkbox"]:active,
+#settings input[role="switch"]:active {
+  transform: scale(0.9);
+}
+#settings input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  box-shadow: 0 0 12px rgba(255, 68, 42, 0.85);
+}
+#toast:not([hidden]) {
+  animation: mmToastPop 0.26s cubic-bezier(0.16, 1.28, 0.3, 1);
+}
+@keyframes mmToastPop {
+  0% { opacity: 0; transform: translate3d(-50%, 14px, 0) scale(0.9); }
+  100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+
+/* 11. Strict Reduced Motion & Light Flashes Off guards */
+#stage[data-reduce] #menuPlay,
+#stage[data-reduce] #go,
+#stage[data-reduce] #shopAction,
+#stage[data-reduce] #claim,
+#stage[data-reduce] #playBoard,
+#stage[data-reduce] #resume,
+#stage[data-reduce] #replay,
+#stage[data-reduce] #settingsDone,
+#stage[data-reduce] #calSave,
+#stage[data-reduce] #clubAction,
+#stage[data-reduce] #menuPlay::after,
+#stage[data-reduce] #go::after,
+#stage[data-reduce] #shopAction::after,
+#stage[data-reduce] #claim::after,
+#stage[data-reduce] #playBoard::after,
+#stage[data-reduce] #resume::after,
+#stage[data-reduce] #replay::after,
+#stage[data-reduce] #clubAction::after,
+#stage[data-reduce] #emblem,
+#stage[data-reduce] #choices .slice .icon,
+#stage[data-reduce] #wallet .money .icon,
+#stage[data-reduce] #crate button[aria-pressed="true"],
+#stage[data-reduce] #crate button.selected,
+#stage[data-reduce] > .screen {
+  animation: none !important;
+}
+#stage[data-reduce] #menu .poster,
+#stage[data-reduce] #menu .live-fx {
+  transform: none !important;
+}
+#stage[data-reduce] #categories .tabGlide {
+  transition: none !important;
+}
+#stage[data-no-flash] #menuPlay::after,
+#stage[data-no-flash] #go::after,
+#stage[data-no-flash] #shopAction::after,
+#stage[data-no-flash] #claim::after,
+#stage[data-no-flash] #playBoard::after,
+#stage[data-no-flash] #resume::after,
+#stage[data-no-flash] #replay::after,
+#stage[data-no-flash] #clubAction::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #menuPlay, #go, #shopAction, #claim, #playBoard, #resume, #replay, #settingsDone, #calSave, #clubAction,
+  #menuPlay::after, #go::after, #shopAction::after, #claim::after, #playBoard::after, #resume::after, #replay::after, #clubAction::after,
+  #emblem, #choices .slice .icon, #wallet .money .icon, #crate button[aria-pressed="true"], #crate button.selected {
+    animation: none !important;
+  }
+}

@@ -172,6 +172,14 @@
     message.textContent = "";
     draw();
     picker.hidden = false;
+    const reduce = document.getElementById("stage")?.hasAttribute("data-reduce");
+    if (!reduce && picker.animate) {
+      const sheet = picker.querySelector(".clubSheet");
+      if (sheet) sheet.animate([{ transform: "translateY(18px) scale(.94)", opacity: 0 }, { transform: "translateY(0) scale(1)", opacity: 1 }], { duration: 290, easing: "cubic-bezier(.16,1.18,.28,1)" });
+      picker.querySelectorAll(".clubCard").forEach((card, idx) => {
+        card.animate([{ transform: "translateY(14px) scale(.95)", opacity: 0 }, { transform: "translateY(0) scale(1)", opacity: 1 }], { duration: 270, delay: Math.min(idx * 42, 210), easing: "cubic-bezier(.16,1.18,.28,1)", fill: "backwards" });
+      });
+    }
     picker.querySelector(".clubCard")?.focus();
   }
 
