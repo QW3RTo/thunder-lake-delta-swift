@@ -48,45 +48,84 @@ function Lt(t,e,n){
 }
 function wa(t,e){
   let{w:n,h:s,at:a,y:o,start:i,padHeight:r}=e,l=e.padTop+r*.3,c=(l-i)/e.range,f=Ft(.9,Pt(n,s)*.0023);
-  t.save(),Ve(t,e,0,z,0,c),t.fillStyle=le(t,i,l,[0,"#0502049e"],[.2,"#0e040688"],[.64,"#0d030568"],[1,"#08020496"]),t.fill(),t.clip();
+  t.save(),Ve(t,e,0,z,0,c);
+  // Almost-transparent glassy obsidian highway surface
+  t.fillStyle=le(t,i,l,[0,"#08020520"],[.25,"#1204081a"],[.72,"#0d030622"],[1,"#09020534"]);
+  t.fill(),t.clip();
+  // Subtle glassy specular sheen across the surface
+  let glass=t.createLinearGradient(a(0,.2),i,a(z,.9),l);
+  glass.addColorStop(0,"rgba(255,215,205,0.03)");
+  glass.addColorStop(.32,"rgba(255,235,230,0.07)");
+  glass.addColorStop(.48,"rgba(255,200,190,0.015)");
+  glass.addColorStop(.78,"rgba(255,140,125,0.05)");
+  glass.addColorStop(1,"rgba(255,60,48,0.04)");
+  t.fillStyle=glass,t.fillRect(0,i,n,l-i);
   for(let p=0;p<z;p++){
     let S=p+.5;
-    t.save(),t.globalCompositeOperation="screen",re(t,a(S,1),o(1,S),e.width*.138,e.range*.92,"#c5151624"),t.restore();
-    for(let b of[-1,1]){
-      let m=S+b*.42;
-      Ve(t,e,m,m+b*.08,0,c),t.fillStyle=le(t,i,l,[0,"#18040700"],[.35,"#0500036a"],[1,"#020002bd"]),t.fill()
-    }
-  }
-  let d=jn(130);
-  for(let p=0;p<n*5;p++){
-    let S=d(),b=d()*4;
-    t.fillStyle=d()>.56?"#ffb9ac11":"#0000004a",t.fillRect(a(b,S),o(S,b),.6+d(),d()*2)
+    t.save(),t.globalCompositeOperation="screen",re(t,a(S,1),o(1,S),e.width*.13,e.range*.78,"#c5151618"),t.restore();
   }
   t.restore();
-  let u=le(t,i,l,[0,"#ffb5a535"],[.3,"#ecaa9854"],[.7,"#ffcec1a8"],[.92,"#ffb4ad"],[1,"#ff857819"]);
-  for(let p=0;p<=z;p++)t.beginPath(),fn(t,e,p,0,c),Lt(t,"#190002dd",f*3.1),Lt(t,u,p===0||p===4?f*1.55:f);
+  // Delicate translucent lane dividers + crisp glowing red outer rails
+  let innerGrad=le(t,i,l,[0,"#ffb5a51a"],[.35,"#ecaa9830"],[.75,"#ffcec154"],[.94,"#ffb4ad66"],[1,"#ff857812"]);
+  let edgeGrad=le(t,i,l,[0,"#ff3a2844"],[.3,"#ff2a1e92"],[.75,"#ff5038cc"],[.94,"#ff9a88ee"],[1,"#ff281830"]);
+  for(let p=0;p<=z;p++){
+    let outer=p===0||p===z;
+    t.beginPath(),fn(t,e,p,0,c);
+    if(outer)Lt(t,"#ff160c55",f*3.8),Lt(t,edgeGrad,f*1.75);
+    else Lt(t,innerGrad,f*.92);
+  }
+  // Crisp glowing strike line
   t.save(),t.beginPath();
   for(let p=0;p<=48;p++)t.lineTo(a(p/12,1),o(1,p/12));
-  t.shadowBlur=r*.21,t.shadowColor="#ff0514",Lt(t,"#fa0006aa",r*.088),Lt(t,"#ff3029",r*.064),Lt(t,"#ffece0",Ft(1.35,r*.032)),t.restore()
+  t.shadowBlur=r*.22,t.shadowColor="#ff0514",Lt(t,"#fa0006aa",r*.085),Lt(t,"#ff3029",r*.058),Lt(t,"#ffece0",Ft(1.35,r*.028)),t.restore()
 }
 function _s(t,e,n,s,a,o,i,r){
   let l=e-s*.5,c=l+s,f=l+o-s*i/2,d=c+o+s*i/2,u=n+a;
   t.beginPath(),t.moveTo(l+r,n),t.lineTo(c-r,n),t.quadraticCurveTo(c,n,c+(d-c)*.15,n+r),t.lineTo(d-(d-c)*.15,u-r),t.quadraticCurveTo(d,u,d-r,u),t.lineTo(f+r,u),t.quadraticCurveTo(f,u,f-(f-l)*.15,u-r),t.lineTo(l+(f-l)*.15,n+r),t.quadraticCurveTo(l,n,l+r,n),t.closePath()
 }
-function Ws(t,e,n,s,a=0){
-  let o=e.padWidth/z,i=(n-1.5)/1.5,r=o*.18*i,l=o*.83,c=e.padHeight*.745,f=Pt(l*.08,c*.122),d=s??"#ff1012";
-  t.save(),t.translate(e.w/2+(n-1.5)*o,e.padTop-e.bow*.76*i*i),t.rotate(-i*.074);
+function Ws(t,e,n,s,a=0,depress=0){
+  let o=e.padWidth/z,i=(n-1.5)/1.5,r=o*.18*i,l=o*.84,c=e.padHeight*.74,f=Pt(l*.09,c*.14),d=s??"#ff181c";
+  let dy=depress*c*.13;
+  t.save(),t.translate(e.w/2+(n-1.5)*o,e.padTop-e.bow*.76*i*i+dy),t.rotate(-i*.074);
   let u=(b,m,y,x,k)=>{
     _s(t,-r/2,b,l+m,c,r,.11,f),t.fillStyle=y,t.fill(),x&&Lt(t,x,k)
-  },p=Ft(.8,Pt(l,c)*.027);
+  },p=Ft(.85,Pt(l,c)*.026);
   if(a){
-    t.globalAlpha=a,u(0,0,le(t,0,c,[0,d+"2a"],[1,d+"ed"]),"#ffd8b9",p*1.5),re(t,r/2,c,l*.66,c*.56,"#fff2e3"),t.restore();
+    t.globalAlpha=a;
+    u(0,0,le(t,0,c,[0,d+"38"],[.55,d+"88"],[1,d+"f0"]),"#ffe4cc",p*1.7);
+    re(t,r*.35,c*.55,l*.62,c*.52,"#fff4e8cc");
+    // Expanding glossy rim flash on press
+    t.globalCompositeOperation="lighter";
+    _s(t,-r/2,0,l+a*p*4,c+a*p*2,r,.11,f);
+    Lt(t,"#ffdfc8",p*1.2*a);
+    t.restore();
     return
   }
-  u(c*.28,3*p,"#080003","#1d0a0a",p),u(c*.245,2*p,"#190609","#513438",p*.57),t.shadowColor=d,t.shadowBlur=c*.27,u(c*.19,p,d,d,p*1.6),t.shadowBlur=0,u(c*.135,0,"#0d0105",d+"97",p*.68),u(c*.08,0,"#250305","#0b0103",p),u(0,0,le(t,0,c,[0,"#10090c"],[.42,"#200e10"],[.84,"#361015"],[1,"#481315"]),s??"#de362e",p),t.save(),t.clip(),re(t,0,c*.45,l*.72,c*.75,"#f8e1de28"),re(t,r/2,c,l*.65,c*.46,d+"89");
-  let S=jn(680+n);
-  for(let b=0;b<l*10;b++)t.fillStyle=S()<.4?"#ffe2ce1a":"#10000555",t.fillRect(l*(S()-.5),S()*c,S()*1.7,S()*1.9);
-  t.restore(),re(t,r/2,c*1.2,l*.56,c*.15,d+"ee"),ce(t,r/2-l*.41,c,r/2+l*.41,c,"#ffddd9ca",p*.76),ce(t,r/2-l*.36,c*1.183,r/2+l*.36,c*1.183,"#ffefddc9",p*.79),t.restore()
+  // Soft under-chassis shadow & neon red underglow (compresses on depress)
+  let lift=1-depress*.75;
+  u(c*.16*lift,2*p,"#050103cc",null,0);
+  t.shadowColor=d;t.shadowBlur=c*(.24+depress*.22);
+  u(c*.095*lift,p*.8,d+"28",d+"dd",p*1.35);
+  t.shadowBlur=0;
+  // Sleek flat obsidian glossy top plate
+  u(0,0,le(t,0,c,[0,"#1c1519"],[.28,"#110c10"],[.76,"#0b070a"],[1,"#160a0d"]),d+"d8",p*1.1);
+  t.save(),t.clip();
+  // Smooth diagonal glass specular reflection (zero grit noise)
+  let sheen=t.createLinearGradient(-l*.52,-c*.1,l*.42,c*.95);
+  sheen.addColorStop(0,"rgba(255,245,240,0.16)");
+  sheen.addColorStop(.26,"rgba(255,235,230,0.06)");
+  sheen.addColorStop(.48,"rgba(255,220,215,0.0)");
+  sheen.addColorStop(.78,"rgba(255,80,68,0.07)");
+  sheen.addColorStop(1,"rgba(255,48,38,0.18)");
+  t.fillStyle=sheen,t.fillRect(-l*.65,-c*.1,l*1.3,c*1.2);
+  // Crisp upper edge bevel highlight
+  ce(t,-r/2-l*.42,p*1.1,-r/2+l*.42,p*1.1,"rgba(255,242,236,0.34)",p*.75);
+  // Subtle lower red inner glow
+  re(t,r*.45,c*.96,l*.58,c*.36,d+"7a");
+  t.restore();
+  // Crisp glowing front edge lip
+  ce(t,r*.45-l*.42,c,r*.45+l*.42,c,"#ffcfc4bb",p*.82);
+  t.restore()
 }
 function js(t){
   let e=document.createElement("canvas").getContext("2d");
@@ -122,8 +161,10 @@ function Ja(t,e,n){
   }
   t.restore()
 }
-function Va(t,e,n,s,a,o,i,r,l,c){
+function Va(t,e,n,s,a,o,i,r,l,c,depress=null){
   let{at:f,padHeight:d}=e,u=e.padWidth/z;
+  // Draw sleek glossy pads with live physical depress
+  for(let p=0;p<z;p++)Ws(t,e,p,r,0,depress?depress[p]:0);
   if(n){
     let p=n.set.beat*(e.tall?3.85:4.15)/(H?.noteSpeed||1),S=b=>{
       let m=1+(s-b)/p;
@@ -137,24 +178,10 @@ function Va(t,e,n,s,a,o,i,r,l,c){
     }
   }
   for(let p=0;p<z;p++){
-    let S=n?.active[p],b=Ft(a[p],S?.92:o[p]?.45:0),m=f(p+.5,1),y=e.y(1,p+.5);
-    if(b>.003&&(t.save(),t.globalAlpha=b*(i?.5:1),n&&(c[p]||S)&&(re(t,m,y,u*.75,d*.45,r??"#ff271c"),ce(t,m-u*.31,y,m+u*.31,y,"#fff3ed",Ft(1.6,d*.046))),t.restore(),Ws(t,e,p,r,b)),!n)continue;
-    !i&&a[p]>.003&&c[p]&&Za(t,m,y,d,a[p],p);
+    let S=n?.active[p],b=Ft(a[p],S?.92:o[p]?.45:0),m=f(p+.5,1),y=e.y(1,p+.5),dp=depress?depress[p]:0;
+    if(b>.003&&(t.save(),t.globalAlpha=b*(i?.5:1),n&&(c[p]||S)&&(re(t,m,y,u*.78,d*.48,r??"#ff271c"),ce(t,m-u*.34,y,m+u*.34,y,"#fff3ed",Ft(1.7,d*.05))),t.restore(),Ws(t,e,p,r,b,dp)),!n)continue;
     let x=n.feedback;
     x&&!x.n&&x.side===p&&s-x.time<.21&&(t.save(),t.globalAlpha=R(1-(s-x.time)/.21),ce(t,m-u*.4,y,m+u*.4,y,"#fc2419",d*.065),t.restore())
-    if(x&&x.n===3&&x.side===p){
-      let age=R((s-x.time)/.34);
-      if(age>=0&&age<1){
-        t.save(),t.translate(m,y),t.globalCompositeOperation="lighter",t.globalAlpha=(1-age)*.9;
-        t.strokeStyle="#fff3d6",t.lineWidth=d*.018*(1-age+.22),t.beginPath(),t.arc(0,0,u*.12+u*.85*age,0,U0*2),t.stroke();
-        for(let ray=0;ray<12;ray++){
-          let angle=ray*U0*2/12,dist=u*.18+u*.42*age;
-          t.fillStyle=ray%3?"#ff281d":"#fff7dc",t.beginPath();
-          t.arc(Math.cos(angle)*dist,Math.sin(angle)*dist,d*.018*(1-age)+.8,0,U0*2),t.fill()
-        }
-        t.restore()
-      }
-    }
   }
 }
 function Qa(t,e,n,s,a,o,gpuReflect=!1){
@@ -189,6 +216,49 @@ function Qa(t,e,n,s,a,o,gpuReflect=!1){
     }
     t.restore()
   }
+  // Animated red energy ribbons & crackling arcs running along the highway outer edges
+  {
+    let reduce=!!H?.reduce,fl=H?H.flashes/100:1;
+    let bassE=Math.max(n.kick||0,n.bass||0,n.audio.low*.75,y);
+    let ePow=R(.55+.35*n.heat+.35*bassE*(fl>0?1:.35)+.22*w)*(1-.7*n.dim);
+    let tm=reduce?n.time*1.4:n.time*7.2;
+    let segs=o?16:26;
+    for(let rail of[0,z]){
+      let side=rail?1:-1;
+      // Wide fiery red energy aura hugging the rail
+      t.beginPath();
+      for(let s0=0;s0<=segs;s0++){
+        let u0=s0/segs,px=f(rail,u0),py=d(u0,rail);
+        let jAmp=reduce?0:(2.2+u0*12.5*(.55+bassE*.95));
+        let jit=reduce?0:(Math.sin(u0*20-tm*2.2+rail*1.7)*.55+Math.sin(u0*39-tm*3.6+side*2.3)*.45)*jAmp;
+        if(s0===0)t.moveTo(px+jit+side*u0*3,py);else t.lineTo(px+jit+side*u0*3,py);
+      }
+      t.globalAlpha=R(ePow*.78);
+      Lt(t,"#ff1208",h*(5.8+bassE*3.5));
+      t.globalAlpha=R(ePow*.95);
+      Lt(t,"#ff4d2e",h*(2.1+bassE*1.2));
+      // Secondary jagged lightning energy tendril
+      if(!reduce&&fl>0){
+        t.beginPath();
+        for(let s0=0;s0<=segs;s0++){
+          let u0=s0/segs,px=f(rail,u0),py=d(u0,rail);
+          let jAmp=(2+u0*16*(.45+bassE*1.05))*fl;
+          let jit=(Math.sin(u0*29-tm*4.1+side*3.1)*.52+Math.cos(u0*53-tm*5.4+rail)*.48)*jAmp;
+          if(s0===0)t.moveTo(px+jit+side*u0*5,py);else t.lineTo(px+jit+side*u0*5,py);
+        }
+        t.globalAlpha=R(ePow*.88*fl);
+        Lt(t,"#ffebd8",h*1.15);
+      }
+      // Travelling energy surge pulses along the edge synced to the beat
+      for(let p0=0;p0<3;p0++){
+        let pos=(n.b*.55+p0/3+rail*.12)%1;
+        let px=f(rail,pos),py=d(pos,rail),sz=u*(.30+.62*pos);
+        U(t,p,px+side*sz*.15,py,sz*.75,sz*1.05,R(ePow*(.58+.35*bassE)));
+        U(t,S,px,py,sz*.34,sz*.26,R(ePow*.82));
+      }
+    }
+    t.globalAlpha=1;
+  }
   let K=2+1.89*b;
   if(U(t,S,f(K,1),d(1,K),e.width*.32,u*.036,R(.41*T+.79*w)),n.impact>.02||y>.15)for(let B of[-1,1]){
     let $=i*(.5+.49*B);
@@ -196,6 +266,430 @@ function Qa(t,e,n,s,a,o,gpuReflect=!1){
   }
   t.restore()
 }
+
+class HitFX{
+  constructor(){
+    this.shards=Array.from({length:72},()=>({a:0,x:0,y:0,vx:0,vy:0,rot:0,vr:0,s:0,t:0,life:1,q:2,k:0}));
+    this.sparks=Array.from({length:96},()=>({a:0,x:0,y:0,vx:0,vy:0,t:0,life:1,q:2}));
+    this.ripples=Array.from({length:16},()=>({a:0,x:0,y:0,rx:0,ry:0,t:0,life:1,q:0,col:"#ff281d"}));
+    this.depress=[0,0,0,0];
+    this.depVel=[0,0,0,0];
+    this.si=0;this.pi=0;this.ri=0;this.rng=0x51a77e1;
+  }
+  rand(){this.rng=(Math.imul(this.rng,1664525)+1013904223)>>>0;return this.rng/4294967296;}
+  reset(){
+    for(let o of this.shards)o.a=0;
+    for(let o of this.sparks)o.a=0;
+    for(let o of this.ripples)o.a=0;
+    this.depress.fill(0);this.depVel.fill(0);
+  }
+  press(side,p,accent,hitFlash,reduce){
+    if(side<0||side>=z)return;
+    this.depress[side]=1;
+    this.depVel[side]=0;
+    if(!p||hitFlash===0)return;
+    let pw=p.padWidth/z,x=p.w/2+(side-1.5)*pw,i=(side-1.5)/1.5,y=p.padTop-p.bow*.76*i*i+p.padHeight*.38;
+    let r=this.ripples[this.ri++%this.ripples.length];
+    r.a=1;r.x=x;r.y=y;r.rx=pw*.22;r.ry=p.padHeight*.2;r.t=0;r.life=reduce?.2:.28;r.q=0;r.col=accent||"#ff2c20";
+  }
+  shatter(side,quality,p,accent,hitFlash,reduce){
+    if(!p||side<0||side>=z||hitFlash===0)return;
+    let x=p.at(side+.5,1),y=p.y(1,side+.5),pw=p.padWidth/z,ph=p.padHeight;
+    let scale=hitFlash===1?.55:1;
+    // Impact shockwave ripple(s)
+    let rCount=quality===3&&!reduce?2:1;
+    for(let k=0;k<rCount;k++){
+      let r=this.ripples[this.ri++%this.ripples.length];
+      r.a=1;r.x=x;r.y=y;r.rx=pw*(.16+k*.08);r.ry=ph*(.14+k*.06);
+      r.t=0;r.life=(quality===3?.38:.28)+k*.08;r.q=quality;r.col=accent||"#ff281d";
+    }
+    if(reduce)return;
+    // Angular glass/obsidian & glowing-red note shards
+    let sCount=Math.round((quality===3?15:quality===2?9:5)*scale);
+    for(let i=0;i<sCount;i++){
+      let o=this.shards[this.si++%this.shards.length];
+      let spread=(this.rand()-.5)*2.5;
+      let spd=ph*(2.1+this.rand()*3.4)*(quality===3?1.25:quality===2?1:.75);
+      o.a=1;o.x=x+(this.rand()-.5)*pw*.46;o.y=y+(this.rand()-.5)*ph*.14;
+      o.vx=Math.sin(spread)*spd*(.7+this.rand()*.5);
+      o.vy=-Math.abs(Math.cos(spread))*spd*(.85+this.rand()*.55)-ph*.9;
+      o.rot=this.rand()*U0*2;o.vr=(this.rand()-.5)*16;
+      o.s=Pt(pw,ph)*(.11+this.rand()*.13)*(quality===3?1.18:.92);
+      o.t=0;o.life=.32+this.rand()*.24;o.q=quality;o.k=i%3;
+    }
+    // High-energy bright sparks
+    let pCount=Math.round((quality===3?18:quality===2?11:6)*scale);
+    for(let i=0;i<pCount;i++){
+      let o=this.sparks[this.pi++%this.sparks.length];
+      let ang=-U0*.5+(this.rand()-.5)*2.7;
+      let spd=ph*(2.8+this.rand()*4.8)*(quality===3?1.2:.88);
+      o.a=1;o.x=x+(this.rand()-.5)*pw*.42;o.y=y;
+      o.vx=Math.cos(ang)*spd;o.vy=Math.sin(ang)*spd;
+      o.t=0;o.life=.24+this.rand()*.22;o.q=quality;
+    }
+  }
+  updateDepress(dt,held){
+    for(let i=0;i<z;i++){
+      let target=held&&held[i]?.88:0;
+      let f=(target-this.depress[i])*210-this.depVel[i]*20;
+      this.depVel[i]+=f*dt;
+      this.depress[i]+=this.depVel[i]*dt;
+      if(this.depress[i]<0&&!target){this.depress[i]=0;this.depVel[i]=0;}
+      if(this.depress[i]>1.15)this.depress[i]=1.15;
+    }
+  }
+  draw(t,p,dt,reduce){
+    let pw=p.padWidth/z,ph=p.padHeight,grav=ph*11.5;
+    t.save();
+    // 1. Expanding impact ripples
+    t.globalCompositeOperation="lighter";
+    for(let r of this.ripples){
+      if(!r.a)continue;
+      r.t+=dt;
+      if(r.t>=r.life){r.a=0;continue;}
+      let u=r.t/r.life,inv=1-u;
+      let rx=r.rx+pw*(r.q===3?.75:r.q>=1?.52:.38)*u;
+      let ry=r.ry+ph*(r.q===3?.55:r.q>=1?.38:.28)*u;
+      t.globalAlpha=inv*inv*(r.q===3?.92:.68);
+      t.strokeStyle=r.q===3?"#fff4d6":r.q===2?"#ff9878":r.col;
+      t.lineWidth=Ft(1.2,ph*.038*inv);
+      t.beginPath(),t.ellipse(r.x,r.y,rx,ry,0,0,U0*2),t.stroke();
+      if(r.q>=2&&u<.4){
+        re(t,r.x,r.y,rx*.85,ry*.85,r.q===3?"#fff2d088":"#ff482866");
+      }
+    }
+    t.restore();
+    if(reduce)return;
+    // 2. Rotating shatter shards (dark obsidian core + glowing hot red/white bevel)
+    t.save();
+    for(let o of this.shards){
+      if(!o.a)continue;
+      o.t+=dt;
+      if(o.t>=o.life){o.a=0;continue;}
+      o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=grav*dt;o.rot+=o.vr*dt;
+      let inv=1-o.t/o.life,sz=o.s*(.55+.45*inv);
+      t.save(),t.translate(o.x,o.y),t.rotate(o.rot),t.globalAlpha=R(inv*1.25);
+      t.beginPath();
+      if(o.k===0){t.moveTo(-sz,-sz*.45);t.lineTo(sz*.9,-sz*.25);t.lineTo(sz*.15,sz*.85);}
+      else if(o.k===1){t.moveTo(-sz*.8,-sz*.5);t.lineTo(sz*.75,-sz*.3);t.lineTo(sz*.55,sz*.65);t.lineTo(-sz*.55,sz*.45);}
+      else{t.moveTo(0,-sz);t.lineTo(sz*.7,sz*.55);t.lineTo(-sz*.65,sz*.35);}
+      t.closePath();
+      t.fillStyle=o.q===3&&o.k===2?"#ff3824":"#190a0e";
+      t.fill();
+      t.strokeStyle=o.q===3?"#fff2d8":o.q===2?"#ff7e5c":"#ff3b28";
+      t.lineWidth=Ft(1.1,sz*.13);
+      t.stroke();
+      t.restore();
+    }
+    // 3. Streaking hot sparks
+    t.globalCompositeOperation="lighter";
+    for(let o of this.sparks){
+      if(!o.a)continue;
+      o.t+=dt;
+      if(o.t>=o.life){o.a=0;continue;}
+      let px=o.x,py=o.y;
+      o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=grav*.85*dt;
+      let inv=1-o.t/o.life;
+      t.globalAlpha=inv*.95;
+      t.strokeStyle=o.q===3?"#fff7d8":o.q===2?"#ffb266":"#ff4c2e";
+      t.lineWidth=Ft(1.1,ph*.024*inv);
+      t.beginPath(),t.moveTo(px-o.vx*.018,py-o.vy*.018),t.lineTo(o.x,o.y),t.stroke();
+    }
+    t.restore();
+  }
+}
+
+class StageFX{
+  constructor(){
+    // 1. Speaker springs + 32 pre-allocated bouncing particles (16 per speaker)
+    this.spk=[{y:0,vy:0,pump:0},{y:0,vy:0,pump:0}];
+    this.spkParts=Array.from({length:32},(_,i)=>({
+      side:i<16?0:1,ang:(i%16)/16*U0*2,dist:0,v:0,phase:i*.73,kind:i%3,sz:1.5+(i%4)*.75
+    }));
+    // 3. Potted plants (left & right) with hop physics
+    this.pots=[{y:0,vy:0,rot:0,squash:0,cd:0,dust:0},{y:0,vy:0,rot:0,squash:0,cd:0,dust:0}];
+    this.lastBass=0;this.potTurn=0;
+    // 4. Crowd phone camera flashes (4 slots, strictly < 3/sec)
+    this.flashes=Array.from({length:4},()=>({a:0,x:0,y:0,t:0,life:.24,sz:1}));
+    this.flashTimer=1.2;this.fi=0;this.rng=0x2026f1a5;
+  }
+  rand(){this.rng=(Math.imul(this.rng,1664525)+1013904223)>>>0;return this.rng/4294967296;}
+  reset(){
+    for(let s of this.spk){s.y=0;s.vy=0;s.pump=0;}
+    for(let p of this.spkParts){p.dist=0;p.v=0;}
+    for(let pt of this.pots){pt.y=0;pt.vy=0;pt.rot=0;pt.squash=0;pt.cd=0;pt.dust=0;}
+    for(let f of this.flashes)f.a=0;
+    this.lastBass=0;this.flashTimer=1.1;
+  }
+  draw(t,p,dt,show,reduce,flashesOpt){
+    if(!show)return;
+    let{w,h,tall}=p;
+    let d=show.director||{power:.3,kick:0};
+    let bass=R(Math.max(show.kick||0,show.bass||0,(show.audio?.low||0)*.88,show.audio?.punch||0,d.kick||0));
+    let bassRise=bass-this.lastBass;
+    this.lastBass=bass;
+    let beatSin=Math.sin(show.b*U0*2);
+    let beatPulse=Math.pow(Math.max(0,Math.cos(show.b*U0)),2);
+    let motion=reduce?.18:1;
+
+    // --- 4. Occasional crowd phone camera flashes (respects Light flashes Off, < 3/sec) ---
+    if(flashesOpt>0){
+      this.flashTimer-=dt*(1+.45*show.heat);
+      if(this.flashTimer<=0){
+        // Space flashes 0.9s..2.5s apart so always well below 3/sec
+        this.flashTimer=.95+this.rand()*1.6;
+        let fl=this.flashes[this.fi++%this.flashes.length];
+        // Pick left or right crowd band, avoiding center combo text
+        let left=this.rand()<.5;
+        fl.x=w*(left?.14+this.rand()*.24:.62+this.rand()*.24);
+        fl.y=h*(tall?.35+this.rand()*.13:.33+this.rand()*.14);
+        fl.t=0;fl.life=.19+this.rand()*.09;fl.sz=Pt(w,h)*(.022+this.rand()*.016);fl.a=1;
+      }
+      t.save();
+      t.globalCompositeOperation="lighter";
+      for(let fl of this.flashes){
+        if(!fl.a)continue;
+        fl.t+=dt;
+        if(fl.t>=fl.life){fl.a=0;continue;}
+        let u=fl.t/fl.life;
+        let env=(u<.16?u/.16:Math.pow(1-(u-.16)/.84,2.1))*flashesOpt;
+        let rad=fl.sz*(.65+.85*u);
+        // Soft white camera bloom
+        let g=t.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,rad*2.2);
+        g.addColorStop(0,"rgba(255,255,255,"+(env*.95).toFixed(3)+")");
+        g.addColorStop(.28,"rgba(235,245,255,"+(env*.52).toFixed(3)+")");
+        g.addColorStop(1,"rgba(180,210,255,0)");
+        t.fillStyle=g;
+        t.fillRect(fl.x-rad*2.2,fl.y-rad*2.2,rad*4.4,rad*4.4);
+        // Crisp 4-point lens flare cross
+        t.globalAlpha=R(env*.92);
+        t.strokeStyle="#ffffff";
+        t.lineWidth=Ft(1.1,rad*.09);
+        t.beginPath();
+        t.moveTo(fl.x-rad*1.45,fl.y);t.lineTo(fl.x+rad*1.45,fl.y);
+        t.moveTo(fl.x,fl.y-rad*1.45);t.lineTo(fl.x,fl.y+rad*1.45);
+        t.stroke();
+      }
+      t.restore();
+    }
+
+    // --- 1. Music-reactive speakers on both screen edges ---
+    let spkW=w*(tall?.15:.095),spkH=h*(tall?.19:.23);
+    for(let sIdx=0;sIdx<2;sIdx++){
+      let side=sIdx===0?-1:1;
+      let st=this.spk[sIdx];
+      let targetPump=R(bass*.95+beatPulse*.28);
+      st.pump+=(targetPump-st.pump)*Math.min(1,dt*22);
+      // Bass hit triggers visible speaker jump!
+      if(!reduce&&bass>.44&&bassRise>.12&&Math.abs(st.y)<4){
+        st.vy=-(110+bass*135)*Pt(w,h)/520;
+      }
+      st.vy+=980*dt;
+      st.y+=st.vy*dt;
+      if(st.y>0){st.y=0;st.vy=0;}
+      let sx=sIdx===0?spkW*.36:w-spkW*.36;
+      let sy=h*(tall?.50:.515)+st.y*motion;
+      let tilt=side*(-.07-st.pump*.07*motion);
+      let sc=1+st.pump*.095*motion;
+
+      t.save();
+      t.translate(sx,sy);
+      t.rotate(tilt);
+      t.scale(sc,sc);
+      // Stylized PS2 speaker cabinet rim & acoustic glow
+      let cw=spkW*.86,ch=spkH*.92;
+      t.fillStyle="rgba(16,6,8,0.68)";
+      t.strokeStyle="rgba(255,66,44,"+(.28+.5*st.pump).toFixed(2)+")";
+      t.lineWidth=Ft(1.2,cw*.035);
+      t.beginPath();t.roundRect(-cw*.5,-ch*.5,cw,ch,cw*.08);t.fill();t.stroke();
+      // Upper tweeter + lower woofer cones pumping to the beat
+      for(let cIdx=0;cIdx<2;cIdx++){
+        let cy=cIdx===0?-ch*.23:ch*.17;
+        let cr=cw*(cIdx===0?.24:.38)*(1+st.pump*(cIdx===0?.14:.24)*motion);
+        // Dark surround
+        t.beginPath();t.arc(0,cy,cr*1.12,0,U0*2);
+        t.fillStyle="#0b0406";t.fill();
+        t.strokeStyle="rgba(255,90,62,"+(.35+.55*st.pump).toFixed(2)+")";
+        t.lineWidth=Ft(1.2,cr*.12);t.stroke();
+        // Cone gradient
+        let cg=t.createRadialGradient(-cr*.2,cy-cr*.2,cr*.1,0,cy,cr);
+        cg.addColorStop(0,"#4a2224");cg.addColorStop(.55,"#1a090c");cg.addColorStop(1,"#080305");
+        t.beginPath();t.arc(0,cy,cr,0,U0*2);t.fillStyle=cg;t.fill();
+        // Center dust cap with red rim reflection
+        t.beginPath();t.arc(0,cy,cr*.34*(1+st.pump*.18*motion),0,U0*2);
+        t.fillStyle="#240c10";t.fill();
+        t.strokeStyle="rgba(255,160,120,"+(.3+.6*st.pump).toFixed(2)+")";
+        t.lineWidth=Ft(1,cr*.07);t.stroke();
+      }
+      // Expanding acoustic shockwave ring on bass thump
+      if(st.pump>.25){
+        t.globalCompositeOperation="lighter";
+        let ringR=cw*(.38+st.pump*.68);
+        t.strokeStyle="rgba(255,72,44,"+(st.pump*.55).toFixed(3)+")";
+        t.lineWidth=Ft(1.2,cw*.04*st.pump);
+        t.beginPath();t.arc(0,ch*.17,ringR,0,U0*2);t.stroke();
+      }
+      t.restore();
+
+      // Bouncing elements shooting out of and pulling back into the speaker cone
+      let coneX=sx-side*spkW*.1,coneY=sy+spkH*.14;
+      let maxD=spkW*(tall?1.35:1.55);
+      t.save();
+      t.globalCompositeOperation="lighter";
+      for(let k=sIdx*16;k<sIdx*16+16;k++){
+        let pt=this.spkParts[k];
+        // On bass/kick hits, kick particles outward; between beats, elastic pull draws them back into the cone!
+        let targetD=(.12+st.pump*.85+(.18*Math.sin(show.b*U0*2+pt.phase)))*maxD*motion;
+        if(!reduce&&bass>.48&&bassRise>.1){
+          pt.v+=(110+160*((k*37%10)/10))*dt*24;
+        }
+        let acc=(targetD-pt.dist)*52-pt.v*9.5;
+        pt.v+=acc*dt;pt.dist+=pt.v*dt;
+        if(pt.dist<0){pt.dist=0;pt.v*=-.35;}
+        if(pt.dist>maxD*1.25){pt.dist=maxD*1.25;pt.v*=-.4;}
+        // Aim mostly inward toward the room from the edge speaker
+        let fanAng=(sIdx===0?0:U0)+(Math.sin(pt.phase+show.time*.9)*1.05);
+        let px=coneX+Math.cos(fanAng)*pt.dist;
+        let py=coneY+Math.sin(fanAng)*pt.dist*.72;
+        let alpha=R((.22+st.pump*.72)*(1-pt.dist/(maxD*1.35)));
+        if(alpha<.05)continue;
+        t.globalAlpha=alpha;
+        if(pt.kind===0){
+          t.fillStyle="#ffd8b4";
+          t.fillRect(px-pt.sz*.5,py-pt.sz*.5,pt.sz,pt.sz);
+        }else if(pt.kind===1){
+          t.fillStyle="#ff3b22";
+          t.beginPath();t.arc(px,py,pt.sz*.7,0,U0*2);t.fill();
+        }else{
+          // Small acoustic arc/ring fragment
+          t.strokeStyle="#ff8460";
+          t.lineWidth=1.2;
+          t.beginPath();t.arc(px,py,pt.sz*1.35,fanAng-.6,fanAng+.6);t.stroke();
+        }
+      }
+      t.restore();
+    }
+
+    // --- 3. Plants: vibrating wall ivy + dark club-lit potted plants that shake & hop on heavy bass ---
+    // 3a. Wall ivy clusters on the upper-left wall (marker 3) blended into the club's crimson-dark lighting
+    {
+      let vib=(beatSin*(2.5+bass*6.2)+Math.sin(show.time*31)*bass*3.5)*motion;
+      let ivyX=w*(tall?.022:.016),ivyY=h*(tall?.255:.28),ivyS=Pt(w,h)*(tall?.068:.058);
+      t.save();
+      // Dark climbing vine stem
+      t.strokeStyle="rgba(32,12,10,0.85)";t.lineWidth=Ft(1.5,ivyS*.09);
+      t.beginPath();t.moveTo(ivyX,ivyY-ivyS*.3);t.quadraticCurveTo(ivyX+ivyS*.3+vib*.5,ivyY+ivyS*1.1,ivyX+ivyS*.08+vib*.8,ivyY+ivyS*2.5);t.stroke();
+      for(let f=0;f<6;f++){
+        let fx=ivyX+ivyS*(.12+(f%2)*.22)+vib*(.12+f*.04);
+        let fy=ivyY+f*ivyS*.42;
+        let ang=.25+(f%2?.42:-.28)+(vib*.04)*(f%2?1:-1);
+        t.save();t.translate(fx,fy);t.rotate(ang);
+        let lg=t.createLinearGradient(0,0,ivyS*.75,0);
+        lg.addColorStop(0,"#141810");lg.addColorStop(.65,"#25301a");lg.addColorStop(1,"#5a1d14");
+        t.fillStyle=lg;
+        t.strokeStyle="rgba(255,68,42,"+(.22+.38*bass).toFixed(2)+")";
+        t.lineWidth=.9;
+        // Pointed ivy leaf silhouette
+        t.beginPath();
+        t.moveTo(0,0);
+        t.quadraticCurveTo(ivyS*.28,-ivyS*.24,ivyS*.72,0);
+        t.quadraticCurveTo(ivyS*.28,ivyS*.24,0,0);
+        t.fill();t.stroke();
+        t.restore();
+      }
+      t.restore();
+    }
+    // 3b. Two PS2 club-lit potted plants (left & right near speakers) — vibrate to beat & hop on heavy bass!
+    let potBaseY=h*(tall?.558:.568),potSize=Pt(w,h)*(tall?.088:.074);
+    if(!reduce&&bass>.50&&bassRise>.11){
+      let both=show.impact>.22||bass>.75;
+      for(let k=0;k<2;k++){
+        let pt=this.pots[k];
+        if((both||k===this.potTurn)&&pt.y>=0&&pt.cd<=0){
+          pt.vy=-(195+bass*175)*(potSize/36);
+          pt.cd=.26;
+          pt.dust=1;
+        }
+      }
+      this.potTurn=1-this.potTurn;
+    }
+    for(let k=0;k<2;k++){
+      let pt=this.pots[k];
+      pt.cd=Math.max(0,pt.cd-dt);
+      pt.dust=Math.max(0,pt.dust-dt*3.0);
+      if(!reduce){
+        let wasAir=pt.y<0;
+        pt.vy+=1120*(potSize/36)*dt;
+        pt.y+=pt.vy*dt;
+        if(pt.y>=0){
+          if(wasAir){pt.squash=.30;pt.dust=1;}
+          pt.y=0;pt.vy=0;
+        }
+        pt.squash+=(0-pt.squash)*Math.min(1,dt*14);
+        pt.rot=pt.y<0?(k===0?-1:1)*Math.min(.26,Math.abs(pt.y)/(potSize*2.4)):0;
+      }
+      let px=w*(k===0?(tall?.185:.135):(tall?.815:.865));
+      let py=potBaseY+pt.y;
+      let shakeX=(Math.sin(show.time*26+k*2.1)*bass*3.4+beatSin*1.7)*motion;
+      let leafVib=(Math.sin(show.b*U0*2+k*1.5)*.09+bass*.18*Math.sin(show.time*33+k))*motion;
+
+      // Ground shadow (shrinks when pot hops into the air)
+      let airFrac=R(Math.abs(pt.y)/(potSize*1.8));
+      t.save();
+      t.fillStyle="rgba(6,1,2,"+(.55*(1-airFrac*.65)).toFixed(2)+")";
+      t.beginPath();t.ellipse(px,potBaseY+potSize*.46,potSize*.56*(1-airFrac*.35),potSize*.14*(1-airFrac*.35),0,0,U0*2);t.fill();
+      t.restore();
+
+      // Landing dust puff
+      if(pt.dust>.05&&!reduce){
+        t.save();t.globalAlpha=pt.dust*.5;t.fillStyle="#ffaa80";
+        for(let d0=-1;d0<=1;d0+=2){
+          t.beginPath();t.arc(px+d0*potSize*(.45+(1-pt.dust)*.52),potBaseY+potSize*.44,potSize*.15*pt.dust,0,U0*2);t.fill();
+        }
+        t.restore();
+      }
+      t.save();
+      t.translate(px+shakeX,py);
+      t.rotate(pt.rot);
+      t.scale(1+pt.squash,1-pt.squash*.75);
+      // Layered tropical fronds shaded in moody PS2 club greens with warm red/amber rim highlights
+      for(let l0=-4;l0<=4;l0++){
+        let la=l0*.31+leafVib*(l0%2?1:-1.25);
+        let len=potSize*(1.08-Math.abs(l0)*.095);
+        t.save();t.translate(l0*potSize*.06,-potSize*.32);t.rotate(la);
+        let fg=t.createLinearGradient(0,0,0,-len);
+        fg.addColorStop(0,"#10190c");
+        fg.addColorStop(.55,Math.abs(l0)%2?"#243d18":"#192c12");
+        fg.addColorStop(1,"#52301a");
+        t.fillStyle=fg;
+        t.strokeStyle="rgba(255,95,52,"+(.22+.42*bass).toFixed(2)+")";
+        t.lineWidth=.95;
+        t.beginPath();
+        t.moveTo(0,0);
+        t.quadraticCurveTo(-potSize*.16,-len*.52,0,-len);
+        t.quadraticCurveTo(potSize*.16,-len*.52,0,0);
+        t.fill();t.stroke();
+        t.restore();
+      }
+      // Dark red-lit terracotta pot with PS2 specular edge
+      let pw0=potSize*.56,ph0=potSize*.64;
+      let pg=t.createLinearGradient(-pw0,0,pw0,0);
+      pg.addColorStop(0,"#1e0806");pg.addColorStop(.32,"#682014");pg.addColorStop(.68,"#3d110a");pg.addColorStop(1,"#140404");
+      t.fillStyle=pg;
+      t.beginPath();
+      t.moveTo(-pw0,-ph0*.42);t.lineTo(pw0,-ph0*.42);
+      t.lineTo(pw0*.72,ph0*.56);t.lineTo(-pw0*.72,ph0*.56);
+      t.closePath();t.fill();
+      t.strokeStyle="rgba(255,86,52,0.48)";t.lineWidth=1.1;t.stroke();
+      // Pot rim lip
+      t.fillStyle="#7a2616";
+      t.fillRect(-pw0*1.08,-ph0*.56,pw0*2.16,ph0*.18);
+      t.strokeRect(-pw0*1.08,-ph0*.56,pw0*2.16,ph0*.18);
+      t.restore();
+    }
+  }
+}
+
 var On=class{
   constructor(){
     this.director=new LightingDirector();
@@ -204,6 +698,9 @@ var On=class{
     this.reflections=new Reflections(rt("reflect"));
     this.grain=new FilmGrain(rt("grain"));
     this.pyro=new PyroShow(rt("pyro"));
+    this.hitFx=new HitFX();
+    this.stageFx=new StageFX();
+    this.anticipate=[0,0,0,0];
     this.rig=rt("rig").getContext("2d"),this.back=rt("lights").getContext("2d"),this.field=rt("field").getContext("2d"),this.static=document.createElement("canvas").getContext("2d"),this.fallback=rt("dance").getContext("2d"),this.edge=rt("edge").getContext("2d"),this.bpm=126,this.sheets=[],this.tiles=[js(!1),js(!0)],this.reset();
     try{
       this.crowd=new Nn(rt("fans"))
@@ -215,13 +712,21 @@ var On=class{
     e.observe(rt("stage")),e.observe(rt("hands"))
   }
   reset(){
-    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.pressure=Array(z).fill(.65),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null
+    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.pressure=Array(z).fill(.65),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null,this.hitFx?.reset(),this.stageFx?.reset()
   }
   quality(e){
     this.low!==e&&(this.low=e,this.resize())
   }
-  strike(e,n=!1){
-    this.scored[e]=n,this.glow[e]=performance.now()
+  strike(e,n=!1,q=0){
+    this.scored[e]=n,this.glow[e]=performance.now();
+    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+    if(q>0)this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+  }
+  shatter(e,q=2){
+    this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+  }
+  pressEffect(e){
+    this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
   }
   resize(){
     let e=rt("stage").getBoundingClientRect(),n=rt("hands").getBoundingClientRect();
@@ -270,7 +775,7 @@ var On=class{
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
       drawBoothUpgrades(this.back,this.p,this.booth,d,u);
-      this.pyro.draw(this.p,u,this.level,o);
+      this.pyro.draw(this.p,u,this.level,o,H.flashes/100);
       this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),rt("pyro"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
       if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;
       this.lastLight=e;
@@ -280,12 +785,34 @@ var On=class{
     let b=this.glow.map(y=>R(1-(e-y)/244)**2),m=u&&qs(u,this.p.tall);
     if(rt("venue").style.transform=m?.venue??"none",rt("judge").style.transform=m?.counter??"none",rt("room").style.transform=m?.room??"none",rt("fans").style.transform=rt("dance").style.transform=m?.audience??"none",rt("shade").style.opacity=u?(u.dim*.82).toFixed(3):"0",e-this.lastCrowd>=(this.low?55:29)&&(this.crowdDraw(o?d*.22:d,this.heat,.63+this.heat*.59,u?u.impact*.8+u.clap*.17+u.audio.high*.11+u.audio.punch*.14:0,u),this.lastCrowd=e),this.layer!==!!n){
       this.static.clearRect(0,0,c,f),n&&wa(this.static,this.p);
-      for(let y=0;y<z;y++)Ws(this.static,this.p,y,this.accent);
       this.layer=!!n,this.dirty=!0
     }
     if(n||this.dirty||b.some(y=>y>0)||a.some(Boolean)){
-      let y=this.field;
-      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low,this.gpuReflect),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand,this.pressure),this.dirty=b.some(x=>x>0)||a.some(Boolean)
+      let y=this.field,dt=Math.min(.05,Math.max(.004,p/1e3||.016));
+      let held=n?a.map((x,k)=>x||!!n.active[k]):a;
+      this.hitFx.updateDepress(dt,held);
+      // Compute hand anticipation for notes within 0.24s of strike line
+      this.anticipate[0]=this.anticipate[1]=this.anticipate[2]=this.anticipate[3]=0;
+      if(n&&!o){
+        let notes=n.set.notes,bt=n.set.beat;
+        for(let k=0;k<notes.length;k++){
+          let m=notes[k];
+          if(n.grade.has(m.id))continue;
+          let rem=m.b*bt-s;
+          if(rem>.01&&rem<.25){
+            let v=1-rem/.25;
+            if(v>this.anticipate[m.side])this.anticipate[m.side]=v;
+          }
+        }
+      }
+      y.clearRect(0,0,c,f);
+      if(n&&u)this.stageFx.draw(y,this.p,dt,u,o,H.flashes/100);
+      y.drawImage(this.static.canvas,0,0,c,f);
+      u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low,this.gpuReflect),u.wave&&Ja(y,this.p,u.wave));
+      Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored,this.hitFx.depress);
+      this.hitFx.draw(y,this.p,dt,o);
+      n&&Rs(y,this.p,b,held,e,o,u,this.hand,this.pressure,this.anticipate);
+      this.dirty=b.some(x=>x>0)||a.some(Boolean)||this.hitFx.depress.some(x=>x>.005)
     }
     this.grain.draw(e,H.grain,o,this.level);
   }
