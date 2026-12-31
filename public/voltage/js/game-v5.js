@@ -1558,21 +1558,31 @@ function ln(t,e,n){
   for(let[s,a]of e)t.fillStyle=s[n],t.fill(a)
 }
 var Hs=new WeakMap;
-function va(t,e,n,s,a){
-  let o=s-t.time,{outer:i,inner:r,home:l}=t,c=Math.max(e[i],e[r],n[i]||n[r]?1:0);
-  if((a||o<0||o>450)&&(t.at=t.to=l,t.pressed=-1/0),c>0&&!a){
+function va(t,e,n,s,a,o=.65){
+  let timeGap=s-t.time,{outer:i,inner:r,home:l}=t,c=Math.max(e[i],e[r],n[i]||n[r]?1:0);
+  t.velocity??=0,t.time??=s,t.lastPressure??=.65;
+  if((a||timeGap<0||timeGap>450)&&(t.at=t.to=l,t.velocity=0,t.pressed=-1/0),c>0&&!a){
     let d=n[r]===n[i]?e[r]>e[i]:n[r];
-    t.to=d?1.47:.58,t.pressed=s
+    t.to=d?1.47:.58,t.pressed=s,t.lastPressure=o
   }else s-t.pressed>460&&(t.to=l);
-  let f=t.to===l?290:18;
-  return t.at+=(t.to-t.at)*(1-Math.exp(-Math.max(0,o)/f)),t.time=s,a?0:Math.min(1,c*1.8)
+  let dt=Math.min(.034,Math.max(.008,(s-t.time)/1000||.016));
+  if(a){
+    t.at=t.to=l,t.velocity=0
+  }else{
+    let pressure=Math.min(1,Math.max(.25,o));
+    let springTarget=t.to+(t.to>l?.08*(pressure-.65):0);
+    let force=(springTarget-t.at)*82-t.velocity*(14-pressure*2);
+    t.velocity+=force*dt;t.at+=t.velocity*dt;
+  }
+  t.time=s;
+  return a?0:Math.min(1,c*1.8)
 }
-function Rs(t,e,n,s,a,o,i=null,r="bare"){
+function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
   let l=Hs.get(e);
   l||(l=[{outer:0,inner:1,home:1.48,time:-1/0},{outer:3,inner:2,home:.69,time:-1/0}],Hs.set(e,l));
   let c=e.padWidth/4,f=e.h-e.padTop-e.padHeight*.77,d=Math.min(c/134,f/112),u=Math.min(d,f/(r==="bare"?173:186));
   for(let p of l){
-    let S=va(p,n,s,a,o),b=p.outer===0?1:-1,m=Math.abs(p.at-p.to)*.17,y=e.padTop+e.padHeight*(.92+m-S*.21-.075*(1.49-p.at)),x=(p.at-1.49)*.53;
+    let S=va(p,n,s,a,o,p===l[0]?pressure?.[p.outer]??.65:pressure?.[p.outer]??.65),b=p.outer===0?1:-1,m=Math.abs(p.at-p.to)*.17,y=e.padTop+e.padHeight*(.92+m-S*.21-.075*(1.49-p.at)),x=(p.at-1.49)*.53;
     t.save(),t.translate(e.w/2+b*c*(p.at-2),y),t.scale(b*d,u),t.rotate(x);
     let k=0,T=0;
     if(i&&!o){
@@ -2409,6 +2419,19 @@ function Va(t,e,n,s,a,o,i,r,l,c){
     !i&&a[p]>.003&&c[p]&&Za(t,m,y,d,a[p],p);
     let x=n.feedback;
     x&&!x.n&&x.side===p&&s-x.time<.21&&(t.save(),t.globalAlpha=R(1-(s-x.time)/.21),ce(t,m-u*.4,y,m+u*.4,y,"#fc2419",d*.065),t.restore())
+    if(x&&x.n===3&&x.side===p){
+      let age=R((s-x.time)/.34);
+      if(age>=0&&age<1){
+        t.save(),t.translate(m,y),t.globalCompositeOperation="lighter",t.globalAlpha=(1-age)*.9;
+        t.strokeStyle="#fff3d6",t.lineWidth=d*.018*(1-age+.22),t.beginPath(),t.arc(0,0,u*.12+u*.85*age,0,U0*2),t.stroke();
+        for(let ray=0;ray<12;ray++){
+          let angle=ray*U0*2/12,dist=u*.18+u*.42*age;
+          t.fillStyle=ray%3?"#ff281d":"#fff7dc",t.beginPath();
+          t.arc(Math.cos(angle)*dist,Math.sin(angle)*dist,d*.018*(1-age)+.8,0,U0*2),t.fill()
+        }
+        t.restore()
+      }
+    }
   }
 }
 function Qa(t,e,n,s,a,o){
@@ -2463,7 +2486,7 @@ var On=class{
     e.observe(rt("stage")),e.observe(rt("hands"))
   }
   reset(){
-    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null
+    this.heat=.35,this.glow=Array(z).fill(-1e3),this.scored=Array(z).fill(!1),this.pressure=Array(z).fill(.65),this.lastLight=this.lastCrowd=this.lastFrame=-100,this.layer=null
   }
   quality(e){
     this.low!==e&&(this.low=e,this.resize())
@@ -2525,7 +2548,7 @@ var On=class{
     }
     if(n||this.dirty||b.some(y=>y>0)||a.some(Boolean)){
       let y=this.field;
-      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand),this.dirty=b.some(x=>x>0)||a.some(Boolean)
+      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand,this.pressure),this.dirty=b.some(x=>x>0)||a.some(Boolean)
     }
   }
 };
@@ -2663,12 +2686,44 @@ function f0(t){
 function Ya(t,e){
   if(t==="strike"){
     ct.strike(e),lt.strike(e.side,!0);
+    e.n==null&&spawnPadEffect(e.side,"touch");
     return
   }
   ct.grade(e),e.tail&&e.n&&lt.strike(e.side,!0)
+  if(e.n&&e.side!=null)spawnPadEffect(e.side,e.n===3?"perfect":e.n===2?"great":"good")
 }
 function V0(){
   ct&&gt&&gt.pump(ct)
+}
+function spawnPadEffect(side,quality="touch"){
+  if(H.reduce||O!=="game")return;
+  let pad=Me[side],stage=I("stage").getBoundingClientRect(),rect=pad.getBoundingClientRect();
+  let layer=I("feedbackLayer");
+  let burst=document.createElement("div");
+  burst.className="pad-impact "+quality;
+  burst.style.left=(rect.left-stage.left+rect.width*.5)+"px";
+  burst.style.top=(rect.top-stage.top+rect.height*.5)+"px";
+  layer.append(burst);
+  let count=quality==="perfect"?10:quality==="great"?6:quality==="good"?3:0;
+  for(let i=0;i<count;i++){
+    let particle=document.createElement("i");
+    let angle=(i/count)*Math.PI*2+(side-1.5)*.11;
+    let distance=18+(i%3)*7;
+    let dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance*.65;
+    burst.animate([
+      {transform:"scale(.2)",opacity:1},
+      {transform:"scale("+ (quality==="perfect"?1.55:1.15) +")",opacity:.85,offset:.32},
+      {transform:"scale(.72)",opacity:0}
+    ],{duration:quality==="perfect"?520:360,easing:"cubic-bezier(.16,.72,.28,1)",fill:"forwards"});
+    particle.animate([
+      {transform:"translate(0,0) scale(.2)",opacity:0},
+      {transform:"translate("+dx*.48+"px,"+dy*.48+"px) scale(1)",opacity:1,offset:.22},
+      {transform:"translate("+dx+"px,"+(dy+10)+"px) scale(.15)",opacity:0}
+    ],{duration:430+i*18,easing:"cubic-bezier(.12,.65,.32,1)",fill:"forwards"});
+    burst.append(particle)
+  }
+  let cleanup=setTimeout(()=>burst.remove(),700);
+  burst.addEventListener("animationcancel",()=>{clearTimeout(cleanup);burst.remove()},{once:true})
 }
 async function d0(t="listen"){
   if(bt)return;
@@ -2842,6 +2897,8 @@ function mo(t){
 function D0(t,e,n){
   if(gt||O!=="game"||pn.has(t)||hn[e])return;
   Me[e].classList.add("pressed");
+  lt.pressure[e]=Math.min(1,Math.max(.35,n?.pressure||.65));
+  spawnPadEffect(e,"touch");
   let s=f0(n);
   if(pn.set(t,e),hn[e]=!0,lt.strike(e),s<Yt*nt.set.beat-.14){
     q0(.1);
@@ -2851,7 +2908,7 @@ function D0(t,e,n){
 }
 function O0(t,e,n=!1){
   let s=pn.get(t);
-  s!=null&&(pn.delete(t),hn[s]=!1,Me[s].classList.remove("pressed"),O==="game"&&nt.release(t,f0(e),n))
+  s!=null&&(pn.delete(t),hn[s]=!1,lt.pressure[s]=.65,Me[s].classList.remove("pressed"),O==="game"&&nt.release(t,f0(e),n))
 }
 for(let t of[I("surface"),...Me]){
   t.addEventListener("pointerdown",e=>{

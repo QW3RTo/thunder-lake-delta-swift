@@ -131,12 +131,44 @@ function f0(t){
 function Ya(t,e){
   if(t==="strike"){
     ct.strike(e),lt.strike(e.side,!0);
+    e.n==null&&spawnPadEffect(e.side,"touch");
     return
   }
   ct.grade(e),e.tail&&e.n&&lt.strike(e.side,!0)
+  if(e.n&&e.side!=null)spawnPadEffect(e.side,e.n===3?"perfect":e.n===2?"great":"good")
 }
 function V0(){
   ct&&gt&&gt.pump(ct)
+}
+function spawnPadEffect(side,quality="touch"){
+  if(H.reduce||O!=="game")return;
+  let pad=Me[side],stage=I("stage").getBoundingClientRect(),rect=pad.getBoundingClientRect();
+  let layer=I("feedbackLayer");
+  let burst=document.createElement("div");
+  burst.className="pad-impact "+quality;
+  burst.style.left=(rect.left-stage.left+rect.width*.5)+"px";
+  burst.style.top=(rect.top-stage.top+rect.height*.5)+"px";
+  layer.append(burst);
+  let count=quality==="perfect"?10:quality==="great"?6:quality==="good"?3:0;
+  for(let i=0;i<count;i++){
+    let particle=document.createElement("i");
+    let angle=(i/count)*Math.PI*2+(side-1.5)*.11;
+    let distance=18+(i%3)*7;
+    let dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance*.65;
+    burst.animate([
+      {transform:"scale(.2)",opacity:1},
+      {transform:"scale("+ (quality==="perfect"?1.55:1.15) +")",opacity:.85,offset:.32},
+      {transform:"scale(.72)",opacity:0}
+    ],{duration:quality==="perfect"?520:360,easing:"cubic-bezier(.16,.72,.28,1)",fill:"forwards"});
+    particle.animate([
+      {transform:"translate(0,0) scale(.2)",opacity:0},
+      {transform:"translate("+dx*.48+"px,"+dy*.48+"px) scale(1)",opacity:1,offset:.22},
+      {transform:"translate("+dx+"px,"+(dy+10)+"px) scale(.15)",opacity:0}
+    ],{duration:430+i*18,easing:"cubic-bezier(.12,.65,.32,1)",fill:"forwards"});
+    burst.append(particle)
+  }
+  let cleanup=setTimeout(()=>burst.remove(),700);
+  burst.addEventListener("animationcancel",()=>{clearTimeout(cleanup);burst.remove()},{once:true})
 }
 async function d0(t="listen"){
   if(bt)return;
@@ -310,6 +342,8 @@ function mo(t){
 function D0(t,e,n){
   if(gt||O!=="game"||pn.has(t)||hn[e])return;
   Me[e].classList.add("pressed");
+  lt.pressure[e]=Math.min(1,Math.max(.35,n?.pressure||.65));
+  spawnPadEffect(e,"touch");
   let s=f0(n);
   if(pn.set(t,e),hn[e]=!0,lt.strike(e),s<Yt*nt.set.beat-.14){
     q0(.1);
@@ -319,7 +353,7 @@ function D0(t,e,n){
 }
 function O0(t,e,n=!1){
   let s=pn.get(t);
-  s!=null&&(pn.delete(t),hn[s]=!1,Me[s].classList.remove("pressed"),O==="game"&&nt.release(t,f0(e),n))
+  s!=null&&(pn.delete(t),hn[s]=!1,lt.pressure[s]=.65,Me[s].classList.remove("pressed"),O==="game"&&nt.release(t,f0(e),n))
 }
 for(let t of[I("surface"),...Me]){
   t.addEventListener("pointerdown",e=>{

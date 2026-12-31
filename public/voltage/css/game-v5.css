@@ -5713,6 +5713,42 @@ input[role='switch'] {
   font-size: clamp(27px, 6cqh, 52px);
   filter: hue-rotate(26deg);
 }
+.pad-impact {
+  position: absolute;
+  width: clamp(28px, 5.8cqw, 58px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid #fff1dc;
+  border-radius: 50%;
+  box-shadow:
+    0 0 12px #ff2a1e66,
+    inset 0 0 10px #fff4ca55;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.pad-impact i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff7dc;
+  box-shadow: 0 0 7px #ff542f;
+  translate: -50% -50%;
+  will-change: transform, opacity;
+}
+.pad-impact.perfect {
+  border-color: #fff8d1;
+  box-shadow:
+    0 0 18px #fff0b58c,
+    0 0 32px #ff311d66,
+    inset 0 0 14px #fff8cf70;
+}
+.pad-impact.great,
+.pad-impact.good {
+  border-color: #ff9e80;
+}
 .sparks i {
   position: absolute;
   background: #fff2c3;
