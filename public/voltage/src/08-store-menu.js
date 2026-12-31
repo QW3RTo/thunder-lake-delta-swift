@@ -422,6 +422,21 @@ function Vs(t,e,n){
     }
     // Geometric emblem ring
     let sides=3+((idx-10)%6);
+    if((track.tier||2)>=3){
+      // Tier 3: extra orbit rings and a counter-rotated star so covers stay distinct from tier 2.
+      d.save();d.translate(176,176);d.rotate(-(idx-20)*.47);
+      d.strokeStyle=col+"cc";d.lineWidth=1.6;
+      for(let ring=0;ring<3;ring++){d.beginPath();d.arc(0,0,86+ring*14,ring*.7,ring*.7+Math.PI*1.35);d.stroke();}
+      d.beginPath();
+      for(let k=0;k<10;k++){
+        let ang=-Math.PI/2+k*Math.PI/5;
+        let rad=k%2?46:92;
+        let px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
+        k===0?d.moveTo(px,py):d.lineTo(px,py);
+      }
+      d.closePath();d.strokeStyle="#ffffffaa";d.lineWidth=1.4;d.stroke();
+      d.restore();
+    }
     d.beginPath();
     for(let k=0;k<=sides;k++){
       let ang=k*Math.PI*2/sides;
@@ -439,7 +454,7 @@ function Vs(t,e,n){
     d.fillStyle="#09070d";d.font="900 16px system-ui,sans-serif";d.textAlign="center";
     d.fillText(track.title,176,144);
     d.fillStyle="#fff";d.font="700 11px system-ui,sans-serif";
-    d.fillText("TIER 2 · "+track.bpm+" BPM",176,222);
+    d.fillText("TIER "+(track.tier||2)+" · "+track.bpm+" BPM",176,222);
     d.restore();
   }
   a.forEach((r,l)=>{if(l>=10)drawSynthDisc(r,Mt[l],l);});
