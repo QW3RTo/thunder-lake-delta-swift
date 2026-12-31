@@ -7256,3 +7256,97 @@ input[role='switch'] {
     width: 100%;
   }
 }
+
+
+/* Retro 8-bit pixel EXP bar theme on the home screen */
+#menu #levelRow {
+  gap: 0.48em;
+  color: #fff;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 0.62em;
+  letter-spacing: 0.04em;
+  align-items: center;
+}
+#menu #level {
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 68, 42, 0.75);
+}
+#menu #levelRow > i {
+  position: relative;
+  width: min(13.5cqw, 128px);
+  min-width: 72px;
+  height: 1.05em;
+  background: #060406;
+  border: 2px solid #ffffff;
+  border-radius: 0.36em;
+  transform: none;
+  padding: 2px;
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 10px rgba(255, 50, 32, 0.35);
+  overflow: hidden;
+}
+#menu #levelFill {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 0.12em;
+  position: relative;
+  transition: none;
+  box-shadow: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 3px) 0,
+    calc(100% - 3px) 25%,
+    100% 25%,
+    100% 75%,
+    calc(100% - 3px) 75%,
+    calc(100% - 3px) 100%,
+    0 100%
+  );
+}
+#menu #levelRow.xp-animating > i {
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 14px rgba(255, 255, 255, 0.7),
+    0 0 22px rgba(255, 42, 28, 0.65);
+}
+#menu #levelRow.levelup-pulse #level {
+  color: #ffe888;
+  text-shadow: 0 0 12px #fff, 0 0 20px #ff3020;
+  animation: vu-home-lvl-pop 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.3);
+}
+.home-xp-pill {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  padding: 3px 6px;
+  background: #060406ee;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 30;
+  box-shadow: 0 0 14px rgba(255, 48, 32, 0.55);
+  animation: vu-home-pill 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.home-xp-pill.levelup {
+  border-color: #ffe078;
+  color: #ffe888;
+}
+@keyframes vu-home-lvl-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+@keyframes vu-home-pill {
+  0% { opacity: 0; transform: translateY(6px); }
+  14% { opacity: 1; transform: translateY(0); }
+  78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
