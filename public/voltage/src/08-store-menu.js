@@ -419,7 +419,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
 }
 var Q=t=>document.getElementById(t),tt=(t,e)=>{
   Q(t).textContent=e
-},Rt=t=>t.toLocaleString("en-US"),A0={artist:["DJ PROFILE","VOLTAGE"],shop:["STORE","VOLTAGE"],board:["LEADERBOARDS","TOP 10 ON THIS DEVICE"],daily:["DAILY REWARDS","VOLTAGE"]};
+},Rt=t=>t.toLocaleString("en-US"),A0={artist:["DJ PROFILE","VOLTAGE"],shop:["STORE","VOLTAGE"],board:["LEADERBOARDS","TOP 10 ON THIS DEVICE"],daily:["DAILY REWARDS","VOLTAGE"],career:["DJ CAREER","ROAD TO LEGEND"]};
 function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start:i,library:r,showcase:l,settings:c,tracks:f,selection:d,color:u,busy:p}){
   let S=Us({profile:t,library:r,discs:e,sync:L,bought:a}),b=Object.values(Ut).flat(),m=()=>we.find(M=>!t.owns(M.id));
   function y(M){
@@ -434,6 +434,15 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     t.refresh(),tt("nickname",t.name),tt("level","LVL "+t.level),Q("levelFill").style.width=t.levelProgress/t.levelSize*100+"%",tt("credits",Rt(t.credits)),tt("fame",Rt(t.fame));
     let M=b.filter(J=>Zt(t,J)==="ready").length;
     Q("readyCount").hidden=!M,tt("readyCount",M),tt("gemCount",Rt(t.gems)),Q("creditButton").setAttribute("aria-label",Rt(t.credits)+" credits. Earn more"),Q("gemButton").setAttribute("aria-label",Rt(t.gems)+" gems. Earn more"),Q("alertDot").hidden=!t.canClaim,Q("dailyButton").classList.toggle("claimed",!t.canClaim),Q("dailyButton").setAttribute("aria-label",t.canClaim?"Daily rewards available":"Daily rewards claimed");
+    let cr=t.careerInfo,crNext=CAREER_RANKS[cr.id]||null,crProg=crNext?careerRankProgress(t,crNext.id):null;
+    let pill=Q("careerPill");
+    if(pill){pill.style.setProperty("--rk-col",cr.color);pill.style.setProperty("--rk-glow",cr.glow);pill.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.name+"</span>"}
+    let btnRank=Q("careerBtnRank"),btnPct=Q("careerBtnPct"),openCr=Q("openCareer");
+    if(openCr){openCr.style.setProperty("--rk-col",cr.color);openCr.style.setProperty("--rk-glow",cr.glow)}
+    if(btnRank)btnRank.textContent=cr.name.toUpperCase();
+    if(btnPct)btnPct.textContent=crNext?("RANK "+cr.id+"/10 · "+crProg.overallPct+"% NEXT"):"RANK 10/10 · MAX";
+    let hudRk=Q("hudRank");
+    if(hudRk){hudRk.style.setProperty("--rk-col",cr.color);hudRk.style.setProperty("--rk-glow",cr.glow);hudRk.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.short+"</span>"}
     let V=k0.find(J=>J.id===t.equipped);
     u(V,t.deck,t.hand)
   }
@@ -441,7 +450,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     if(!p()){
       w=M,L(),Q("lounge").dataset.tab=M,o("lounge");
       for(let J in A0)Q(J+"Panel").hidden=M!==J;
-      tt("panelTitle",A0[M][0]),tt("panelTag",A0[M][1]),M==="artist"&&(g(),Q("playerName").value=t.name,k(!1)),M==="board"&&(P=T.findIndex(J=>J[0]===d()),B()),M==="shop"&&S.open(V),M==="daily"&&K()
+      tt("panelTitle",A0[M][0]),tt("panelTag",A0[M][1]),M==="artist"&&(g(),Q("playerName").value=t.name,k(!1)),M==="board"&&(P=T.findIndex(J=>J[0]===d()),B()),M==="shop"&&S.open(V),M==="daily"&&K(),M==="career"&&(renderCareerPanel(t),Q("careerPanel").scrollTop=0)
     }
   }
   function g(){
@@ -455,6 +464,17 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     Q("challengePerfectFill").style.width=Math.min(challenges.perfectHits/100*100,100)+"%";
     Q("challengeCombosFill").style.width=Math.min(challenges.fullCombos/5*100,100)+"%";
     Q("challengeTrophiesFill").style.width=Math.min(challenges.trackTrophies/10*100,100)+"%";
+    let cr=t.careerInfo,crNext=CAREER_RANKS[cr.id]||null,crProg=crNext?careerRankProgress(t,crNext.id):null;
+    let pRank=Q("passRank");
+    if(pRank){pRank.style.setProperty("--rk-col",cr.color);pRank.style.setProperty("--rk-glow",cr.glow);pRank.innerHTML=careerEmblemSvg(cr.id,"xs")+"<span>"+cr.name+" · "+(t.career.activeTitle||cr.title)+"</span>"}
+    let profCrBtn=Q("openCareerFromProfile");
+    if(profCrBtn){
+      profCrBtn.style.setProperty("--rk-col",cr.color);
+      profCrBtn.innerHTML=crNext
+        ?("<span>CAREER · <b>"+cr.name+"</b> → "+crNext.name+"</span><b>"+crProg.overallPct+"% ›</b>")
+        :("<span>CAREER · <b>VOLTAGE LEGEND</b></span><b>10 / 10 ›</b>");
+      profCrBtn.onclick=()=>h("career");
+    }
     let V=m();
     tt("careerGoal",V?"NEXT  \xB7  "+y(V):"ALL TRACKS OWNED  \u203A"),Q("careerGoal").onclick=()=>V?h("shop",V):r()
   }
@@ -463,7 +483,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   }
   Q("panelBack").onclick=v,Q("player").onclick=()=>h("artist"),Q("playerName").oninput=()=>k(!1),Q("artistPanel").onsubmit=M=>{
     M.preventDefault(),t.rename(Q("playerName").value)?v():(Q("playerName").value="",k(!0),Q("playerName").focus())
-  },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
+  },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("openCareer")&&(Q("openCareer").onclick=()=>h("career")),window.addEventListener("voltage:openCareer",()=>h("career")),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
   function K(M=!1){
     let V=t.canClaim;
     Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),(()=>{let dr=dailyBonusFor(t);tt("dailyCredits","+"+Rt(dr.credits));tt("dailyGems","+"+dr.gems);})(),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
@@ -515,7 +535,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   Q("prevNews").onclick=()=>A(-1),Q("nextNews").onclick=()=>A(1),A(0);
   function Z(){
     let M=Q("stage").dataset.screen;
-    M!=="menu"&&M!=="lounge"&&M!=="home"||(L(),M==="home"&&s(),M==="lounge"&&(w==="daily"&&K(),w==="board"&&B(),w==="shop"&&S.refresh(),w==="artist"&&g()))
+    M!=="menu"&&M!=="lounge"&&M!=="home"||(L(),M==="home"&&s(),M==="lounge"&&(w==="daily"&&K(),w==="board"&&B(),w==="shop"&&S.refresh(),w==="artist"&&g(),w==="career"&&renderCareerPanel(t)))
   }
   return window.addEventListener("focus",Z),window.addEventListener("storage",M=>{
     (!M.key||M.key==="voltage.profile.v1")&&Z()
@@ -528,7 +548,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },activeBoosters(){return t.activeHudBoosters()},hasShield(){return boosterCount(t.boosters,"combo_shield")>0},finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake,shieldsUsed:V.shieldsUsed||0});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}let cLine=Q("careerEarned");if(cLine){cLine.hidden=!J.careerBonus;cLine.textContent=J.careerBonus?"CAREER PERK +"+J.careerBonus+"%  →  +"+Rt(J.careerCredits||0)+" CREDITS":""}let cpCard=Q("careerProgressCard");if(cpCard){let cp=J.careerProgress;cpCard.hidden=!cp||!J.fame;if(cp&&J.fame){cpCard.style.setProperty("--rk-col",cp.color);cpCard.style.setProperty("--rk-glow",cp.glow);cpCard.innerHTML='<div class="cpTop"><span>'+(cp.isMax?"CAREER MAX RANK":"NEXT RANK · "+cp.rankName)+'</span><b>'+cp.overallPct+'% ›</b></div><div class="cpBar"><i style="width:'+cp.overallPct+'%"></i></div><div class="cpDelta">'+(J.careerDelta||"")+'</div>';cpCard.onclick=()=>h("career")}}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
