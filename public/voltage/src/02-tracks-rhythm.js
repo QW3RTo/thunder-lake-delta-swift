@@ -90,12 +90,12 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
-    this.events=[],this.active=Array(z).fill(null),this.lastPress=Array(z).fill(-99),this.grade=new Map,this.combo=this.best=this.score=this.extras=this.energy=0,this.counts=[0,0,0,0],this.cursor=0,this.dropped=null,this.feedback=null;
+    this.events=[],this.active=Array(z).fill(null),this.lastPress=Array(z).fill(-99),this.grade=new Map,this.combo=this.best=this.score=this.extras=this.energy=0,this.counts=[0,0,0,0],this.cursor=0,this.dropped=null,this.feedback=null,this.shields=this.shields??0,this.shieldsUsed=0;
     for(let s of n)this.commit(s,!1)
   }
   commit(e,n=!0){
     let{note:s,n:a,time:o}=e;
-    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(this.combo=0,this.energy=R(this.energy-(this.set.difficulty==="Easy"?.045:s?.chord?.06:.11))),s?.drop){
+    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(!this.set.practice&&this.shields>0&&this.combo>0?(this.shields--,this.shieldsUsed++,e.shielded=!0):(this.combo=0,this.energy=R(this.energy-(this.set.difficulty==="Easy"?.045:s?.chord?.06:.11)))),s?.drop){
       let i=this.set.notes.filter(r=>r.drop);
       i.every(r=>this.grade.has(r.id))&&(this.dropped=Math.min(...i.map(r=>this.grade.get(r.id))),e.dropGrade=this.dropped)
     }

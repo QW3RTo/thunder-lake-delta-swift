@@ -332,6 +332,52 @@ function Is(t){
     return e.set(n,s),s<=10
   })
 }
+
+var consumableBoosters=[
+  {id:"double_cr",name:"2× Credits Pass",short:"2× CR",credits:140,charges:1,max:10,color:"#ffd166",info:"Doubles your total credits earned on your next completed set."},
+  {id:"pack_50",name:"+50% Credits Pack",short:"+50% CR",credits:190,charges:3,max:15,color:"#ff9f1c",info:"Adds +50% base credits for your next 3 completed sets."},
+  {id:"xp_boost",name:"2× XP Overdrive",short:"2× XP",credits:110,charges:1,max:10,color:"#4cc9f0",info:"Doubles all XP earned on your next completed set."},
+  {id:"combo_shield",name:"Combo Shield",short:"SHIELD",credits:95,charges:1,max:10,color:"#00f5d4",info:"Forgives 1 missed note without breaking your combo. Only consumed if triggered."},
+  {id:"lucky_tip",name:"Lucky Tip Jar",short:"LUCKY",credits:120,charges:1,max:10,color:"#ff5ab7",info:"50% chance to DOUBLE your set payout — otherwise guarantees +25% bonus tips."},
+  {id:"encore",name:"Encore Bonus",short:"ENCORE",credits:130,charges:1,max:10,color:"#a8ff3e",info:"Finish with 85%+ accuracy to earn +160 CR and +35% bonus credits."}
+];
+var permMaxLevel=5;
+var permBoosters=[
+  {id:"crowd_tips",name:"Crowd Tips",color:"#ffd25c",costs:[180,360,620,980,1450],perLevel:"+1 CR / PERFECT",info:"Earn extra credits from the crowd for every PERFECT hit during a set."},
+  {id:"daily_streak",name:"Daily Streak VIP",color:"#ff7eb6",costs:[160,340,580,920,1400],perLevel:"+40% DAILY + STREAK",info:"Boosts Daily Rewards by +40% per level plus +15% per consecutive day streak (up to 7d)."},
+  {id:"savings",name:"Club Savings",color:"#72efdd",costs:[250,500,850,1300,1950],perLevel:"+2% INTEREST / SET",info:"Earn interest on your banked credits after every set (up to 10%, capped per set)."},
+  {id:"combo_mult",name:"Combo Cash Flow",color:"#b369ff",costs:[220,440,740,1150,1700],perLevel:"+4/+8/+12% COMBO",info:"Combo tiers (25×, 60×, 110×) multiply your set credits — up to +60% at Max Level."},
+  {id:"first_clear_up",name:"First-Clear Jackpot",color:"#ff595e",costs:[150,320,560,880,1320],perLevel:"+35 BASE FIRST CLEAR",info:"Raises the First Clear credit bonus on every new track (+35 base CR per level)."}
+];
+var savingsCaps=[0,120,240,380,550,750];
+function boosterCount(map,id){
+  let item=consumableBoosters.find(x=>x.id===id);
+  let v=Number(map?.[id]);
+  return item&&Number.isFinite(v)?Math.max(0,Math.min(item.max,Math.floor(v))):0;
+}
+function permLevel(map,id){
+  let v=Number(map?.[id]);
+  return Number.isFinite(v)?Math.max(0,Math.min(permMaxLevel,Math.floor(v))):0;
+}
+function permUpgradeCost(id,lvl){
+  let item=permBoosters.find(x=>x.id===id);
+  if(!item||lvl>=permMaxLevel)return null;
+  return item.costs[lvl]??null;
+}
+function prevDayStr(){
+  let d=new Date();d.setDate(d.getDate()-1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dailyBonusFor(profile){
+  let lvl=permLevel(profile?.permUpgrades,"daily_streak");
+  let nextStreak=profile?.claimed===prevDayStr()?Math.min(7,(profile?.dailyStreak||0)+1):profile?.claimed===$s()?Math.max(1,profile?.dailyStreak||1):1;
+  let streakMult=lvl>0?1+Math.min(7,nextStreak)*.15:1;
+  let lvlMult=1+lvl*.40;
+  let credits=Math.round(Ae.credits*lvlMult*streakMult);
+  let gems=Ae.gems+(lvl>=4?1:0);
+  return{credits,gems,streak:nextStreak,lvl};
+}
+
 var Un=class{
   #t;
   #n;
@@ -384,6 +430,14 @@ var Un=class{
     let ohf=Array.isArray(n.ownedHandFx)?n.ownedHandFx:[];
     this.ownedHandFx=handFxList.filter(o=>(!o.credits&&!o.gems)||ohf.includes(o.id)).map(o=>o.id);
     this.handFx=this.ownedHandFx.includes(n.handFx)?n.handFx:"none";
+    // Safe migration for boosters & permanent upgrades (old saves start at 0)
+    let bRaw=n.boosters&&typeof n.boosters=="object"&&!Array.isArray(n.boosters)?n.boosters:{};
+    this.boosters={};
+    for(let b0 of consumableBoosters)this.boosters[b0.id]=boosterCount(bRaw,b0.id);
+    let pRaw=n.permUpgrades&&typeof n.permUpgrades=="object"&&!Array.isArray(n.permUpgrades)?n.permUpgrades:{};
+    this.permUpgrades={};
+    for(let p0 of permBoosters)this.permUpgrades[p0.id]=permLevel(pRaw,p0.id);
+    this.dailyStreak=Math.max(0,Math.min(7,ue(n.dailyStreak)));
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -410,8 +464,8 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1,shieldsUsed:su=0}){
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -426,20 +480,119 @@ var Un=class{
     let firstClear=!this.runs.some(c=>c.mode===e);
     let trackRec=Mt.find(m=>m.id===e),trackMult=trackRec?.creditMult||1,diffMult=DIFF_CREDIT_MULT[d]||1;
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0;
-    let rawBase=Math.round((o+(firstClear?35:0))*1.25);
+    let fcLvl=permLevel(this.permUpgrades,"first_clear_up");
+    let firstClearBase=35+fcLvl*35;
+    let rawBase=Math.round((o+(firstClear?firstClearBase:0))*1.25);
     let baseCredits=Math.round(rawBase*trackMult*diffMult);
     let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
     let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
-    let r=baseCredits+boothCredits+styleCredits;
+    let subtotal=baseCredits+boothCredits+styleCredits;
+
+    // Permanent & consumable money boosters
+    let boosterCredits=0,boosterLines=[],xpBoosted=!1,luckyHit=!1,shieldUsed=!1;
+    let tipsLvl=permLevel(this.permUpgrades,"crowd_tips");
+    if(tipsLvl>0&&ph>0){
+      let tc=ue(ph)*tipsLvl;
+      boosterCredits+=tc;boosterLines.push("TIPS +"+tc+" CR");
+    }
+    let comboLvl=permLevel(this.permUpgrades,"combo_mult");
+    if(comboLvl>0&&a>=25){
+      let pct=(a>=110?12:a>=60?8:4)*comboLvl;
+      let cc=Math.round(baseCredits*pct/100);
+      if(cc>0){boosterCredits+=cc;boosterLines.push("COMBO +"+pct+"% (+"+cc+")");}
+    }
+    let savLvl=permLevel(this.permUpgrades,"savings");
+    if(savLvl>0&&this.credits>0){
+      let ic=Math.min(savingsCaps[savLvl],Math.round(this.credits*(savLvl*2)/100));
+      if(ic>0){boosterCredits+=ic;boosterLines.push("INTEREST +"+ic+" CR");}
+    }
+    if(firstClear&&fcLvl>0){
+      boosterLines.push("1ST CLEAR LVL "+fcLvl);
+    }
+    if(boosterCount(this.boosters,"pack_50")>0){
+      this.boosters.pack_50--;
+      let pc=Math.round(baseCredits*.5);
+      boosterCredits+=pc;boosterLines.push("+50% PACK (+"+pc+")");
+    }
+    if(boosterCount(this.boosters,"encore")>0){
+      this.boosters.encore--;
+      if(Pn(s)>=.85){
+        let ec=160+Math.round(baseCredits*.35);
+        boosterCredits+=ec;boosterLines.push("ENCORE +"+ec+" CR");
+      }
+    }
+    if(boosterCount(this.boosters,"double_cr")>0){
+      this.boosters.double_cr--;
+      let dc=subtotal+boosterCredits;
+      boosterCredits+=dc;boosterLines.push("2× PASS (+"+dc+")");
+    }
+    if(boosterCount(this.boosters,"lucky_tip")>0){
+      this.boosters.lucky_tip--;
+      luckyHit=Math.random()<.5;
+      let lc=Math.round((subtotal+boosterCredits)*(luckyHit?1:.25));
+      boosterCredits+=lc;boosterLines.push((luckyHit?"LUCKY 2×!":"LUCKY +25%")+" (+"+lc+")");
+    }
+    if(su>0&&boosterCount(this.boosters,"combo_shield")>0){
+      this.boosters.combo_shield--;
+      shieldUsed=!0;
+      boosterLines.push("SHIELD SAVED");
+    }
+
+    let r=subtotal+boosterCredits;
     let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
     let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1));
+    if(boosterCount(this.boosters,"xp_boost")>0){
+      this.boosters.xp_boost--;
+      xpGain*=2;
+      xpBoosted=!0;
+    }
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
-    return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
+    this.refresh();
+    if(!this.canClaim)return null;
+    let rew=dailyBonusFor(this);
+    this.dailyStreak=rew.streak;
+    this.claimed=$s();
+    this.credits+=rew.credits;
+    this.gems+=rew.gems;
+    this.#e();
+    return rew;
+  }
+  buyBooster(id){
+    this.refresh();
+    let item=consumableBoosters.find(x=>x.id===id);
+    if(!item)return false;
+    let cur=boosterCount(this.boosters,id);
+    if(cur>=item.max||this.credits<item.credits)return false;
+    this.credits-=item.credits;
+    this.boosters[id]=Math.min(item.max,cur+item.charges);
+    this.#e();
+    return true;
+  }
+  upgradePermBooster(id){
+    this.refresh();
+    let lvl=permLevel(this.permUpgrades,id),cost=permUpgradeCost(id,lvl);
+    if(cost==null||this.credits<cost)return false;
+    this.credits-=cost;
+    this.permUpgrades[id]=lvl+1;
+    this.#e();
+    return true;
+  }
+  activeHudBoosters(){
+    let tags=[];
+    for(let b0 of consumableBoosters){
+      let c=boosterCount(this.boosters,b0.id);
+      if(c>0)tags.push({id:b0.id,label:b0.short+(c>1?" ×"+c:""),color:b0.color});
+    }
+    let tl=permLevel(this.permUpgrades,"crowd_tips");
+    if(tl>0)tags.push({id:"crowd_tips",label:"TIPS +"+tl,color:"#ffd25c"});
+    let cl=permLevel(this.permUpgrades,"combo_mult");
+    if(cl>0)tags.push({id:"combo_mult",label:"COMBO LVL "+cl,color:"#b369ff"});
+    return tags;
   }
   owns(e){
     return this.owned.includes(e)

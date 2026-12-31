@@ -215,7 +215,7 @@ async function qt(t,e=!1,n=!1){
   try{
     let a=e?nt.set:g0(t,n,H.difficulty);
     if(yt?.song?.id!==a.mode&&fe("Loading "+a.record.title+"\u2026",2e4),await c0(a),s!==zt||document.hidden)return;
-    Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),Fe=0);
+    Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),nt.shields=!a.practice&&gn.hasShield()?1:0,Fe=0);(()=>{let hb=I("hudBoosters");if(hb){let tags=a.practice?[]:gn.activeBoosters();hb.hidden=!tags.length;hb.innerHTML=tags.map(x=>'<span class="hudBoostPill" style="--tone:'+x.color+'">'+x.label+'</span>').join("");}})();
     let o=nt.set.beat;
     Yt=Fe,ct=new Ne(Y,yt,Wt.input,nt.set,Yt),ct.begin(Y.currentTime+(.055+4*o)-Yt*o),kt("game"),F(I("modeLabel"),a.record.title+" / "+(a.practice?"PRACTICE":a.bpm+" BPM")),I("hud").querySelector("#progress i").style.left=100*nt.set.drop/nt.set.duration+"%",co(),Qe=0,zn=0,po(performance.now())
   }catch(a){
@@ -361,7 +361,7 @@ function po(t){
   I("done").style.transform="scaleX("+prog+")";
   I("progress").style.setProperty("--prog",(prog*100).toFixed(2)+"%");
   let a=I("combo"),o=I("feedback"),i=s.feedback,r=n<Yt-.06,l=!r&&s.dropped!=null&&n<s.set.drop+3.46&&n>=s.set.drop-1e-6,c=i&&e-i.time<.51;
-  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(Boolean)?"FILTER":as(s.set,n)));
+  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?(i.shielded?"SHIELD!":In[i.n]):s.active.some(Boolean)?"FILTER":as(s.set,n)));
   let f=r?n-Math.floor(n):i?e-i.time:1;
   F(I("directions"),ja(n)),za(H.reduce,f);
   for(let d=0;d<z;d++){

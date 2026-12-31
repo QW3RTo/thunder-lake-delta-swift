@@ -413,12 +413,12 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
-    this.events=[],this.active=Array(z).fill(null),this.lastPress=Array(z).fill(-99),this.grade=new Map,this.combo=this.best=this.score=this.extras=this.energy=0,this.counts=[0,0,0,0],this.cursor=0,this.dropped=null,this.feedback=null;
+    this.events=[],this.active=Array(z).fill(null),this.lastPress=Array(z).fill(-99),this.grade=new Map,this.combo=this.best=this.score=this.extras=this.energy=0,this.counts=[0,0,0,0],this.cursor=0,this.dropped=null,this.feedback=null,this.shields=this.shields??0,this.shieldsUsed=0;
     for(let s of n)this.commit(s,!1)
   }
   commit(e,n=!0){
     let{note:s,n:a,time:o}=e;
-    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(this.combo=0,this.energy=R(this.energy-(this.set.difficulty==="Easy"?.045:s?.chord?.06:.11))),s?.drop){
+    if(this.events.push(e),s?(this.grade.set(s.id,a),this.counts[a]++):this.extras++,a?(this.combo++,this.score+=$n[a],this.best=Math.max(this.combo,this.best),this.energy=R(this.energy+.025+(a===3?.008:0))):(!this.set.practice&&this.shields>0&&this.combo>0?(this.shields--,this.shieldsUsed++,e.shielded=!0):(this.combo=0,this.energy=R(this.energy-(this.set.difficulty==="Easy"?.045:s?.chord?.06:.11)))),s?.drop){
       let i=this.set.notes.filter(r=>r.drop);
       i.every(r=>this.grade.has(r.id))&&(this.dropped=Math.min(...i.map(r=>this.grade.get(r.id))),e.dropGrade=this.dropped)
     }
@@ -1984,6 +1984,52 @@ function Is(t){
     return e.set(n,s),s<=10
   })
 }
+
+var consumableBoosters=[
+  {id:"double_cr",name:"2× Credits Pass",short:"2× CR",credits:140,charges:1,max:10,color:"#ffd166",info:"Doubles your total credits earned on your next completed set."},
+  {id:"pack_50",name:"+50% Credits Pack",short:"+50% CR",credits:190,charges:3,max:15,color:"#ff9f1c",info:"Adds +50% base credits for your next 3 completed sets."},
+  {id:"xp_boost",name:"2× XP Overdrive",short:"2× XP",credits:110,charges:1,max:10,color:"#4cc9f0",info:"Doubles all XP earned on your next completed set."},
+  {id:"combo_shield",name:"Combo Shield",short:"SHIELD",credits:95,charges:1,max:10,color:"#00f5d4",info:"Forgives 1 missed note without breaking your combo. Only consumed if triggered."},
+  {id:"lucky_tip",name:"Lucky Tip Jar",short:"LUCKY",credits:120,charges:1,max:10,color:"#ff5ab7",info:"50% chance to DOUBLE your set payout — otherwise guarantees +25% bonus tips."},
+  {id:"encore",name:"Encore Bonus",short:"ENCORE",credits:130,charges:1,max:10,color:"#a8ff3e",info:"Finish with 85%+ accuracy to earn +160 CR and +35% bonus credits."}
+];
+var permMaxLevel=5;
+var permBoosters=[
+  {id:"crowd_tips",name:"Crowd Tips",color:"#ffd25c",costs:[180,360,620,980,1450],perLevel:"+1 CR / PERFECT",info:"Earn extra credits from the crowd for every PERFECT hit during a set."},
+  {id:"daily_streak",name:"Daily Streak VIP",color:"#ff7eb6",costs:[160,340,580,920,1400],perLevel:"+40% DAILY + STREAK",info:"Boosts Daily Rewards by +40% per level plus +15% per consecutive day streak (up to 7d)."},
+  {id:"savings",name:"Club Savings",color:"#72efdd",costs:[250,500,850,1300,1950],perLevel:"+2% INTEREST / SET",info:"Earn interest on your banked credits after every set (up to 10%, capped per set)."},
+  {id:"combo_mult",name:"Combo Cash Flow",color:"#b369ff",costs:[220,440,740,1150,1700],perLevel:"+4/+8/+12% COMBO",info:"Combo tiers (25×, 60×, 110×) multiply your set credits — up to +60% at Max Level."},
+  {id:"first_clear_up",name:"First-Clear Jackpot",color:"#ff595e",costs:[150,320,560,880,1320],perLevel:"+35 BASE FIRST CLEAR",info:"Raises the First Clear credit bonus on every new track (+35 base CR per level)."}
+];
+var savingsCaps=[0,120,240,380,550,750];
+function boosterCount(map,id){
+  let item=consumableBoosters.find(x=>x.id===id);
+  let v=Number(map?.[id]);
+  return item&&Number.isFinite(v)?Math.max(0,Math.min(item.max,Math.floor(v))):0;
+}
+function permLevel(map,id){
+  let v=Number(map?.[id]);
+  return Number.isFinite(v)?Math.max(0,Math.min(permMaxLevel,Math.floor(v))):0;
+}
+function permUpgradeCost(id,lvl){
+  let item=permBoosters.find(x=>x.id===id);
+  if(!item||lvl>=permMaxLevel)return null;
+  return item.costs[lvl]??null;
+}
+function prevDayStr(){
+  let d=new Date();d.setDate(d.getDate()-1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dailyBonusFor(profile){
+  let lvl=permLevel(profile?.permUpgrades,"daily_streak");
+  let nextStreak=profile?.claimed===prevDayStr()?Math.min(7,(profile?.dailyStreak||0)+1):profile?.claimed===$s()?Math.max(1,profile?.dailyStreak||1):1;
+  let streakMult=lvl>0?1+Math.min(7,nextStreak)*.15:1;
+  let lvlMult=1+lvl*.40;
+  let credits=Math.round(Ae.credits*lvlMult*streakMult);
+  let gems=Ae.gems+(lvl>=4?1:0);
+  return{credits,gems,streak:nextStreak,lvl};
+}
+
 var Un=class{
   #t;
   #n;
@@ -2036,6 +2082,14 @@ var Un=class{
     let ohf=Array.isArray(n.ownedHandFx)?n.ownedHandFx:[];
     this.ownedHandFx=handFxList.filter(o=>(!o.credits&&!o.gems)||ohf.includes(o.id)).map(o=>o.id);
     this.handFx=this.ownedHandFx.includes(n.handFx)?n.handFx:"none";
+    // Safe migration for boosters & permanent upgrades (old saves start at 0)
+    let bRaw=n.boosters&&typeof n.boosters=="object"&&!Array.isArray(n.boosters)?n.boosters:{};
+    this.boosters={};
+    for(let b0 of consumableBoosters)this.boosters[b0.id]=boosterCount(bRaw,b0.id);
+    let pRaw=n.permUpgrades&&typeof n.permUpgrades=="object"&&!Array.isArray(n.permUpgrades)?n.permUpgrades:{};
+    this.permUpgrades={};
+    for(let p0 of permBoosters)this.permUpgrades[p0.id]=permLevel(pRaw,p0.id);
+    this.dailyStreak=Math.max(0,Math.min(7,ue(n.dailyStreak)));
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -2062,8 +2116,8 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1,shieldsUsed:su=0}){
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,boosterCredits:0,boosterLines:[],xpBoosted:false,luckyHit:false,shieldUsed:false,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -2078,20 +2132,119 @@ var Un=class{
     let firstClear=!this.runs.some(c=>c.mode===e);
     let trackRec=Mt.find(m=>m.id===e),trackMult=trackRec?.creditMult||1,diffMult=DIFF_CREDIT_MULT[d]||1;
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0;
-    let rawBase=Math.round((o+(firstClear?35:0))*1.25);
+    let fcLvl=permLevel(this.permUpgrades,"first_clear_up");
+    let firstClearBase=35+fcLvl*35;
+    let rawBase=Math.round((o+(firstClear?firstClearBase:0))*1.25);
     let baseCredits=Math.round(rawBase*trackMult*diffMult);
     let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
     let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
-    let r=baseCredits+boothCredits+styleCredits;
+    let subtotal=baseCredits+boothCredits+styleCredits;
+
+    // Permanent & consumable money boosters
+    let boosterCredits=0,boosterLines=[],xpBoosted=!1,luckyHit=!1,shieldUsed=!1;
+    let tipsLvl=permLevel(this.permUpgrades,"crowd_tips");
+    if(tipsLvl>0&&ph>0){
+      let tc=ue(ph)*tipsLvl;
+      boosterCredits+=tc;boosterLines.push("TIPS +"+tc+" CR");
+    }
+    let comboLvl=permLevel(this.permUpgrades,"combo_mult");
+    if(comboLvl>0&&a>=25){
+      let pct=(a>=110?12:a>=60?8:4)*comboLvl;
+      let cc=Math.round(baseCredits*pct/100);
+      if(cc>0){boosterCredits+=cc;boosterLines.push("COMBO +"+pct+"% (+"+cc+")");}
+    }
+    let savLvl=permLevel(this.permUpgrades,"savings");
+    if(savLvl>0&&this.credits>0){
+      let ic=Math.min(savingsCaps[savLvl],Math.round(this.credits*(savLvl*2)/100));
+      if(ic>0){boosterCredits+=ic;boosterLines.push("INTEREST +"+ic+" CR");}
+    }
+    if(firstClear&&fcLvl>0){
+      boosterLines.push("1ST CLEAR LVL "+fcLvl);
+    }
+    if(boosterCount(this.boosters,"pack_50")>0){
+      this.boosters.pack_50--;
+      let pc=Math.round(baseCredits*.5);
+      boosterCredits+=pc;boosterLines.push("+50% PACK (+"+pc+")");
+    }
+    if(boosterCount(this.boosters,"encore")>0){
+      this.boosters.encore--;
+      if(Pn(s)>=.85){
+        let ec=160+Math.round(baseCredits*.35);
+        boosterCredits+=ec;boosterLines.push("ENCORE +"+ec+" CR");
+      }
+    }
+    if(boosterCount(this.boosters,"double_cr")>0){
+      this.boosters.double_cr--;
+      let dc=subtotal+boosterCredits;
+      boosterCredits+=dc;boosterLines.push("2× PASS (+"+dc+")");
+    }
+    if(boosterCount(this.boosters,"lucky_tip")>0){
+      this.boosters.lucky_tip--;
+      luckyHit=Math.random()<.5;
+      let lc=Math.round((subtotal+boosterCredits)*(luckyHit?1:.25));
+      boosterCredits+=lc;boosterLines.push((luckyHit?"LUCKY 2×!":"LUCKY +25%")+" (+"+lc+")");
+    }
+    if(su>0&&boosterCount(this.boosters,"combo_shield")>0){
+      this.boosters.combo_shield--;
+      shieldUsed=!0;
+      boosterLines.push("SHIELD SAVED");
+    }
+
+    let r=subtotal+boosterCredits;
     let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
     let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1));
+    if(boosterCount(this.boosters,"xp_boost")>0){
+      this.boosters.xp_boost--;
+      xpGain*=2;
+      xpBoosted=!0;
+    }
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,boosterCredits,boosterLines,xpBoosted,luckyHit,shieldUsed,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
-    return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
+    this.refresh();
+    if(!this.canClaim)return null;
+    let rew=dailyBonusFor(this);
+    this.dailyStreak=rew.streak;
+    this.claimed=$s();
+    this.credits+=rew.credits;
+    this.gems+=rew.gems;
+    this.#e();
+    return rew;
+  }
+  buyBooster(id){
+    this.refresh();
+    let item=consumableBoosters.find(x=>x.id===id);
+    if(!item)return false;
+    let cur=boosterCount(this.boosters,id);
+    if(cur>=item.max||this.credits<item.credits)return false;
+    this.credits-=item.credits;
+    this.boosters[id]=Math.min(item.max,cur+item.charges);
+    this.#e();
+    return true;
+  }
+  upgradePermBooster(id){
+    this.refresh();
+    let lvl=permLevel(this.permUpgrades,id),cost=permUpgradeCost(id,lvl);
+    if(cost==null||this.credits<cost)return false;
+    this.credits-=cost;
+    this.permUpgrades[id]=lvl+1;
+    this.#e();
+    return true;
+  }
+  activeHudBoosters(){
+    let tags=[];
+    for(let b0 of consumableBoosters){
+      let c=boosterCount(this.boosters,b0.id);
+      if(c>0)tags.push({id:b0.id,label:b0.short+(c>1?" ×"+c:""),color:b0.color});
+    }
+    let tl=permLevel(this.permUpgrades,"crowd_tips");
+    if(tl>0)tags.push({id:"crowd_tips",label:"TIPS +"+tl,color:"#ffd25c"});
+    let cl=permLevel(this.permUpgrades,"combo_mult");
+    if(cl>0)tags.push({id:"combo_mult",label:"COMBO LVL "+cl,color:"#b369ff"});
+    return tags;
   }
   owns(e){
     return this.owned.includes(e)
@@ -3211,6 +3364,11 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="cosmetics"));
       return
     }
+    if(boostOpen){
+      renderBoosters();
+      for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="boosters"));
+      return
+    }
     let v=o.kind;
     l.dataset.kind=v,_("preview").dataset.kind=v;
     let K=Ut[v];
@@ -3222,7 +3380,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       sbChip.hidden=false;
     }
     _("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
-    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):$.dataset.category==="cosmetics"?[...tapFxList,...handFxList].some(C=>!t.ownsCosmetic(tapFxList.includes(C)?"tap":"hand",C.id)&&t.level>=(C.level||1)&&(C.gems>0?t.gems>=C.gems:t.credits>=C.credits)):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):$.dataset.category==="cosmetics"?[...tapFxList,...handFxList].some(C=>!t.ownsCosmetic(tapFxList.includes(C)?"tap":"hand",C.id)&&t.level>=(C.level||1)&&(C.gems>0?t.gems>=C.gems:t.credits>=C.credits)):$.dataset.category==="boosters"?(consumableBoosters.some(C=>boosterCount(t.boosters,C.id)<C.max&&t.credits>=C.credits)||permBoosters.some(C=>{let lv=permLevel(t.permUpgrades,C.id),co=permUpgradeCost(C.id,lv);return co!=null&&t.credits>=co;})):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
 
     // Filter pills per category
     let fBar=_("stockFilters");
@@ -3310,22 +3468,85 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
   }
   _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
-  let boothOpen=false,cosmOpen=false,cosmPreviewCanvases=[];
+  let boothOpen=false,cosmOpen=false,boostOpen=false,cosmPreviewCanvases=[];
+  function syncShopPanels(){
+    _("shelf").hidden=boothOpen||cosmOpen||boostOpen;
+    _("boothShop").hidden=!boothOpen;
+    _("cosmeticsShop").hidden=!cosmOpen;
+    let bs=_("boostersShop");if(bs)bs.hidden=!boostOpen;
+  }
   function boothView(h){
     boothOpen=h;
-    if(h)cosmOpen=false;
-    _("shelf").hidden=h||cosmOpen;
-    _("boothShop").hidden=!h;
-    _("cosmeticsShop").hidden=!cosmOpen;
+    if(h){cosmOpen=false;boostOpen=false;}
+    syncShopPanels();
     if(h)renderBooth();
   }
   function cosmeticsView(h){
     cosmOpen=h;
-    if(h)boothOpen=false;
-    _("shelf").hidden=h||boothOpen;
-    _("boothShop").hidden=!boothOpen;
-    _("cosmeticsShop").hidden=!h;
+    if(h){boothOpen=false;boostOpen=false;}
+    syncShopPanels();
     if(h)renderCosmetics();
+  }
+  function boostersView(h){
+    boostOpen=h;
+    if(h){boothOpen=false;cosmOpen=false;}
+    syncShopPanels();
+    if(h)renderBoosters();
+  }
+  function renderBoosters(){
+    _("shopCredits").textContent=jt(t.credits);
+    _("shopFame").textContent=jt(t.fame);
+    let totalCharges=consumableBoosters.reduce((acc,x)=>acc+boosterCount(t.boosters,x.id),0);
+    let totalPerm=permBoosters.reduce((acc,x)=>acc+permLevel(t.permUpgrades,x.id),0);
+    let activeEl=_("boostActiveNow"),permEl=_("boostPermNow"),streakEl=_("boostStreakNow");
+    if(activeEl)activeEl.textContent=totalCharges+" READY";
+    if(permEl)permEl.textContent=totalPerm+" / "+(permBoosters.length*permMaxLevel);
+    if(streakEl)streakEl.textContent=(t.dailyStreak||0)+" DAY"+((t.dailyStreak||0)===1?"":"S");
+
+    let cGrid=_("consumableGrid");
+    if(cGrid){
+      cGrid.replaceChildren(...consumableBoosters.map(item=>{
+        let cnt=boosterCount(t.boosters,item.id),atMax=cnt>=item.max,canBuy=!atMax&&t.credits>=item.credits;
+        let card=document.createElement("article");
+        card.className="boostCard"+(cnt>0?" active":"");
+        card.dataset.booster=item.id;
+        card.style.setProperty("--tone",item.color);
+        let badge=cnt>0?"×"+cnt+" ACTIVE":(item.charges>1?item.charges+" SETS":"1 SET");
+        let btnLbl=atMax?"MAX STACK":canBuy?"BUY · "+jt(item.credits)+" CR":jt(item.credits-t.credits)+" MORE CR";
+        card.innerHTML='<div class="boostTop"><span class="boostShort">'+item.short+'</span><em class="boostBadge">'+badge+'</em></div><b>'+item.name+'</b><small>'+item.info+'</small><button type="button" class="boostBuy"'+(canBuy?"":" disabled")+'>'+btnLbl+'</button>';
+        card.querySelector(".boostBuy").onclick=()=>{
+          if(t.buyBooster(item.id)){
+            s();
+            renderBoosters();
+            cGrid.querySelector('[data-booster="'+item.id+'"] .boostBuy')?.focus({preventScroll:true});
+          }
+        };
+        return card;
+      }));
+    }
+
+    let pGrid=_("permBoostGrid");
+    if(pGrid){
+      pGrid.replaceChildren(...permBoosters.map(item=>{
+        let lvl=permLevel(t.permUpgrades,item.id),cost=permUpgradeCost(item.id,lvl);
+        let canBuy=cost!=null&&t.credits>=cost;
+        let card=document.createElement("article");
+        card.className="permBoostCard"+(lvl>0?" active":"");
+        card.dataset.perm=item.id;
+        card.style.setProperty("--tone",item.color);
+        let pips=Array.from({length:permMaxLevel},(_,idx)=>'<i class="'+(idx<lvl?"on":"")+'"></i>').join("");
+        let btnLbl=cost==null?"MAX LEVEL":canBuy?"UPGRADE · "+jt(cost)+" CR":jt(cost-t.credits)+" MORE CR";
+        card.innerHTML='<div class="permBoostText"><div class="permHead"><b>'+item.name+'</b><span class="permLvl">LVL '+lvl+' / '+permMaxLevel+'</span></div><span class="boothPips" aria-hidden="true">'+pips+'</span><span class="permBonus">'+item.perLevel+'</span><small>'+item.info+'</small></div><button type="button" class="boothBuy"'+(!canBuy?" disabled":"")+'>'+btnLbl+'</button>';
+        card.querySelector(".boothBuy").onclick=()=>{
+          if(t.upgradePermBooster(item.id)){
+            s();
+            renderBoosters();
+            pGrid.querySelector('[data-perm="'+item.id+'"] .boothBuy')?.focus({preventScroll:true});
+          }
+        };
+        return card;
+      }));
+    }
   }
   function drawCosmPreview(cv,kind,item,tm){
     let ctx=cv.getContext("2d"),W=cv.width,H0=cv.height;
@@ -3477,7 +3698,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     h.replaceChildren(...B);
   }
   function L(h,g=h?.kind??o?.kind??"deck",v=1){
-    boothView(false);cosmeticsView(false);
+    boothView(false);cosmeticsView(false);boostersView(false);
     let K=Ut[g];
     o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
   }
@@ -3494,7 +3715,13 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
       return
     }
-    boothView(false);cosmeticsView(false);
+    if(h.dataset.category==="boosters"){
+      boostersView(true);
+      for(let v of f)v.setAttribute("aria-pressed",String(v===h));
+      b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
+      return
+    }
+    boothView(false);cosmeticsView(false);boostersView(false);
     let g=f.findIndex(v=>v.dataset.category===o.kind);
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };
@@ -3556,7 +3783,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
   function K(M=!1){
     let V=t.canClaim;
-    Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),tt("dailyCredits","+"+Ae.credits),tt("dailyGems","+"+Ae.gems),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
+    Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),(()=>{let dr=dailyBonusFor(t);tt("dailyCredits","+"+Rt(dr.credits));tt("dailyGems","+"+dr.gems);})(),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
   }
   Q("claim").onclick=()=>{
     let M=t.claim();
@@ -3615,10 +3842,10 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     !document.hidden&&t.canClaim===Q("alertDot").hidden&&Z()
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
-  },finish(M,V,J0){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
+  },activeBoosters(){return t.activeHudBoosters()},hasShield(){return boosterCount(t.boosters,"combo_shield")>0},finish(M,V,J0){
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake,shieldsUsed:V.shieldsUsed||0});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
@@ -6155,7 +6382,7 @@ async function qt(t,e=!1,n=!1){
   try{
     let a=e?nt.set:g0(t,n,H.difficulty);
     if(yt?.song?.id!==a.mode&&fe("Loading "+a.record.title+"\u2026",2e4),await c0(a),s!==zt||document.hidden)return;
-    Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),Fe=0);
+    Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),nt.shields=!a.practice&&gn.hasShield()?1:0,Fe=0);(()=>{let hb=I("hudBoosters");if(hb){let tags=a.practice?[]:gn.activeBoosters();hb.hidden=!tags.length;hb.innerHTML=tags.map(x=>'<span class="hudBoostPill" style="--tone:'+x.color+'">'+x.label+'</span>').join("");}})();
     let o=nt.set.beat;
     Yt=Fe,ct=new Ne(Y,yt,Wt.input,nt.set,Yt),ct.begin(Y.currentTime+(.055+4*o)-Yt*o),kt("game"),F(I("modeLabel"),a.record.title+" / "+(a.practice?"PRACTICE":a.bpm+" BPM")),I("hud").querySelector("#progress i").style.left=100*nt.set.drop/nt.set.duration+"%",co(),Qe=0,zn=0,po(performance.now())
   }catch(a){
@@ -6301,7 +6528,7 @@ function po(t){
   I("done").style.transform="scaleX("+prog+")";
   I("progress").style.setProperty("--prog",(prog*100).toFixed(2)+"%");
   let a=I("combo"),o=I("feedback"),i=s.feedback,r=n<Yt-.06,l=!r&&s.dropped!=null&&n<s.set.drop+3.46&&n>=s.set.drop-1e-6,c=i&&e-i.time<.51;
-  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(Boolean)?"FILTER":as(s.set,n)));
+  I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?(i.shielded?"SHIELD!":In[i.n]):s.active.some(Boolean)?"FILTER":as(s.set,n)));
   let f=r?n-Math.floor(n):i?e-i.time:1;
   F(I("directions"),ja(n)),za(H.reduce,f);
   for(let d=0;d<z;d++){
