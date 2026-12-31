@@ -71,6 +71,8 @@ class LaserLayer {
     let ratio=Math.min(dpr,limits[q]);
     const maxPixels=[1600*1000,1920*1080,3840*2160,Infinity][q];
     ratio=Math.min(ratio,Math.sqrt(maxPixels/Math.max(1,p.w*p.h)));
+    const pxAmt=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:55)/100));
+    if(pxAmt>0)ratio=Math.min(ratio,Math.max(.38,1-pxAmt*.48));
     const maxSize=this.maxSize||(this.maxSize=g.getParameter(g.MAX_RENDERBUFFER_SIZE)||4096);
     ratio=Math.min(ratio,maxSize/Math.max(1,p.w),maxSize/Math.max(1,p.h));
     const w=Math.max(1,Math.round(p.w*ratio)),h=Math.max(1,Math.round(p.h*ratio));
@@ -485,14 +487,16 @@ class PyroShow {
     this.ctx=canvas?.getContext('2d');
     this.w=0;this.h=0;
   }
-  resize(w,h,tall,low){
+  resize(w,h,tall,low,px=0){
     if(!this.ctx)return;
-    const scale=low?.32:.42;
-    const pw=Math.max(180,Math.round(Math.min(tall?280:460,w*scale)));
-    const ph=Math.max(160,Math.round(pw*(h/Math.max(1,w))));
+    const scale=(low?.32:.42)*(1-px*.34);
+    const pw=Math.max(140,Math.round(Math.min(tall?280:460,w*scale)));
+    const ph=Math.max(120,Math.round(pw*(h/Math.max(1,w))));
+    this.ctx.imageSmoothingEnabled=px<.15;
     if(pw===this.w&&ph===this.h)return;
     this.w=pw;this.h=ph;
     this.canvas.width=pw;this.canvas.height=ph;
+    this.ctx.imageSmoothingEnabled=px<.15;
   }
   flameColumn(c,x,baseY,height,width,t,seed,intensity){
     // Flame jet: narrow licking tongues with a ragged, wavering edge,

@@ -865,3 +865,34 @@
     max-height: 52px;
   }
 }
+
+/* === Pixel-Look Graphics Direction (configurable via H.pixelLook) === */
+html[data-pixel]:not([data-pixel='off']) #stage canvas:not(#grain):not(#edge) {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+html[data-pixel]:not([data-pixel='off']) #hud .pill,
+html[data-pixel]:not([data-pixel='off']) #score,
+html[data-pixel]:not([data-pixel='off']) #combo,
+html[data-pixel]:not([data-pixel='off']) #multi,
+html[data-pixel]:not([data-pixel='off']) #liveAccuracy {
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.92), 0 0 8px rgba(255, 58, 38, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+html[data-pixel]:not([data-pixel='off']) #hud button,
+html[data-pixel]:not([data-pixel='off']) #groove,
+html[data-pixel]:not([data-pixel='off']) #hands button {
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+html[data-pixel='high'] #stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: calc(var(--pixel-amt, 0.55) * 0.12);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px);
+}
