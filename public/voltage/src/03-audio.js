@@ -238,6 +238,121 @@ function renderSynthTrack(ctx,chart){
     }
   }
 
+  // Tier-3 style signatures layered onto the shared house/techno engine.
+  const style=syn.style;
+  const tier3=["afro","electro","chicago","dub","hardgroove","industrial","basshouse","trance","jackin","breaks"].includes(style);
+  if(tier3){
+    const add=(at,dur,fn)=>{
+      const s0=Math.max(0,Math.round(at*beatS));
+      const n=Math.min(len-s0,Math.round(dur*sr));
+      for(let i=0;i<n;i++){const v=fn(i/sr,i); if(!v) continue; L[s0+i]+=v[0]; R0[s0+i]+=v[1];}
+    };
+    if(style==="afro"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop) continue;
+        for(const [off,tone] of [[.5,190],[1.5,150],[2.5,210],[3.25,170]]){
+          add(b+off,.16,(t)=>{const env=Math.exp(-t*18); const v=Math.sin(2*Math.PI*tone*t)*env*.16; return [v*.8,v];});
+        }
+        add(b+.75,.08,(t)=>{const env=Math.exp(-t*40); const nse=(rnd()*2-1)*env*.08; return [nse,nse*.6];});
+      }
+    }else if(style==="electro"){
+      for(let b=0;b<chart.duration;b+=.5){
+        if(isBreak(b)&&b<rec.drop-4) continue;
+        const hz=midiHz(syn.root+12+(Math.floor(b*2)%4===3?7:0));
+        add(b,.18,(t)=>{const env=Math.exp(-t*16); const ph=(hz*t)%1; const v=(ph<.5?1:-1)*env*.12; return [v,v*.7];});
+      }
+    }else if(style==="chicago"){
+      for(let b=0;b<chart.duration;b+=2){
+        if(b<rec.intro) continue;
+        const rootN=syn.root+12+syn.scale[Math.floor(b/2)%syn.scale.length];
+        const freqs=[0,4,7,11].map(iv=>midiHz(rootN+iv));
+        add(b+.5,beatS/sr*1.1,(t)=>{
+          const env=Math.min(1,t*80)*Math.exp(-t*3.2);
+          let sL=0,sR=0;
+          freqs.forEach((f,k)=>{const w=Math.sin(2*Math.PI*f*t); if(k%2) sR+=w; else sL+=w;});
+          return [sL*env*.07,sR*env*.07];
+        });
+      }
+    }else if(style==="dub"){
+      for(let b=2;b<chart.duration;b+=4){
+        const rootN=syn.root+12+syn.scale[Math.floor(b/4)%syn.scale.length];
+        for(let echo=0;echo<4;echo++){
+          const amp=.12*Math.pow(.55,echo);
+          add(b+echo*.75,beatS/sr*1.6,(t)=>{
+            const env=Math.min(1,t*30)*Math.exp(-t*1.6);
+            const v=(Math.sin(2*Math.PI*midiHz(rootN)*t)+.5*Math.sin(2*Math.PI*midiHz(rootN+7)*t))*env*amp;
+            return echo%2?[v*.4,v]:[v,v*.4];
+          });
+        }
+      }
+    }else if(style==="hardgroove"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4;
+        if(isBreak(b)&&b<rec.drop) continue;
+        if(st%2===1) add(b,.05,(t)=>{const env=Math.exp(-t*55); const nse=(rnd()*2-1)*env*.07; return [nse*.7,nse];});
+        if(st%4===2) add(b,.09,(t)=>{const env=Math.exp(-t*30); const v=Math.sin(2*Math.PI*180*t)*env*.12; return [v,v*.85];});
+      }
+    }else if(style==="industrial"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4) continue;
+        add(b+.5,.12,(t)=>{const env=Math.exp(-t*22); const nse=Math.tanh((rnd()*2-1)*3)*env*.14; return [nse,nse*.9];});
+        if(b%4===3) add(b+.75,.2,(t)=>{const env=Math.exp(-t*12); const v=Math.tanh(Math.sin(2*Math.PI*(90-t*40)*t)*2)*env*.1; return [v*.8,v];});
+      }
+    }else if(style==="basshouse"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2;
+        if(isBreak(b)&&b<rec.drop-4) continue;
+        const hz=midiHz(syn.root+(st%4===3?12:0));
+        add(b+.5,.22,(t)=>{
+          const env=Math.min(1,t*200)*Math.exp(-t*7);
+          const wob=.5+.5*Math.sin(2*Math.PI*(b>=rec.drop?6:3)*t);
+          const v=Math.tanh(Math.sin(2*Math.PI*hz*t)*2.2)*env*(.16+.16*wob);
+          return [v,v];
+        });
+      }
+    }else if(style==="trance"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4;
+        if(b<rec.intro) continue;
+        const hz=midiHz(syn.root+24+arpPat[st%16]);
+        add(b,.12,(t)=>{
+          const env=Math.exp(-t*14);
+          let v=0;
+          for(let d=-2;d<=2;d++) v+=((hz*(1+d*.006)*t)%1)*2-1;
+          v=v/5*env*(b>=rec.drop?.11:.07);
+          const pan=.5+.4*Math.sin(st*.9);
+          return [v*(1-pan*.4),v*(.6+pan*.4)];
+        });
+      }
+    }else if(style==="jackin"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop) continue;
+        const swing=.08;
+        add(b+.5+swing,.07,(t)=>{const env=Math.exp(-t*48); const nse=(rnd()*2-1)*env*.1; return [nse,nse*.75];});
+        if(b%2===1) add(b+.25,.16,(t)=>{
+          const env=Math.min(1,t*90)*Math.exp(-t*8);
+          const f=midiHz(syn.root+19);
+          const v=(Math.sin(2*Math.PI*f*t)+.4*Math.sin(2*Math.PI*f*2*t))*env*.1;
+          return [v*.75,v];
+        });
+      }
+    }else if(style==="breaks"){
+      for(let b=0;b<chart.duration;b++){
+        if(b<rec.intro) continue;
+        // broken beat: extra kick on the "and" of 2, snare displaced
+        if(!isBreak(b) || b>=rec.drop){
+          add(b+1.5,.16,(t)=>{
+            const env=Math.exp(-t*14);
+            const f=48+90*Math.exp(-t*30);
+            const v=Math.tanh(Math.sin(2*Math.PI*f*t)*1.6)*env*.28;
+            return [v,v];
+          });
+          add(b+2.5,.12,(t)=>{const env=Math.exp(-t*24); const n=(rnd()*2-1)*env*.16; return [n*.9,n];});
+        }
+      }
+    }
+  }
+
   // Soft master limiter so stereo output is punchy, loud, and clip-free
   for(let i=0;i<len;i++){
     L[i]=Math.tanh(L[i]*1.15)*.92;

@@ -193,11 +193,13 @@ var Ae={credits:100,gems:2},v0=10,Go={
   lowline:[0,0,1],ivory:[60,60,1],afterhours:[150,90,1],bongo:[260,110,1],sidewinder:[390,140,1],
   shutter:[550,170,1],blackice:[740,200,1],redline:[950,240,1],nightbus:[1190,280,1],overdrive:[1500,350,1],
   velvet:[180,220,2],submerge:[320,280,2],acidrain:[500,350,3],monolith:[720,420,3],horizon:[960,500,4],
-  motorcity:[1250,600,4],twostep:[1550,700,5],solstice:[1900,820,5],turbine:[2300,960,6],hyperdrive:[2800,1150,7]
+  motorcity:[1250,600,4],twostep:[1550,700,5],solstice:[1900,820,5],turbine:[2300,960,6],hyperdrive:[2800,1150,7],
+  sahara:[3200,1300,8],circuit:[3650,1460,8],southloop:[4150,1640,9],dubline:[4700,1840,9],stampede:[5300,2060,10],
+  industria:[5950,2300,10],bassline:[6650,2560,11],skytrace:[7400,2840,11],jackpot:[8200,3140,12],breakbeat:[9100,3460,13]
 },Zn=Mt.map(({id:t,title:e,genre:n,bpm:s,tier:tr,creditMult:cm,color:col},a)=>{
   let[o,i,lvl=1]=Go[t]||[0,0,1];
   let multStr=cm&&cm>1?" · "+cm.toFixed(2).replace(/0$/,"")+"x CR":"";
-  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=2?"TIER 2 · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
+  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=3?"TIER 3 · ":tr>=2?"TIER 2 · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
 }),we=[...Zn].sort((t,e)=>(t.tier-e.tier)||(t.fame-e.fame)),
 jo=[
 ["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],
@@ -430,7 +432,7 @@ var Un=class{
     let r=baseCredits+boothCredits+styleCredits;
     let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=2?1.25:1));
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:1));
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
     return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
