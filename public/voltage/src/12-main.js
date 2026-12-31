@@ -288,7 +288,9 @@ function Ga(){
     i.append(In[o],r),r.textContent=t.counts[o],I("breakdown").append(i)
   }
   let a=t.extras?t.extras+(t.extras===1?" extra tap.":" extra taps."):t.oneTake?"Every hit was perfect!":t.dropped===3?"Perfect Drop! You nailed both cues.":t.dropped?"You hit the drop! Aim for perfect timing.":"Release KEYS and hit KICK at the same time.";
-  F(I("endtip"),a),gn.finish(n?"practice":Xt,t),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
+  let award=gn.finish(n?"practice":Xt,t,H.difficulty);
+  if(award?.newTrophy)a+=" "+H.difficulty+" trophy earned!";
+  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
 }
 function ja(t){
   if(gt)return"";

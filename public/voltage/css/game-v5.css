@@ -2370,6 +2370,43 @@ input[role='switch'] {
   position: relative;
   border-radius: 0;
 }
+.trackTrophies {
+  position: absolute;
+  z-index: 8;
+  right: 5%;
+  top: 5%;
+  display: flex;
+  gap: 4px;
+  min-height: 18px;
+  padding: 4px 5px;
+  border: 1px solid rgba(255, 244, 232, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 6, 8, 0.78);
+  backdrop-filter: blur(6px);
+}
+.trackTrophies i {
+  width: 10px;
+  height: 13px;
+  display: block;
+  opacity: 0.18;
+  background: #a6a0a0;
+  clip-path: polygon(12% 0,88% 0,82% 48%,100% 48%,100% 58%,74% 58%,70% 78%,88% 78%,88% 100%,12% 100%,12% 78%,30% 78%,26% 58%,0 58%,0 48%,18% 48%);
+}
+.trackTrophies i[data-difficulty="Easy"].earned {
+  opacity: 1;
+  background: #9de2c0;
+  filter: drop-shadow(0 0 5px rgba(157,226,192,.55));
+}
+.trackTrophies i[data-difficulty="Normal"].earned {
+  opacity: 1;
+  background: #ffd25c;
+  filter: drop-shadow(0 0 5px rgba(255,210,92,.55));
+}
+.trackTrophies i[data-difficulty="Hard"].earned {
+  opacity: 1;
+  background: #ff5a45;
+  filter: drop-shadow(0 0 5px rgba(255,90,69,.55));
+}
 .jewel {
   width: 100%;
   aspect-ratio: 1 / 1;
