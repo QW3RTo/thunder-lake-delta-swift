@@ -157,9 +157,18 @@ function gs(){
     r=null
   }).catch(()=>{}),function(c,f){
     let d=e.textContent,u=n.textContent,p=d+"/"+u;
-    r!==p&&(Yo(s,d,u,u==="MISS"?"#ffc3b5":u==="GREAT"?"#ff644d":"#ff1019"),Oo(s,a,o),r=p);
-    let S=c||f>.29?1:1+.1*Math.exp(-Math.max(0,f)*18);
-    i.style.transform=S===1?"none":"scale("+S+")"
+    if(r!==p){
+      let col=u==="PERFECT"?"#ffe68a":u==="GREAT"?"#ff7452":u==="GOOD"?"#72e8ff":u==="MISS"?"#ff7d85":"#ff3b28";
+      Yo(s,d,u,col);Oo(s,a,o);r=p;
+    }
+    if(c||f>.32){
+      i.style.transform="none";
+    }else{
+      let t0=Math.max(0,f);
+      let S=1+.15*Math.exp(-t0*16);
+      let ty=-6*Math.exp(-t0*14);
+      i.style.transform="translateY("+ty.toFixed(2)+"px) scale("+S.toFixed(4)+")";
+    }
   }
 }
 var Ae={credits:100,gems:2},v0=10,Go={lowline:[0,0],ivory:[60,60],afterhours:[150,90],bongo:[260,110],sidewinder:[390,140],shutter:[550,170],blackice:[740,200],redline:[950,240],nightbus:[1190,280],overdrive:[1500,350]},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s},a)=>{

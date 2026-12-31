@@ -151,7 +151,26 @@ function xs(t,e,n,s,a,o,i){
   let r=(n?E0:H0)[s?0:1],[l,c,f,d,u,p]=r;
   t.save(),t.clip(Cs(r,n),"evenodd"),t.translate(l,c),t.rotate(p),t.scale(s?f:-f,u),ut(t,1,Math.PI/2,Math.PI/2,.075,"#0f0303"),ut(t,1,Math.PI/2,Math.PI/2,.037,i?.led??"#fa4631"),t.globalAlpha=.9;
   for(let S=0;S<2;S++)t.save(),S&&t.scale(1,d/u),t.beginPath(),t.rect(-1,S?-1:-.01,2,1.01),t.clip(),t.rotate(a*Math.PI/2+(s?0:1.65)),t.drawImage(e,-1,-1,2,2),t.restore();
-  t.globalAlpha=.22+o*.44,ut(t,.984,1.38,1.35,.03,i?.light??"#ffdccf"),ut(t,.3,1.47,1.16,.015,"#fff3df"),t.restore()
+  t.globalAlpha=.22+o*.44,ut(t,.984,1.38,1.35,.03,i?.light??"#ffdccf"),ut(t,.3,1.47,1.16,.015,"#fff3df");
+  // Soft glowing vinyl rim & orbiting light streaks around spinning turntable records
+  let red=!!H?.reduce,fl=H?H.flashes/100:1;
+  let glowAlpha=(.26+.34*o)*(.45+.55*fl);
+  t.globalCompositeOperation="lighter";
+  t.globalAlpha=glowAlpha*.58;
+  ut(t,1.03,0,Math.PI,.085,i?.led??"#ff3824");
+  t.globalAlpha=glowAlpha*.42;
+  ut(t,.96,0,Math.PI,.038,i?.light??"#ff9c78");
+  let spin=red?a*.18:a*Math.PI*.55+(s?0:2.1);
+  for(let k=0;k<3;k++){
+    let ang=spin+k*2.094;
+    let rad=k===0?1.015:k===1?.955:.82;
+    let span=k===0?.46:k===1?.34:.28;
+    t.globalAlpha=glowAlpha*(k===0?.92:k===1?.74:.52);
+    ut(t,rad,ang,span,k===0?.042:.028,k===2?(i?.led??"#ff4a30"):"#ff8a5c");
+    t.globalAlpha=glowAlpha*(k===0?.95:.75);
+    ut(t,rad,ang+span*.72,span*.24,k===0?.02:.014,"#fff4e4");
+  }
+  t.restore()
 }
 function ut(t,e,n,s,a,o){
   t.beginPath(),t.arc(0,0,e,n-s,n+s),t.strokeStyle=o,t.lineWidth=a,t.stroke()
@@ -246,10 +265,66 @@ function ua(t,e,n,s,a,o){
   let m=e?226+46*s:354+82*s;
   dt(t,r,m,e?1178:686,e?47:65,e?212:153,.18+a*.38),dt(t,r,m,e?1178:686,8,e?114:95,o*.32)
 }
-function ha(t,e,n,s,a){
-  t.save(),e?t.transform(84,-15,23,79,91,757):t.transform(90,-6,18,68,122,417);
+function ha(t,e,n,s,a,show){
+  let red=!!H?.reduce,fl=H?H.flashes/100:1;
+  let au=show?.audio??{};
+  let bass=Math.max(show?.kick||0,show?.bass||0,au.low||0,au.punch||0);
+  let mid=au.mid||show?.clap||0,high=au.high||show?.keys||0,lvl=Math.max(au.level||0,s*.75);
+  let bounce=red?0:-bass*(e?5.8:4.4);
+  t.save();
+  t.globalCompositeOperation="source-over";
+  if(e)t.transform(84,-15,23,79*(1+(red?0:bass*.03)),91,757+bounce);
+  else t.transform(90,-6,18,68*(1+(red?0:bass*.03)),122,417+bounce);
+  // Subtle bouncing glowing rim around the laptop screen
+  t.globalAlpha=.42+.38*bass*(.4+.6*fl);
+  t.strokeStyle="#ff3e2c";
+  t.lineWidth=.028;
+  t.strokeRect(-.02,-.02,1.04,1.04);
+  // Dark screen canvas with soft crimson backlight
+  t.beginPath();t.rect(0,0,1,1);t.clip();
+  t.globalAlpha=.88;
+  t.fillStyle="#090204";
+  t.fillRect(0,0,1,1);
+  let bg=t.createRadialGradient(.5,.5,.05,.5,.5,.72);
+  bg.addColorStop(0,"rgba(255,32,22,"+(.22+.26*bass)+")");
+  bg.addColorStop(1,"rgba(10,2,4,0)");
+  t.fillStyle=bg;
+  t.fillRect(0,0,1,1);
+  // Faint waveform center axis
+  t.globalAlpha=.35;
+  t.fillStyle="#ff4838";
+  t.fillRect(0,.49,1,.02);
+  // Live music-reactive symmetric red neon waveform bars
+  let bars=24,phase=red?n*.4:n*5.2;
+  t.globalCompositeOperation="lighter";
+  for(let k=0;k<bars;k++){
+    let u=k/(bars-1);
+    let env=Math.sin(u*Math.PI);
+    let w1=Math.abs(Math.sin(phase+u*9.5))*(.35+.65*bass);
+    let w2=Math.abs(Math.cos(phase*1.35-u*15.2))*(.25+.75*mid);
+    let w3=Math.abs(Math.sin(phase*2.1+u*23.4))*(.2+.8*high);
+    let amp=R((.08+(.42*w1+.32*w2+.26*w3)*(.45+.75*lvl))*env,.04,.46);
+    let bx=u*.94+.03,bw=.94/bars*.62;
+    t.globalAlpha=.72+.28*amp;
+    t.fillStyle="#ff2018";
+    t.fillRect(bx-bw*.5,.5-amp,bw,amp*2);
+    t.globalAlpha=.55+.4*bass;
+    t.fillStyle="#ffd8cc";
+    t.fillRect(bx-bw*.24,.5-amp*.56,bw*.48,amp*1.12);
+  }
+  // Scrolling playhead & glossy screen reflection
   let o=n/8%1;
-  t.globalAlpha=.5+.44*s,t.fillStyle="#fff1db",t.fillRect(o,.04,.026,.89),t.fillStyle="#ff341d",t.globalAlpha=.28,t.fillRect(0,.04,o,.89),t.beginPath(),t.rect(0,0,1,1),t.clip(),t.translate(.5+a*.6,.5),t.rotate(.53),dt(t,Vt.white,0,0,.24,1.7,.16+.27*s),dt(t,Vt.white,.097,0,.035,1.65,.18+.21*s),t.restore()
+  t.globalAlpha=.55+.4*s;
+  t.fillStyle="#fff1db";
+  t.fillRect(o,.03,.024,.94);
+  t.fillStyle="#ff341d";
+  t.globalAlpha=.18;
+  t.fillRect(0,.03,o,.94);
+  if(Vt?.white){
+    t.translate(.5+a*.6,.5);t.rotate(.53);
+    dt(t,Vt.white,0,0,.22,1.6,.12+.18*s);
+  }
+  t.restore()
 }
 function Ts(t,e,n,s,a,o,i="classic"){
   let r=x0(i),l=r.id!=="classic"?r:null;
@@ -267,7 +342,7 @@ function Ts(t,e,n,s,a,o,i="classic"){
     let Z=v?Math.max(s.kick,s.bass):Math.max(s.clap,s.keys),M=R(Z*.81+h+.17*T)*L,V=R(.17+x*.46+s.clap*.37+s.impact+.35*M)*L,J=(v?1:-1)*(.59*P+.21*s.sway)+.2*nn(n*1.22+g*.68),N=R(m*.5+k*.68+s.kick*.5+s.impact)*L;
     l&&L0(t,l,d,v,K,A,J,M,a),o&&xs(t,o,d,v,n,M,l),t.globalCompositeOperation="screen",t.globalAlpha=.16+.52*M;
     let X=t.createRadialGradient(B,$,0,B,$,245);
-    if(X.addColorStop(0,l?l.tint+"61":"#ff210361"),X.addColorStop(.66,l?l.led+"75":"#ff120575"),X.addColorStop(1,l?l.tint+"00":"#ec070000"),t.fillStyle=X,t.fillRect(B-245,$-245,490,490),l||ia(t,K,v,n,s,M,a),da(t,d,v,J,N,V,a),!a)ca(t,d,v,J,M,V),ua(t,d,v,J,M,V),v&&n>=0&&ha(t,d,n,M,J);else{
+    if(X.addColorStop(0,l?l.tint+"61":"#ff210361"),X.addColorStop(.66,l?l.led+"75":"#ff120575"),X.addColorStop(1,l?l.tint+"00":"#ec070000"),t.fillStyle=X,t.fillRect(B-245,$-245,490,490),l||ia(t,K,v,n,s,M,a),da(t,d,v,J,N,V,a),!a)ca(t,d,v,J,M,V),ua(t,d,v,J,M,V),v&&n>=0&&ha(t,d,n,M,J,s);else{
       let j=B+74*Jn(1.11+J),D=$+29*nn(1.11+J),st=t.createRadialGradient(j,D,0,j,D,49);
       st.addColorStop(0,"#fff6dc"),st.addColorStop(.33,l?l.light+"9e":"#ffb4a39e"),st.addColorStop(1,l?l.tint+"00":"#ff895800"),t.globalAlpha=.19+.42*V,t.fillStyle=st,t.fillRect(j-49,D-49,98,98)
     }

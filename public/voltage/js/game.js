@@ -1067,9 +1067,18 @@ function gs(){
     r=null
   }).catch(()=>{}),function(c,f){
     let d=e.textContent,u=n.textContent,p=d+"/"+u;
-    r!==p&&(Yo(s,d,u,u==="MISS"?"#ffc3b5":u==="GREAT"?"#ff644d":"#ff1019"),Oo(s,a,o),r=p);
-    let S=c||f>.29?1:1+.1*Math.exp(-Math.max(0,f)*18);
-    i.style.transform=S===1?"none":"scale("+S+")"
+    if(r!==p){
+      let col=u==="PERFECT"?"#ffe68a":u==="GREAT"?"#ff7452":u==="GOOD"?"#72e8ff":u==="MISS"?"#ff7d85":"#ff3b28";
+      Yo(s,d,u,col);Oo(s,a,o);r=p;
+    }
+    if(c||f>.32){
+      i.style.transform="none";
+    }else{
+      let t0=Math.max(0,f);
+      let S=1+.15*Math.exp(-t0*16);
+      let ty=-6*Math.exp(-t0*14);
+      i.style.transform="translateY("+ty.toFixed(2)+"px) scale("+S.toFixed(4)+")";
+    }
   }
 }
 var Ae={credits:100,gems:2},v0=10,Go={lowline:[0,0],ivory:[60,60],afterhours:[150,90],bongo:[260,110],sidewinder:[390,140],shutter:[550,170],blackice:[740,200],redline:[950,240],nightbus:[1190,280],overdrive:[1500,350]},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s},a)=>{
@@ -1517,7 +1526,26 @@ function xs(t,e,n,s,a,o,i){
   let r=(n?E0:H0)[s?0:1],[l,c,f,d,u,p]=r;
   t.save(),t.clip(Cs(r,n),"evenodd"),t.translate(l,c),t.rotate(p),t.scale(s?f:-f,u),ut(t,1,Math.PI/2,Math.PI/2,.075,"#0f0303"),ut(t,1,Math.PI/2,Math.PI/2,.037,i?.led??"#fa4631"),t.globalAlpha=.9;
   for(let S=0;S<2;S++)t.save(),S&&t.scale(1,d/u),t.beginPath(),t.rect(-1,S?-1:-.01,2,1.01),t.clip(),t.rotate(a*Math.PI/2+(s?0:1.65)),t.drawImage(e,-1,-1,2,2),t.restore();
-  t.globalAlpha=.22+o*.44,ut(t,.984,1.38,1.35,.03,i?.light??"#ffdccf"),ut(t,.3,1.47,1.16,.015,"#fff3df"),t.restore()
+  t.globalAlpha=.22+o*.44,ut(t,.984,1.38,1.35,.03,i?.light??"#ffdccf"),ut(t,.3,1.47,1.16,.015,"#fff3df");
+  // Soft glowing vinyl rim & orbiting light streaks around spinning turntable records
+  let red=!!H?.reduce,fl=H?H.flashes/100:1;
+  let glowAlpha=(.26+.34*o)*(.45+.55*fl);
+  t.globalCompositeOperation="lighter";
+  t.globalAlpha=glowAlpha*.58;
+  ut(t,1.03,0,Math.PI,.085,i?.led??"#ff3824");
+  t.globalAlpha=glowAlpha*.42;
+  ut(t,.96,0,Math.PI,.038,i?.light??"#ff9c78");
+  let spin=red?a*.18:a*Math.PI*.55+(s?0:2.1);
+  for(let k=0;k<3;k++){
+    let ang=spin+k*2.094;
+    let rad=k===0?1.015:k===1?.955:.82;
+    let span=k===0?.46:k===1?.34:.28;
+    t.globalAlpha=glowAlpha*(k===0?.92:k===1?.74:.52);
+    ut(t,rad,ang,span,k===0?.042:.028,k===2?(i?.led??"#ff4a30"):"#ff8a5c");
+    t.globalAlpha=glowAlpha*(k===0?.95:.75);
+    ut(t,rad,ang+span*.72,span*.24,k===0?.02:.014,"#fff4e4");
+  }
+  t.restore()
 }
 function ut(t,e,n,s,a,o){
   t.beginPath(),t.arc(0,0,e,n-s,n+s),t.strokeStyle=o,t.lineWidth=a,t.stroke()
@@ -1612,10 +1640,66 @@ function ua(t,e,n,s,a,o){
   let m=e?226+46*s:354+82*s;
   dt(t,r,m,e?1178:686,e?47:65,e?212:153,.18+a*.38),dt(t,r,m,e?1178:686,8,e?114:95,o*.32)
 }
-function ha(t,e,n,s,a){
-  t.save(),e?t.transform(84,-15,23,79,91,757):t.transform(90,-6,18,68,122,417);
+function ha(t,e,n,s,a,show){
+  let red=!!H?.reduce,fl=H?H.flashes/100:1;
+  let au=show?.audio??{};
+  let bass=Math.max(show?.kick||0,show?.bass||0,au.low||0,au.punch||0);
+  let mid=au.mid||show?.clap||0,high=au.high||show?.keys||0,lvl=Math.max(au.level||0,s*.75);
+  let bounce=red?0:-bass*(e?5.8:4.4);
+  t.save();
+  t.globalCompositeOperation="source-over";
+  if(e)t.transform(84,-15,23,79*(1+(red?0:bass*.03)),91,757+bounce);
+  else t.transform(90,-6,18,68*(1+(red?0:bass*.03)),122,417+bounce);
+  // Subtle bouncing glowing rim around the laptop screen
+  t.globalAlpha=.42+.38*bass*(.4+.6*fl);
+  t.strokeStyle="#ff3e2c";
+  t.lineWidth=.028;
+  t.strokeRect(-.02,-.02,1.04,1.04);
+  // Dark screen canvas with soft crimson backlight
+  t.beginPath();t.rect(0,0,1,1);t.clip();
+  t.globalAlpha=.88;
+  t.fillStyle="#090204";
+  t.fillRect(0,0,1,1);
+  let bg=t.createRadialGradient(.5,.5,.05,.5,.5,.72);
+  bg.addColorStop(0,"rgba(255,32,22,"+(.22+.26*bass)+")");
+  bg.addColorStop(1,"rgba(10,2,4,0)");
+  t.fillStyle=bg;
+  t.fillRect(0,0,1,1);
+  // Faint waveform center axis
+  t.globalAlpha=.35;
+  t.fillStyle="#ff4838";
+  t.fillRect(0,.49,1,.02);
+  // Live music-reactive symmetric red neon waveform bars
+  let bars=24,phase=red?n*.4:n*5.2;
+  t.globalCompositeOperation="lighter";
+  for(let k=0;k<bars;k++){
+    let u=k/(bars-1);
+    let env=Math.sin(u*Math.PI);
+    let w1=Math.abs(Math.sin(phase+u*9.5))*(.35+.65*bass);
+    let w2=Math.abs(Math.cos(phase*1.35-u*15.2))*(.25+.75*mid);
+    let w3=Math.abs(Math.sin(phase*2.1+u*23.4))*(.2+.8*high);
+    let amp=R((.08+(.42*w1+.32*w2+.26*w3)*(.45+.75*lvl))*env,.04,.46);
+    let bx=u*.94+.03,bw=.94/bars*.62;
+    t.globalAlpha=.72+.28*amp;
+    t.fillStyle="#ff2018";
+    t.fillRect(bx-bw*.5,.5-amp,bw,amp*2);
+    t.globalAlpha=.55+.4*bass;
+    t.fillStyle="#ffd8cc";
+    t.fillRect(bx-bw*.24,.5-amp*.56,bw*.48,amp*1.12);
+  }
+  // Scrolling playhead & glossy screen reflection
   let o=n/8%1;
-  t.globalAlpha=.5+.44*s,t.fillStyle="#fff1db",t.fillRect(o,.04,.026,.89),t.fillStyle="#ff341d",t.globalAlpha=.28,t.fillRect(0,.04,o,.89),t.beginPath(),t.rect(0,0,1,1),t.clip(),t.translate(.5+a*.6,.5),t.rotate(.53),dt(t,Vt.white,0,0,.24,1.7,.16+.27*s),dt(t,Vt.white,.097,0,.035,1.65,.18+.21*s),t.restore()
+  t.globalAlpha=.55+.4*s;
+  t.fillStyle="#fff1db";
+  t.fillRect(o,.03,.024,.94);
+  t.fillStyle="#ff341d";
+  t.globalAlpha=.18;
+  t.fillRect(0,.03,o,.94);
+  if(Vt?.white){
+    t.translate(.5+a*.6,.5);t.rotate(.53);
+    dt(t,Vt.white,0,0,.22,1.6,.12+.18*s);
+  }
+  t.restore()
 }
 function Ts(t,e,n,s,a,o,i="classic"){
   let r=x0(i),l=r.id!=="classic"?r:null;
@@ -1633,7 +1717,7 @@ function Ts(t,e,n,s,a,o,i="classic"){
     let Z=v?Math.max(s.kick,s.bass):Math.max(s.clap,s.keys),M=R(Z*.81+h+.17*T)*L,V=R(.17+x*.46+s.clap*.37+s.impact+.35*M)*L,J=(v?1:-1)*(.59*P+.21*s.sway)+.2*nn(n*1.22+g*.68),N=R(m*.5+k*.68+s.kick*.5+s.impact)*L;
     l&&L0(t,l,d,v,K,A,J,M,a),o&&xs(t,o,d,v,n,M,l),t.globalCompositeOperation="screen",t.globalAlpha=.16+.52*M;
     let X=t.createRadialGradient(B,$,0,B,$,245);
-    if(X.addColorStop(0,l?l.tint+"61":"#ff210361"),X.addColorStop(.66,l?l.led+"75":"#ff120575"),X.addColorStop(1,l?l.tint+"00":"#ec070000"),t.fillStyle=X,t.fillRect(B-245,$-245,490,490),l||ia(t,K,v,n,s,M,a),da(t,d,v,J,N,V,a),!a)ca(t,d,v,J,M,V),ua(t,d,v,J,M,V),v&&n>=0&&ha(t,d,n,M,J);else{
+    if(X.addColorStop(0,l?l.tint+"61":"#ff210361"),X.addColorStop(.66,l?l.led+"75":"#ff120575"),X.addColorStop(1,l?l.tint+"00":"#ec070000"),t.fillStyle=X,t.fillRect(B-245,$-245,490,490),l||ia(t,K,v,n,s,M,a),da(t,d,v,J,N,V,a),!a)ca(t,d,v,J,M,V),ua(t,d,v,J,M,V),v&&n>=0&&ha(t,d,n,M,J,s);else{
       let j=B+74*Jn(1.11+J),D=$+29*nn(1.11+J),st=t.createRadialGradient(j,D,0,j,D,49);
       st.addColorStop(0,"#fff6dc"),st.addColorStop(.33,l?l.light+"9e":"#ffb4a39e"),st.addColorStop(1,l?l.tint+"00":"#ff895800"),t.globalAlpha=.19+.42*V,t.fillStyle=st,t.fillRect(j-49,D-49,98,98)
     }
@@ -3347,7 +3431,7 @@ class PyroShow {
   }
 }
 
-var xa="#version 300 es\nlayout(location=0) in vec3 p;\nlayout(location=1) in vec3 normal;\nlayout(location=2) in vec3 x;\nlayout(location=3) in vec3 y;\nlayout(location=4) in vec3 z;\nlayout(location=5) in vec4 pos;\nuniform vec2 size;\nuniform vec2 surge;\nuniform float snap;\nout vec3 N;\nout vec3 V;\nout float kind;\nout float trail;\nvoid main(){\n vec3 m=pos.xyz+x*p.x+y*p.y+z*p.z;\n float lens=1000./(1000.-m.z);\n V=m;\n kind=pos.w;\n vec2 view=m.xy-vec2(size.x*.5,0.);\n // The first row moves past the lens faster than the dancers behind it.\n view.x+=surge.x*(m.z+28.)*.09;\n view*=lens;\n // Roll the projection off near the top edge of the fisheye in portrait.\n float cap=size.y*.78;\n float over=max(0.,view.y-cap);\n view.y=min(view.y,cap)+over/(1.+over/(size.y*.57));\n vec4 clip=vec4(view*2./size+vec2(0.,-1.),-m.z/230.,1.);\n // Subtle PS2-era subpixel vertex snapping when motion is enabled.\n if(snap>.5){\n  vec2 grid=vec2(210.,120.);\n  clip.xy=floor(clip.xy*grid+.5)/grid;\n }\n gl_Position=clip;\n float radius=abs(view.x)/size.x*.44+clamp((72.-m.z)*.006,0.,.66);\n trail=surge.y>0.?1.-smoothstep(.02,.23,abs(radius-surge.y)):0.;\n N=normalize(mat3(x/dot(x,x),y/dot(y,y),z/dot(z,z))*normal);\n}\n",La="#version 300 es\nprecision highp float;\nin vec3 N;\nin vec3 V;\nin float kind;\nin float trail;\nuniform vec3 light;\nuniform vec4 rimLight;\nuniform vec4 sweep;\nuniform vec2 size;\nuniform float pyroHeat;\nout vec4 color;\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\nvec3 quantPS2(vec3 c, ivec2 px){\n float d=bayer4(px);\n return floor(clamp(c,0.,1.)*28.+d+.5)/28.;\n}\nvoid main(){\n vec3 n=normalize(N);\n float h=sin(V.x*.022+light.z)*.5+.5;\n vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));\n float rim=pow(1.-clamp(n.z,0.,1.),1.85);\n float back=pow(max(0.,dot(n,src)),1.3);\n float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));\n vec3 lightCol=vec3(1.,.12,.05)+vec3(.32,.50,.44)*light.y;\n float wash=max(.42,light.x)+.85*light.y+.32*h;\n float brightness=.2+.8*kind;\n float red=(.018+rim*.26+back*.98+side*side*.35)*wash*brightness;\n // Moving rim of reflected stage light across the crowd silhouettes.\n vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);\n // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.\n float lx=V.x/size.x-.5;\n float inBeam=1.-smoothstep(.012,.105,abs(abs(lx)-(.235+sweep.x*.19)));\n vec3 halfVec=normalize(vec3(.74*sweep.x,.95,.28));\n float glossy=pow(max(0.,dot(n,halfVec)),9.)*(.3+.7*kind);\n float intensity=(.38+.62*inBeam)*(sweep.y*.28+sweep.z*.92+.4*sweep.w);\n edge+=vec3(1.,.11,.055)*rim*intensity*.46\n      +vec3(1.,.70,.56)*glossy*intensity*1.2;\n float pool=1.-smoothstep(.015,.125,abs(abs(lx)-rimLight.x));\n float depth=smoothstep(-30.,45.,V.z);\n float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;\n edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);\n edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);\n // Warm upward firelight from crowd flame jets & spark fountains.\n float fireUp=max(0.,dot(n,normalize(vec3(sin(V.x*.05)*0.4,-.45,.8))))*pyroHeat;\n vec3 fireCol=vec3(1.,.48,.12)*fireUp*(.55+.55*rim)+vec3(1.,.74,.32)*pyroHeat*rim*.42;\n vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge+fireCol;\n // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.\n float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));\n vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;\n col=mix(col,fogCol,clamp(farFog,0.,.55));\n color=vec4(quantPS2(col,ivec2(gl_FragCoord.xy)),1.);\n}\n",Ca={head:[[0,.16,.22,.07],[.09,.255,.305,.066],[.26,.315,.38,.045],[.55,.366,.408,0],[.77,.341,.405,-.015],[.9,.252,.324,-.022],[1,.048,.045,0]],body:[[-2,.87,.49],[0,.86,.46],[.55,.868,.5],[.7,1,.534],[.85,.918,.441],[.945,.61,.364],[1,.27,.25]],oval:[[0,.04,.04],[.09,.57,.57],[.28,.884,.884],[.5,1,1],[.72,.884,.884],[.91,.56,.56],[1,.03,.03]],arm:[[0,.51,.51],[.072,.95,.95],[.29,1,1],[.59,.879,.877],[.89,.7,.711],[1,.57,.57]],palm:[[0,.77,.71],[.31,.96,.93],[.8,1,1],[1,.83,.8]],hat:[[0,.96,.94],[.13,1,1],[.61,.91,.98],[.82,.73,.77],[1,.2,.26]]};
+var xa="#version 300 es\nlayout(location=0) in vec3 p;\nlayout(location=1) in vec3 normal;\nlayout(location=2) in vec3 x;\nlayout(location=3) in vec3 y;\nlayout(location=4) in vec3 z;\nlayout(location=5) in vec4 pos;\nuniform vec2 size;\nuniform vec2 surge;\nuniform float snap;\nout vec3 N;\nout vec3 V;\nout float kind;\nout float trail;\nvoid main(){\n vec3 m=pos.xyz+x*p.x+y*p.y+z*p.z;\n float lens=1000./(1000.-m.z);\n V=m;\n kind=pos.w;\n vec2 view=m.xy-vec2(size.x*.5,0.);\n // The first row moves past the lens faster than the dancers behind it.\n view.x+=surge.x*(m.z+28.)*.09;\n view*=lens;\n // Roll the projection off near the top edge of the fisheye in portrait.\n float cap=size.y*.78;\n float over=max(0.,view.y-cap);\n view.y=min(view.y,cap)+over/(1.+over/(size.y*.57));\n vec4 clip=vec4(view*2./size+vec2(0.,-1.),-m.z/230.,1.);\n // Subtle PS2-era subpixel vertex snapping when motion is enabled.\n if(snap>.5){\n  vec2 grid=vec2(210.,120.);\n  clip.xy=floor(clip.xy*grid+.5)/grid;\n }\n gl_Position=clip;\n float radius=abs(view.x)/size.x*.44+clamp((72.-m.z)*.006,0.,.66);\n trail=surge.y>0.?1.-smoothstep(.02,.23,abs(radius-surge.y)):0.;\n N=normalize(mat3(x/dot(x,x),y/dot(y,y),z/dot(z,z))*normal);\n}\n",La="#version 300 es\nprecision highp float;\nin vec3 N;\nin vec3 V;\nin float kind;\nin float trail;\nuniform vec3 light;\nuniform vec4 rimLight;\nuniform vec4 sweep;\nuniform vec2 size;\nuniform float pyroHeat;\nout vec4 color;\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\nvec3 quantPS2(vec3 c, ivec2 px){\n float d=bayer4(px);\n return floor(clamp(c,0.,1.)*28.+d+.5)/28.;\n}\nvoid main(){\n vec3 n=normalize(N);\n float h=sin(V.x*.022+light.z)*.5+.5;\n vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));\n float rim=pow(1.-clamp(n.z,0.,1.),1.35);\n float topRim=pow(max(0.,n.y),1.45)*(.45+.55*rim);\n float back=pow(max(0.,dot(n,src)),1.15);\n float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));\n vec3 lightCol=vec3(1.,.18,.08)+vec3(.34,.48,.40)*light.y;\n float wash=max(.58,light.x)+.88*light.y+.36*h;\n float brightness=.36+.74*kind;\n float red=(.055+rim*.52+topRim*.68+back*1.08+side*side*.45)*wash*brightness;\n // Moving rim of reflected stage light across the crowd silhouettes.\n vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);\n // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.\n float lx=V.x/size.x-.5;\n float inBeam=1.-smoothstep(.012,.105,abs(abs(lx)-(.235+sweep.x*.19)));\n vec3 halfVec=normalize(vec3(.74*sweep.x,.95,.28));\n float glossy=pow(max(0.,dot(n,halfVec)),9.)*(.3+.7*kind);\n float intensity=(.38+.62*inBeam)*(sweep.y*.28+sweep.z*.92+.4*sweep.w);\n edge+=vec3(1.,.11,.055)*rim*intensity*.46\n      +vec3(1.,.70,.56)*glossy*intensity*1.2;\n float pool=1.-smoothstep(.015,.125,abs(abs(lx)-rimLight.x));\n float depth=smoothstep(-30.,45.,V.z);\n float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;\n edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);\n edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);\n // Warm upward firelight from crowd flame jets & spark fountains.\n float fireUp=max(0.,dot(n,normalize(vec3(sin(V.x*.05)*0.4,-.45,.8))))*pyroHeat;\n vec3 fireCol=vec3(1.,.48,.12)*fireUp*(.55+.55*rim)+vec3(1.,.74,.32)*pyroHeat*rim*.42;\n // Crisp crimson-amber stage backlight around heads, shoulders and raised hands (PS2 look preserved)\n vec3 stageRim=vec3(1.,.38,.20)*topRim*(.46+.52*wash)+vec3(1.,.64,.40)*pow(rim,1.85)*(.42+.46*wash)*kind;\n vec3 col=vec3(.068,.020,.024)+red*lightCol+vec3(.048,.015,.008)*kind+edge+stageRim+fireCol;\n // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.\n float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));\n vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;\n col=mix(col,fogCol,clamp(farFog,0.,.55));\n color=vec4(quantPS2(col,ivec2(gl_FragCoord.xy)),1.);\n}\n",Ca={head:[[0,.16,.22,.07],[.09,.255,.305,.066],[.26,.315,.38,.045],[.55,.366,.408,0],[.77,.341,.405,-.015],[.9,.252,.324,-.022],[1,.048,.045,0]],body:[[-2,.87,.49],[0,.86,.46],[.55,.868,.5],[.7,1,.534],[.85,.918,.441],[.945,.61,.364],[1,.27,.25]],oval:[[0,.04,.04],[.09,.57,.57],[.28,.884,.884],[.5,1,1],[.72,.884,.884],[.91,.56,.56],[1,.03,.03]],arm:[[0,.51,.51],[.072,.95,.95],[.29,1,1],[.59,.879,.877],[.89,.7,.711],[1,.57,.57]],palm:[[0,.77,.71],[.31,.96,.93],[.8,1,1],[1,.83,.8]],hat:[[0,.96,.94],[.13,1,1],[.61,.91,.98],[.82,.73,.77],[1,.2,.26]]};
 function Ta(t,e=12){
   let n=[],s=[];
   return t.forEach(([a,o,i,r=0],l)=>{
@@ -3392,9 +3476,9 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),this.snap=n.getUniformLocation(s,"snap"),this.pyroHeat=n.getUniformLocation(s,"pyroHeat"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
     let a=127,o=()=>(a=Math.imul(a,1664525)+1013904223>>>0)/4294967296;
     this.people=[];
-    for(let i=0;i<3;i++)for(let r=0;r<26;r++){
-      let l=r>=16,c=l?r-16:r,f=i*390+(c+o()*.36)*390/(l?10:16),d=Math.abs(f%390-195)/195,u=(l?32:16)+o()*5+d*(l?6:1),p=l&&c===5;
-      this.people.push({id:r,x:f,base:(l?37:56)+d*d*6+o()*10,h:u,z:l?34+c:-25+c,lead:p,phase:o()*w0,speed:o()*.49+.42,right:o(),left:o(),hair:o(),profile:o()*1.25-.625,edge:d})
+    for(let i=0;i<3;i++)for(let r=0;r<32;r++){
+      let l=r>=18,c=l?r-18:r,f=i*390+(c+o()*.36)*390/(l?14:18),d=Math.abs(f%390-195)/195,u=(l?33:18)+o()*5+d*(l?5:1),p=l&&c===6;
+      this.people.push({id:r,x:f,base:(l?44:60)+d*d*5+o()*9,h:u,z:l?34+c:-22+c,lead:p,phase:o()*w0,speed:o()*.49+.42,right:o(),left:o(),hair:o(),profile:o()*1.25-.625,edge:d})
     }
     e.addEventListener("webglcontextlost",()=>{
       this.gl=null,e.hidden=!0
@@ -3415,7 +3499,7 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     let T=.14*_t(u+.9)+.09*it(d*1.5),w=xt(x,m*.71*i,.29*i,.12*i),P=pt(o.head,w,i,i,i,m*1.58,T,e.profile,.52,.62);
     if(e.hair>.88)pt(o.hat,P,.39*i,.433*i,.43*i,m,T,e.profile,.18),pt(o.oval,xt(P,.32*i*it(e.profile),-.038*i,.321*i),.43*i,.092*i,.425*i,m,.073,e.profile,.25);else if(pt(o.oval,xt(P,0,-.086*i,-.099*i),.39*i,i*(.58+e.hair*.1),.43*i,m,T,e.profile,.21),e.hair<.33)pt(o.arm,xt(P,i*.07*it(d),-.946*i,-.185*i),.486*i,1.04*i,.393*i,m+.042*_t(d-.39),T,e.profile,.1),r%3===0&&pt(o.oval,xt(P,-.123*i,.28*i,-.083*i),.25*i,.433*i,.211*i,m,0,0,.22);else if(e.hair<.61)for(let L=0;L<6;L++)pt(o.oval,xt(P,i*.25*_t(L),i*.077*it(L),i*.25*it(L)),.186*i,i*(.45+.06*_t(3*L)),.179*i,-.16+it(L)*.45,T,0,.16);
     for(let L of[-1,1]){
-      let h=e.lead&&L===1?.75:(L===1?e.right:e.left)*(l>0?.76:.95),g=it(.46*d+.5*L+r),v=a?.08*a.lift+.09*a.jump+b*.15-.13*a.build:0,K=e.lead&&L===1?.98:R(2.4*(h+.4*s+.09*g+v-.58));
+      let h=e.lead&&L===1?.75:(L===1?e.right:e.left)*(l>0?.76:.95),g=it(.46*d+.5*L+r),v=a?.08*a.lift+.09*a.jump+b*.15-.13*a.build:0,K=e.lead&&L===1?.98:R(2.4*(h+.48*s+.09*g+v-.48));
       if(K<.02)continue;
       let B=xt(x,L*.69*i,0,.01*i),$=it(d+L)*.217+it(u*.5+.52*L)*.068-(e.lead?.17:0),C=L*(2.18-1.88*K+.111*g-.14*b)+$,E=.58*g+.15+b*(.51*R((g+.55)*2)-.25),A=pt(o.arm,B,i*.217,i*1.23,i*.179,C,E,0,.68,.94);
       pt(o.oval,xt(B,0,-.176*i),.22*i,.41*i,.209*i,C,E,0,.29),C=C*.38-L*(.91-.63*K)+$*.85;
@@ -3583,15 +3667,92 @@ function js(t){
 }
 function Ua(t,e,n,s,a,o,i){
   if(s<=0)return;
-  let r=n.side+.5,l=e.at(r,s),c=e.y(s,r),f=e.extent(s)/z*(n.len?.655:.574),d=Pt(e.padHeight*.27,e.width*.045)*(.34+.66*s);
-  if(t.save(),t.globalAlpha=R((s-.023)*17)*R((1.12-s)*11),n.len&&s>a){
-    let u=e.y(a,r);
-    if(Ve(t,e,r-.204,r+.204,a,s),t.fillStyle=le(t,u,c,[0,a===0?"#ff080500":"#ee0514a3"],[.33,"#f4000ca6"],[.85,o?"#ff4a38":"#ff0811"],[1,"#ffaea1"]),t.fill(),Ve(t,e,r-.09,r+.09,a,s),t.fillStyle=le(t,u,c,[0,"#ff030300"],[.67,"#ff463221"],[1,"#fff1c8b7"]),t.fill(),a>.02){
-      let p=e.extent(a)/z*.42;
-      ce(t,e.at(r,a)-p/2,u,e.at(r,a)+p/2,u,"#fff2ea",Ft(1.7,d*.193))
+  let r=n.side+.5,c=e.y(s,r),d=Pt(e.padHeight*.27,e.width*.045)*(.34+.66*s);
+  let alpha=R((s-.02)*16)*R((1.12-s)*11);
+  if(alpha<=.004)return;
+  let l0=n.side+.085,l1=n.side+.915;
+  let depth=(n.len?.058:.054)*(.55+.45*s);
+  let sTop=Ft(.012,s-depth*.72),sBot=Pt(1.045,s+depth*.36);
+  let fl=H?H.flashes/100:1,red=!!H?.reduce;
+  t.save();
+  t.globalAlpha=alpha;
+  // Hold tail ribbon in matching glowing red neon style
+  if(n.len&&s>a){
+    let u=e.y(a,r),hL=n.side+.24,hR=n.side+.76;
+    Ve(t,e,hL,hR,a,sTop);
+    t.fillStyle=le(t,u,c,[0,a===0?"#ff080500":"#360509cc"],[.35,"#5a060de6"],[.85,o?"#a81518f0":"#68070de8"],[1,o?"#ff5e48":"#c00f18"]);
+    t.fill();
+    // Glowing neon borders on both edges of the hold tail
+    t.save();
+    t.strokeStyle=o?"#ffdfc8":"#ff2e22";
+    t.lineWidth=Ft(1.4,d*.14);
+    t.beginPath();fn(t,e,hL,a,sTop);fn(t,e,hR,a,sTop);t.stroke();
+    t.restore();
+    // Bright inner energy core
+    Ve(t,e,r-.085,r+.085,a,sTop);
+    t.fillStyle=le(t,u,c,[0,"#ff030300"],[.62,o?"#ff9d7866":"#ff422844"],[1,o?"#fff4d8dd":"#ffc8b0aa"]);
+    t.fill();
+    if(a>.02){
+      let p=e.extent(a)/z*.52;
+      ce(t,e.at(r,a)-p/2,u,e.at(r,a)+p/2,u,"#fff2ea",Ft(1.8,d*.19));
     }
   }
-  t.translate(l,c),t.rotate(-.048*(r-2)*s),t.save(),t.globalAlpha*=.23,t.translate(0,d*.9),t.scale(1,-.48),t.drawImage(i[o?1:0],-f*.84,-d*1.75,f*1.68,d*3.5),t.restore(),t.drawImage(i[o?1:0],-f*.84,-d*1.75,f*1.68,d*3.5),t.restore()
+  // Glowing red light streak along the lane behind the tile
+  let sTrail=Ft(.008,sTop-(red?.07:.15));
+  if(sTop>sTrail+.004){
+    let yTrail=e.y(sTrail,r),yTop=e.y(sTop,r);
+    t.save();
+    t.globalCompositeOperation="lighter";
+    Ve(t,e,l0+.02,l1-.02,sTrail,sTop);
+    t.fillStyle=le(t,yTrail,yTop,[0,"#ff181000"],[.55,o?"#ff583834":"#ff1e142e"],[1,o?"#ff9e7888":"#ff281878"]);
+    t.fill();
+    t.restore();
+  }
+  // Flat perspective-correct glossy dark rectangular tile lying flush on the highway
+  let xTL=e.at(l0,sTop),yTL=e.y(sTop,l0);
+  let xTR=e.at(l1,sTop),yTR=e.y(sTop,l1);
+  let xBR=e.at(l1,sBot),yBR=e.y(sBot,l1);
+  let xBL=e.at(l0,sBot),yBL=e.y(sBot,l0);
+  t.beginPath();
+  t.moveTo(xTL,yTL);t.lineTo(xTR,yTR);t.lineTo(xBR,yBR);t.lineTo(xBL,yBL);t.closePath();
+  // Soft red under-tile glow on the highway
+  if(fl>0){
+    t.save();
+    t.shadowColor=o?"#ff9068":"#ff1410";
+    t.shadowBlur=Ft(6,d*(o?1.35:1.05))*(.45+.55*fl);
+    t.strokeStyle=o?"#ff8e66cc":"#ff1812cc";
+    t.lineWidth=Ft(2.2,d*.22);
+    t.stroke();
+    t.restore();
+  }
+  // Dark glossy obsidian fill
+  let fg=t.createLinearGradient(xTL,yTL,xBR,yBR);
+  fg.addColorStop(0,o?"#4a1414":"#1b080c");
+  fg.addColorStop(.45,o?"#2c090d":"#0b0306");
+  fg.addColorStop(1,o?"#681a18":"#26070d");
+  t.fillStyle=fg;
+  t.fill();
+  // Subtle diagonal glass specular reflection clipped inside the tile
+  t.save();
+  t.clip();
+  let sheen=t.createLinearGradient(xTL,yTL,xBR,yBR);
+  sheen.addColorStop(0,"rgba(255,245,240,0.22)");
+  sheen.addColorStop(.32,"rgba(255,220,210,0.06)");
+  sheen.addColorStop(.52,"rgba(255,200,190,0)");
+  sheen.addColorStop(.82,"rgba(255,50,38,0.14)");
+  sheen.addColorStop(1,"rgba(255,90,72,0.3)");
+  t.fillStyle=sheen;
+  t.fillRect(Math.min(xTL,xBL)-2,Math.min(yTL,yTR)-2,Math.max(xTR,xBR)-Math.min(xTL,xBL)+4,Math.max(yBL,yBR)-Math.min(yTL,yTR)+4);
+  t.restore();
+  // Crisp neon red outer border + hot white-pink inner rim
+  t.lineJoin="round";
+  t.strokeStyle=o?"#ff9878":"#ff241a";
+  t.lineWidth=Ft(1.8,d*.19);
+  t.stroke();
+  t.strokeStyle=o?"#fff7e8":"#ffd8cc";
+  t.lineWidth=Ft(.9,d*.085);
+  t.stroke();
+  t.restore()
 }
 function Za(t,e,n,s,a,o){
   let i=1-Math.sqrt(a),r=jn(353+o);
@@ -3722,15 +3883,17 @@ class HitFX{
     this.shards=Array.from({length:72},()=>({a:0,x:0,y:0,vx:0,vy:0,rot:0,vr:0,s:0,t:0,life:1,q:2,k:0}));
     this.sparks=Array.from({length:96},()=>({a:0,x:0,y:0,vx:0,vy:0,t:0,life:1,q:2}));
     this.ripples=Array.from({length:16},()=>({a:0,x:0,y:0,rx:0,ry:0,t:0,life:1,q:0,col:"#ff281d"}));
+    this.popups=Array.from({length:24},()=>({a:0,side:-1,x:0,y:0,t:0,life:.62,pts:"",label:"",col:"#ffe68a",q:3}));
     this.depress=[0,0,0,0];
     this.depVel=[0,0,0,0];
-    this.si=0;this.pi=0;this.ri=0;this.rng=0x51a77e1;
+    this.si=0;this.pi=0;this.ri=0;this.ui=0;this.rng=0x51a77e1;
   }
   rand(){this.rng=(Math.imul(this.rng,1664525)+1013904223)>>>0;return this.rng/4294967296;}
   reset(){
     for(let o of this.shards)o.a=0;
     for(let o of this.sparks)o.a=0;
     for(let o of this.ripples)o.a=0;
+    for(let o of this.popups)o.a=0;
     this.depress.fill(0);this.depVel.fill(0);
   }
   press(side,p,accent,hitFlash,reduce){
@@ -3778,6 +3941,24 @@ class HitFX{
       o.t=0;o.life=.24+this.rand()*.22;o.q=quality;
     }
   }
+  popup(side,quality,pts,p,reduce){
+    if(!p||side<0||side>=z)return;
+    let o=null;
+    for(let k=0;k<this.popups.length;k++){
+      let c=this.popups[k];
+      if(c.a&&c.side===side&&c.t<.18){o=c;break;}
+    }
+    if(!o)o=this.popups[this.ui++%this.popups.length];
+    o.a=1;o.side=side;
+    o.x=p.at(side+.5,1);
+    o.y=p.y(1,side+.5)-p.padHeight*.42;
+    o.t=0;
+    o.life=reduce?.4:.64;
+    o.q=quality;
+    o.pts=quality>0&&pts>0?"+"+pts:"";
+    o.label=quality===3?"PERFECT":quality===2?"GREAT":quality===1?"GOOD":"MISS";
+    o.col=quality===3?"#ffe68a":quality===2?"#ff7854":quality===1?"#78ebff":"#ff6b78";
+  }
   updateDepress(dt,held){
     for(let i=0;i<z;i++){
       let target=held&&held[i]?.88:0;
@@ -3809,6 +3990,49 @@ class HitFX{
       }
     }
     t.restore();
+    // 1b. Pooled floating hit score popups at each lane's hit line
+    {
+      let any=false;
+      for(let k=0;k<this.popups.length;k++){if(this.popups[k].a){any=true;break;}}
+      if(any){
+        let fPts=Math.round(Ft(12,Pt(pw*.22,ph*.32)));
+        let fLbl=Math.round(Ft(9,fPts*.62));
+        t.save();
+        t.textAlign="center";
+        t.textBaseline="middle";
+        for(let o of this.popups){
+          if(!o.a)continue;
+          o.t+=dt;
+          if(o.t>=o.life){o.a=0;continue;}
+          let u=o.t/o.life;
+          let rise=(reduce?.32:1.18)*ph*(1-(1-u)*(1-u));
+          let alpha=u<.16?u/.16:u>.6?1-(u-.6)/.4:1;
+          let sc=reduce?1:u<.16?.82+.24*(u/.16):u<.32?1.06-.06*((u-.16)/.16):1;
+          t.save();
+          t.translate(o.x,o.y-rise);
+          if(sc!==1)t.scale(sc,sc);
+          t.globalAlpha=R(alpha)*.94;
+          t.lineJoin="round";
+          if(o.pts){
+            t.font="700 "+fPts+"px Score, BarlowB, sans-serif";
+            t.lineWidth=Ft(2.4,fPts*.18);
+            t.strokeStyle="rgba(8,2,4,0.88)";
+            t.strokeText(o.pts,0,-fLbl*.65);
+            t.fillStyle="#ffffff";
+            t.fillText(o.pts,0,-fLbl*.65);
+          }
+          t.font="700 "+fLbl+"px BarlowB, sans-serif";
+          t.lineWidth=Ft(2,fLbl*.22);
+          t.strokeStyle="rgba(8,2,4,0.88)";
+          let ly=o.pts?fLbl*.52:0;
+          t.strokeText(o.label,0,ly);
+          t.fillStyle=o.col;
+          t.fillText(o.label,0,ly);
+          t.restore();
+        }
+        t.restore();
+      }
+    }
     if(reduce)return;
     // 2. Rotating shatter shards (dark obsidian core + glowing hot red/white bevel)
     t.save();
@@ -3937,9 +4161,9 @@ class StageFX{
       st.vy+=980*dt;
       st.y+=st.vy*dt;
       if(st.y>0){st.y=0;st.vy=0;}
-      let sx=sIdx===0?spkW*.36:w-spkW*.36;
-      let sy=h*(tall?.50:.515)+st.y*motion;
-      let tilt=side*(-.07-st.pump*.07*motion);
+      let sx=sIdx===0?spkW*.04:w-spkW*.04;
+      let sy=h*(tall?.52:.525)+st.y*motion;
+      let tilt=side*(.03+st.pump*.045*motion);
       let sc=1+st.pump*.095*motion;
 
       t.save();
@@ -3982,7 +4206,7 @@ class StageFX{
       t.restore();
 
       // Bouncing elements shooting out of and pulling back into the speaker cone
-      let coneX=sx-side*spkW*.1,coneY=sy+spkH*.14;
+      let coneX=sx-side*spkW*.28,coneY=sy+spkH*.14;
       let maxD=spkW*(tall?1.35:1.55);
       t.save();
       t.globalCompositeOperation="lighter";
@@ -4050,7 +4274,7 @@ class StageFX{
       t.restore();
     }
     // 3b. Two PS2 club-lit potted plants (left & right near speakers) — vibrate to beat & hop on heavy bass!
-    let potBaseY=h*(tall?.558:.568),potSize=Pt(w,h)*(tall?.088:.074);
+    let potBaseY=h*(tall?.59:.595),potSize=Pt(w,h)*(tall?.048:.042);
     if(!reduce&&bass>.50&&bassRise>.11){
       let both=show.impact>.22||bass>.75;
       for(let k=0;k<2;k++){
@@ -4078,7 +4302,7 @@ class StageFX{
         pt.squash+=(0-pt.squash)*Math.min(1,dt*14);
         pt.rot=pt.y<0?(k===0?-1:1)*Math.min(.26,Math.abs(pt.y)/(potSize*2.4)):0;
       }
-      let px=w*(k===0?(tall?.185:.135):(tall?.815:.865));
+      let px=w*(k===0?(tall?.058:.045):(tall?.942:.955));
       let py=potBaseY+pt.y;
       let shakeX=(Math.sin(show.time*26+k*2.1)*bass*3.4+beatSin*1.7)*motion;
       let leafVib=(Math.sin(show.b*U0*2+k*1.5)*.09+bass*.18*Math.sin(show.time*33+k))*motion;
@@ -4174,6 +4398,9 @@ var On=class{
   }
   shatter(e,q=2){
     this.hitFx?.shatter(e,q,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
+  }
+  popup(e,q,pts){
+    this.hitFx?.popup(e,q,pts,this.p,!!H?.reduce);
   }
   pressEffect(e){
     this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce);
@@ -4407,6 +4634,8 @@ function Ya(t,e){
   }
   ct.grade(e),e.tail&&e.n&&lt.strike(e.side,!0,e.n);
   if(e.n&&e.side!=null)lt.shatter(e.side,e.n);
+  if(e.side!=null&&e.n!=null)lt.popup(e.side,e.n,$n[e.n]||0);
+  if(e.side!=null&&e.n!=null)lt.popup(e.side,e.n,$n[e.n]||0);
 }
 function V0(){
   ct&&gt&&gt.pump(ct)
@@ -4515,10 +4744,23 @@ function ho(){
   let{record:t,bpm:e}=nt.set;
   t0=null,St(),F(I("failTrack"),t.title+"  /  "+e+" BPM"),F(I("failAccuracy"),N0(nt.livePrecision)),F(I("failTarget"),wt+"%"),F(I("failTip"),Da(nt)),kt("gameOver")
 }
+var lastAccText="",shownScore=0,scoreBumpT=0;
 function Oa(t){
   if(gt)return;
   let e=!t.set.practice&&t.events.length>0&&t.livePrecision<wt/100;
-  I("liveAccuracy").classList.toggle("below",e),F(I("accuracyNow"),t.events.length?N0(t.livePrecision):"\u2014"),F(I("accuracyGoal"),t.set.practice?"":"\xB7 TARGET "+wt+"%")
+  let txt=t.events.length?N0(t.livePrecision):"—";
+  let el=I("liveAccuracy");
+  el.classList.toggle("below",e);
+  if(txt!==lastAccText){
+    lastAccText=txt;
+    F(I("accuracyNow"),txt);
+    if(!H.reduce&&t.events.length>0){
+      el.classList.remove("pulse");
+      void el.offsetWidth;
+      el.classList.add("pulse");
+    }
+  }
+  F(I("accuracyGoal"),t.set.practice?"":"· TARGET "+wt+"%")
 }
 function Ga(){
   if(gt){
@@ -4597,7 +4839,23 @@ function po(t){
     Ga();
     return
   }
-  lt.draw(t,s,e,hn,H.reduce,null,Yt,H.reduce?null:ct.audioFrame()),F(I("score"),un(s.score)),I("done").style.transform="scaleX("+R(n/s.set.duration)+")";
+  lt.draw(t,s,e,hn,H.reduce,null,Yt,H.reduce?null:ct.audioFrame());
+  if(s.score<shownScore||H.reduce){shownScore=s.score;}
+  else if(shownScore<s.score){
+    let diff=s.score-shownScore;
+    shownScore=diff<8?s.score:shownScore+Math.ceil(diff*.28);
+    if(t-scoreBumpT>110){
+      scoreBumpT=t;
+      let scEl=I("score");
+      scEl.classList.remove("bump");
+      void scEl.offsetWidth;
+      scEl.classList.add("bump");
+    }
+  }
+  F(I("score"),un(shownScore));
+  let prog=R(n/s.set.duration);
+  I("done").style.transform="scaleX("+prog+")";
+  I("progress").style.setProperty("--prog",(prog*100).toFixed(2)+"%");
   let a=I("combo"),o=I("feedback"),i=s.feedback,r=n<Yt-.06,l=!r&&s.dropped!=null&&n<s.set.drop+3.46&&n>=s.set.drop-1e-6,c=i&&e-i.time<.51;
   I("judge").classList.toggle("count",r),l?(F(a,In[s.dropped]),F(o,"DROP")):r?(F(a,R(Math.ceil(Yt-n),1,4)),F(o,ge?"DEMO":gt?"REPLAY":"GET READY")):(F(a,s.combo+"\xD7"),F(o,c?In[i.n]:s.active.some(Boolean)?"FILTER":as(s.set,n)));
   let f=r?n-Math.floor(n):i?e-i.time:1;
