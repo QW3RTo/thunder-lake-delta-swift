@@ -31,8 +31,10 @@ for ref in re.findall(r'url\(([^)]+)\)',css):
 for ref in re.findall(r'"(assets/(?:textures|audio)/[^"]+?\.(?:webp|wav))"',js):
     assert (root/ref).is_file(),ref
 assert not re.search(r'data:[^;]+;base64,',html+css+js)
-for track in re.findall(r'id:"([^"]+)",title:"([^"]+)"',(root/'src/02-tracks-rhythm.js').read_text()):
-    assert any(e['path']=='assets/audio/'+track[0]+'.mp3' for e in manifest),track
+tracks_src=(root/'src/02-tracks-rhythm.js').read_text()
+for m in re.finditer(r'\{id:"([^"]+)",title:"([^"]+)"[^\n]+',tracks_src):
+    if 'synth:{' in m.group(0): continue
+    assert any(e['path']=='assets/audio/'+m.group(1)+'.mp3' for e in manifest),m.group(1)
 assert any(e['path']=='assets/audio/menu.mp3' for e in manifest)
 before=hashlib.sha256((root/'js/game.js').read_bytes()).hexdigest()
 subprocess.run(['python3',str(root/'build.py')],check=True)

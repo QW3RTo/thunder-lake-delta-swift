@@ -321,7 +321,7 @@ function es(t){
   ot("timeline").hidden=!1,ot("selection").dataset.preview=""
 }
 
-var Mt=[{id:"lowline",title:"LOWLINE",genre:"Deep Tech House",bpm:128,difficulty:"Easy",look:"drift",duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[66,68],[78,80]],rows:[".SC..SC.","C.C.SC..","K.X.K.X.","K.KBK.X.","K.X.KBK.","KSK.K.XS","..C..S..",".....SCC","K.X.KBXS","KBK.K.XS","KBX.KBKS","KSKBK.X.",".S......","KBX.K.X.","K.XSKBK.","H-------","KBXS....","KBX.KBXS","KSKBKBX.","KBX....."]},{id:"redline",title:"REDLINE",genre:"Peak Time Techno",bpm:132,difficulty:"Hard",look:"bunker",duration:88,intro:4,drop:72,breaks:[[24,32],[48,52],[64,72]],rows:["C.CSCSC.","KBK.KBX.","K.XSK.X.","KBXSK.X.","KBKSKBY.","KBX.KBXS","S.......","CSCC.SC.","KBXSKBX.","KSKBKBX.","KBXSKBKS","KBXSK.XS","SCSCS...","KBKSK.X.","K.XSKBXS","KBXSKBX.","..C.CSC.","H-------","KBXSKBX.","KBY.KBXS","KBXSKBXS","KBXSKBXB"]},{id:"ivory",title:"IVORY",genre:"Piano House",bpm:125,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:64,breaks:[[32,40],[56,64],[78,80]],rows:["S.S..S..","S.S...CC","K.X.K.X.","K.X.KSK.","KBK.K.X.","K.X.KSKS","KBX.KSK.","K.X.K.XS","S.S..S.S","S.S.C.C.","K.X.KSKS","KBK.Y.X.","K.X.KSKS","KBX.K.X.","S.S..S.S","H-------","K.X.KSKS","KBX.Y.K.","KBK.KSXS","K.XS...."]},{id:"sidewinder",title:"SIDEWINDER",genre:"Acid House",bpm:128,difficulty:"Medium",look:"tunnel",duration:64,intro:4,drop:48,breaks:[[20,24],[40,48],[63,64]],rows:[".B.B.S..","K.X.K.X.","KBKSK.X.","KSKBK.XS","K.XSKBXC","S.......","KBX.KBXS","KSKSKBX.","KBXSK.KS","KBX.KSXC",".S.C.SCC","H-------","KSKBKBXS","KBXSKSKB","KBXSKBXS","K.XSKB.."]},{id:"shutter",title:"SHUTTER",genre:"Bass House",bpm:132,difficulty:"Medium",look:"cross",duration:88,intro:8,drop:48,breaks:[[24,28],[40,48],[64,68]],rows:["C.C.C.C.","CSCSC...","KBX.K.X.","KSKBK.X.","K.XSKBK.","KBX.K.XS",".C.S.SC.","KBXSK.X.","KSX.KBKB","KBX.KBXS",".S.CS.C.","H-------","KBXBKSKS","KSKBKBXS","KBXBKSKS","KSXBKBX.","S.......","KBX.K.X.","KSKBKBX.","KBXSKBKS","KBXBK.X.","KBX.K.XS"]},{id:"bongo",title:"BONGO",genre:"Tribal Tech House",bpm:125,difficulty:"Medium",look:"cross",duration:64,intro:8,drop:48,breaks:[[24,28],[40,48]],rows:[".S.S...S","CSC.C...","K.X.K.X.","KBX.KSXS","KSXBK.X.","KBXSK.XB","CSCSC...","KSX.KBXS","KBXSK.XS","KSXBKBX.","SSS..SCC","H-------","KSXSKBX.","KBXBK.XS","KSXSKBXS","KBX.KSX."]},{id:"nightbus",title:"NIGHTBUS",genre:"UK Garage House",bpm:128,difficulty:"Hard",look:"drift",duration:96,intro:8,drop:80,breaks:[[24,32],[48,56],[72,80]],rows:[".S.S.SCS",".SCC....","KBX.K.X.","K.XBK.XB","KBXSKBX.","K.XBKBXS","..C...C.","..C.....","KSXSKBX.","KBXBK.XB","KSX.KBXS","KBXSKBXB","SSCS.SCS",".SCC....","KSXSKBXS","KBXBKBX.","KSX.KBXS","K.XBKBXB","S.SS....","H-------","KBXSKBXS","KSXBKBX.","YBXSKBXB","KBXBKBXS"]},{id:"blackice",title:"BLACKICE",genre:"Minimal Techno",bpm:135,difficulty:"Medium",look:"bunker",duration:72,intro:8,drop:60,breaks:[[24,28],[40,44],[56,60]],rows:["C..S....","....CSCC","K.K.K.K.","KBK.K.X.","KBK.KBK.","KBX.KBK.","CCSCC...","KSKSK.X.","KBKSK.XB","KBXSKBK.","C.......","KSKSKBKB","KBKSK.X.","KBXSKBKB","H-------","KBKSKBXS","KBXSKBKS","KSKSKBXS"]},{id:"afterhours",title:"AFTERHOURS",genre:"Deep House",bpm:128,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:68,breaks:[[24,32],[48,52],[64,68]],rows:["S.S.S..S","...S.SC.","K.X.K.X.","KBK.KSK.","KSK.K.X.","K.X.KSK.","...SS...",".C.C....","KSX.K.KB","KBK.KSX.","KSKBKBK.","KBX.K.X.","...S.S..","K.X.KSK.","KSK.K.XB","KBX.KSK.","H-------","KBX.KSK.","KSKBKBX.","KBX.K.X."]},{id:"overdrive",title:"OVERDRIVE",genre:"Rave Tech House",bpm:128,difficulty:"Hard",look:"tunnel",duration:96,intro:4,drop:48,breaks:[[18,24],[40,48],[64,68],[80,84],[94,96]],rows:["CSCSC...","K.XSK.XS","KBKSKBXS","KBXSKBKS","KBXSCSCC","...S..SS","KBXSKBXS","KBY.KBXS","KSKBKBXS","KBXSKBKC","S.SSS.SS","H-------","KBXSKBXS","KSXBKBXS","KBXSKBXS","KBYBKBXC","...S....","KBXSK.XS","KBKSKBXS","KBXSKBKS","SCSC....","KBXSKBXS","KSXBKBXS","KBXSCS.."]}];
+var Mt=[{id:"lowline",title:"LOWLINE",genre:"Deep Tech House",bpm:128,difficulty:"Easy",look:"drift",duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[66,68],[78,80]],rows:[".SC..SC.","C.C.SC..","K.X.K.X.","K.KBK.X.","K.X.KBK.","KSK.K.XS","..C..S..",".....SCC","K.X.KBXS","KBK.K.XS","KBX.KBKS","KSKBK.X.",".S......","KBX.K.X.","K.XSKBK.","H-------","KBXS....","KBX.KBXS","KSKBKBX.","KBX....."]},{id:"redline",title:"REDLINE",genre:"Peak Time Techno",bpm:132,difficulty:"Hard",look:"bunker",duration:88,intro:4,drop:72,breaks:[[24,32],[48,52],[64,72]],rows:["C.CSCSC.","KBK.KBX.","K.XSK.X.","KBXSK.X.","KBKSKBY.","KBX.KBXS","S.......","CSCC.SC.","KBXSKBX.","KSKBKBX.","KBXSKBKS","KBXSK.XS","SCSCS...","KBKSK.X.","K.XSKBXS","KBXSKBX.","..C.CSC.","H-------","KBXSKBX.","KBY.KBXS","KBXSKBXS","KBXSKBXB"]},{id:"ivory",title:"IVORY",genre:"Piano House",bpm:125,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:64,breaks:[[32,40],[56,64],[78,80]],rows:["S.S..S..","S.S...CC","K.X.K.X.","K.X.KSK.","KBK.K.X.","K.X.KSKS","KBX.KSK.","K.X.K.XS","S.S..S.S","S.S.C.C.","K.X.KSKS","KBK.Y.X.","K.X.KSKS","KBX.K.X.","S.S..S.S","H-------","K.X.KSKS","KBX.Y.K.","KBK.KSXS","K.XS...."]},{id:"sidewinder",title:"SIDEWINDER",genre:"Acid House",bpm:128,difficulty:"Medium",look:"tunnel",duration:64,intro:4,drop:48,breaks:[[20,24],[40,48],[63,64]],rows:[".B.B.S..","K.X.K.X.","KBKSK.X.","KSKBK.XS","K.XSKBXC","S.......","KBX.KBXS","KSKSKBX.","KBXSK.KS","KBX.KSXC",".S.C.SCC","H-------","KSKBKBXS","KBXSKSKB","KBXSKBXS","K.XSKB.."]},{id:"shutter",title:"SHUTTER",genre:"Bass House",bpm:132,difficulty:"Medium",look:"cross",duration:88,intro:8,drop:48,breaks:[[24,28],[40,48],[64,68]],rows:["C.C.C.C.","CSCSC...","KBX.K.X.","KSKBK.X.","K.XSKBK.","KBX.K.XS",".C.S.SC.","KBXSK.X.","KSX.KBKB","KBX.KBXS",".S.CS.C.","H-------","KBXBKSKS","KSKBKBXS","KBXBKSKS","KSXBKBX.","S.......","KBX.K.X.","KSKBKBX.","KBXSKBKS","KBXBK.X.","KBX.K.XS"]},{id:"bongo",title:"BONGO",genre:"Tribal Tech House",bpm:125,difficulty:"Medium",look:"cross",duration:64,intro:8,drop:48,breaks:[[24,28],[40,48]],rows:[".S.S...S","CSC.C...","K.X.K.X.","KBX.KSXS","KSXBK.X.","KBXSK.XB","CSCSC...","KSX.KBXS","KBXSK.XS","KSXBKBX.","SSS..SCC","H-------","KSXSKBX.","KBXBK.XS","KSXSKBXS","KBX.KSX."]},{id:"nightbus",title:"NIGHTBUS",genre:"UK Garage House",bpm:128,difficulty:"Hard",look:"drift",duration:96,intro:8,drop:80,breaks:[[24,32],[48,56],[72,80]],rows:[".S.S.SCS",".SCC....","KBX.K.X.","K.XBK.XB","KBXSKBX.","K.XBKBXS","..C...C.","..C.....","KSXSKBX.","KBXBK.XB","KSX.KBXS","KBXSKBXB","SSCS.SCS",".SCC....","KSXSKBXS","KBXBKBX.","KSX.KBXS","K.XBKBXB","S.SS....","H-------","KBXSKBXS","KSXBKBX.","YBXSKBXB","KBXBKBXS"]},{id:"blackice",title:"BLACKICE",genre:"Minimal Techno",bpm:135,difficulty:"Medium",look:"bunker",duration:72,intro:8,drop:60,breaks:[[24,28],[40,44],[56,60]],rows:["C..S....","....CSCC","K.K.K.K.","KBK.K.X.","KBK.KBK.","KBX.KBK.","CCSCC...","KSKSK.X.","KBKSK.XB","KBXSKBK.","C.......","KSKSKBKB","KBKSK.X.","KBXSKBKB","H-------","KBKSKBXS","KBXSKBKS","KSKSKBXS"]},{id:"afterhours",title:"AFTERHOURS",genre:"Deep House",bpm:128,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:68,breaks:[[24,32],[48,52],[64,68]],rows:["S.S.S..S","...S.SC.","K.X.K.X.","KBK.KSK.","KSK.K.X.","K.X.KSK.","...SS...",".C.C....","KSX.K.KB","KBK.KSX.","KSKBKBK.","KBX.K.X.","...S.S..","K.X.KSK.","KSK.K.XB","KBX.KSK.","H-------","KBX.KSK.","KSKBKBX.","KBX.K.X."]},{id:"overdrive",title:"OVERDRIVE",genre:"Rave Tech House",bpm:128,difficulty:"Hard",look:"tunnel",duration:96,intro:4,drop:48,breaks:[[18,24],[40,48],[64,68],[80,84],[94,96]],rows:["CSCSC...","K.XSK.XS","KBKSKBXS","KBXSKBKS","KBXSCSCC","...S..SS","KBXSKBXS","KBY.KBXS","KSKBKBXS","KBXSKBKC","S.SSS.SS","H-------","KBXSKBXS","KSXBKBXS","KBXSKBXS","KBYBKBXC","...S....","KBXSK.XS","KBKSKBXS","KBXSKBKS","SCSC....","KBXSKBXS","KSXBKBXS","KBXSCS.."]},{id:"velvet",title:"VELVET",genre:"Deep House",bpm:125,difficulty:"Medium",look:"spectrum",tier:2,tierRank:1,creditMult:1.3,color:"#ff5e8a",synth:{root:41,scale:[0,3,5,7,10,12],style:"deep",acid:0,cutoff:950},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:["S.S..S..",".SC.S.C.","K.X.K.X.","KBK.K.XS","K.X.KSK.","KBX.K.XS","..S..C..",".S..CSCC","K.X.KBXS","KBK.KSX.","KBX.KBKS","KSX.K.XS","..S.....","KBX.K.XS","K.XSKBK.","H-------","KBX.KBXS","KSX.KBX.","KBXSKBXS","K.X....."]},{id:"submerge",title:"SUBMERGE",genre:"Tech House",bpm:127,difficulty:"Medium",look:"drift",tier:2,tierRank:2,creditMult:1.38,color:"#ff7a2e",synth:{root:45,scale:[0,3,5,7,10,12],style:"tech",acid:.25,cutoff:1150},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:[".C.S.C..","C.C.S.CC","K.X.KBX.","KBKSK.X.","K.XSKBXS","KBX.KBKS","..C..S..","...CS.CC","KBX.KBXS","KSKBK.XS","KBXSKBKS","KSKBKBX.",".C......","KBXSK.XS","KSKBKBX.","H-------","KBXSKBXS","KSKBKBXS","KBXSKBX.","KBX....."]},{id:"acidrain",title:"ACIDRAIN",genre:"Acid Techno",bpm:132,difficulty:"Hard",look:"tunnel",tier:2,tierRank:3,creditMult:1.45,color:"#9aff2e",synth:{root:43,scale:[0,3,5,6,7,10],style:"acid",acid:.92,cutoff:1450},duration:84,intro:4,drop:68,breaks:[[24,32],[48,52],[64,68],[80,84]],rows:["C.CS.SC.","KBK.KBX.","KBXSK.X.","KSKBKBXS","KBX.KBXS","KSKBK.XS","..S.C...","CSCC.SCC","KBXSKBX.","KSKBKBXS","KBXSKBKS","KSKBKBX.","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"monolith",title:"MONOLITH",genre:"Minimal Techno",bpm:130,difficulty:"Medium",look:"bunker",tier:2,tierRank:4,creditMult:1.52,color:"#56e8ff",synth:{root:38,scale:[0,2,3,7,8,10],style:"minimal",acid:.35,cutoff:1050},duration:80,intro:8,drop:64,breaks:[[24,28],[44,48],[60,64],[76,80]],rows:["C..S..C.","..C.CSCC","K.K.KBX.","KBK.KSX.","KBXSKBK.","KBX.KBXS","CCSCC...","KBXSK.XS","KSKBKBX.","KBXSKBKS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KSKBKBXS","KBXSKBKS","KBX....."]},{id:"horizon",title:"HORIZON",genre:"Progressive House",bpm:126,difficulty:"Medium",look:"spectrum",tier:2,tierRank:5,creditMult:1.6,color:"#ffbf38",synth:{root:36,scale:[0,2,3,5,7,10],style:"prog",acid:0,cutoff:1600},duration:84,intro:8,drop:68,breaks:[[24,32],[52,56],[64,68],[80,84]],rows:["S.S..S.S","S.S.CSCC","K.X.KBX.","KBX.KSXS","K.XSKBXS","KBXSKBKS",".S..C.S.",".S.CCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBKS","..S.....","KBXSKBXS","KSKBKBXS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","K.XS...."]},{id:"motorcity",title:"MOTORCITY",genre:"Detroit Techno",bpm:134,difficulty:"Hard",look:"cross",tier:2,tierRank:6,creditMult:1.68,color:"#7c8eff",synth:{root:40,scale:[0,3,5,7,10,14],style:"detroit",acid:.3,cutoff:1500},duration:88,intro:4,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["C.CSCSC.","KBX.KBXS","KBXSK.XS","KSKBKBXS","KBXSKBKS","KSKBKBXS","..S.C...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBKS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"twostep",title:"TWOSTEP",genre:"Garage House",bpm:128,difficulty:"Hard",look:"drift",tier:2,tierRank:7,creditMult:1.75,color:"#ff68d4",synth:{root:46,scale:[0,3,5,7,10,12],style:"garage",acid:.15,cutoff:1400},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:[".S.S.SCS",".SCC.S..","KBX.K.XB","K.XBK.XB","KBXSKBXS","KSXBKBXS","..C...C.",".SC.CSCC","KSXSKBXS","KBXBKBXS","KSXSKBXS","KBXSKBXB","KSXSKBXS",".SCC....","KBXSKBXS","KSXBKBXS","KBXSKBXB","H-------","KBXSKBXS","YBXSKBXB","KBXBKBXS","KBX....."]},{id:"solstice",title:"SOLSTICE",genre:"Melodic Techno",bpm:133,difficulty:"Hard",look:"spectrum",tier:2,tierRank:8,creditMult:1.82,color:"#c864ff",synth:{root:42,scale:[0,2,3,7,8,10],style:"melodic",acid:.2,cutoff:1750},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["S.S.CS.S","S.CSCSCC","KBX.KBXS","KSXSKBXS","KBXSKBKS","KSKBKBXS","..S.S...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","KBX....."]},{id:"turbine",title:"TURBINE",genre:"Peak Time Techno",bpm:137,difficulty:"Hard",look:"bunker",tier:2,tierRank:9,creditMult:1.9,color:"#ff3222",synth:{root:37,scale:[0,1,5,7,8,10],style:"peak",acid:.55,cutoff:1850},duration:92,intro:4,drop:76,breaks:[[24,32],[52,56],[72,76],[88,92]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"hyperdrive",title:"HYPERDRIVE",genre:"Hard Techno",bpm:140,difficulty:"Hard",look:"tunnel",tier:2,tierRank:10,creditMult:2.0,color:"#ff1454",synth:{root:39,scale:[0,1,3,6,7,10],style:"hard",acid:.8,cutoff:2100},duration:96,intro:4,drop:80,breaks:[[24,32],[56,60],[76,80],[92,96]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","YBXSKBXB","KBXSKBXS","KBX....."]}];
 function ns(t){
   let e=Mt.findIndex(n=>n.id===t.id)+1;
   return String(e).padStart(2,"0")+"-"+t.title+".mp3"
@@ -344,6 +344,7 @@ var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
 function thinChart(chart,difficulty){
   if(difficulty!=="Easy"&&difficulty!=="Normal")return chart.notes;
   const easy=difficulty==="Easy",first=easy&&chart.record.id===Mt[0].id;
+  const tier=chart.record.tier||1,rank=chart.record.tierRank||0;
   const groups=[];
   for(const note of chart.notes){
     const last=groups.at(-1);
@@ -351,30 +352,41 @@ function thinChart(chart,difficulty){
     else groups.push([note]);
   }
   const kept=[];
-  let previous=null,seen=0;
+  let previous=null,seen=0,offSeen=0;
   for(const group of groups){
     const b=group[0].b,onBeat=Math.abs(b-Math.round(b))<1e-6;
     const essential=group.some(n=>n.len||n.drop);
     let include=essential||onBeat;
     if(easy&&!essential){
-      // Easy uses whole beats. The opening song uses every other beat,
-      // except its sparse intro, so there is time to read each note.
-      include=onBeat&&(!first||b<chart.record.intro||Math.round(b)%2===0);
+      if(tier>=2){
+        // Tier-2 Easy: all on-beats + gradually more off-beats across the 10 songs
+        const offStride=rank>=9?3:rank>=6?4:5;
+        include=onBeat||(!onBeat&&b>=chart.record.intro&&(offSeen%offStride===0));
+        if(!onBeat)offSeen++;
+      }else{
+        include=onBeat&&(!first||b<chart.record.intro||Math.round(b)%2===0);
+      }
     }else if(!easy&&!onBeat&&!essential){
-      // Moderate thinning: keep off-beats unless the previous kept note was
-      // less than a beat earlier and another note follows within half a beat.
       const gi=groups.indexOf(group),next=groups[gi+1];
-      const crowded=previous&&b-previous.b<.75&&next&&next[0].b-b<.75;
-      include=!crowded;
+      if(tier>=2){
+        // Tier-2 Normal: keep most off-beats, gently thinning only the densest bursts on early tracks
+        const keepRatio=rank>=8?4:rank>=5?3:2;
+        const crowded=previous&&b-previous.b<.55&&next&&next[0].b-b<.55;
+        include=!crowded||(offSeen%keepRatio!==0);
+        offSeen++;
+      }else{
+        const crowded=previous&&b-previous.b<.75&&next&&next[0].b-b<.75;
+        include=!crowded;
+      }
     }
     if(!include)continue;
     let chosen=group.find(n=>n.len)||group.find(n=>n.drop)||group[0];
-    // Prefer the lane closest to the previous note so Easy/Normal avoid big jumps.
     if(!chosen.len&&!chosen.drop&&previous&&group.length>1){
       chosen=group.reduce((best,n)=>Math.abs(n.side-previous.side)<Math.abs(best.side-previous.side)?n:best,chosen);
     }
-    // Normal keeps a few chords as accents; Easy plays one lane at a time.
-    const chord=!easy&&group.length>1&&seen%2===0;
+    // Tier-2 Easy adds occasional late-song doubles; Tier-2 Normal ramps chord density
+    const lateDouble=easy&&tier>=2&&rank>=4&&b>=chart.duration*.55&&group.length>1&&seen%4===0;
+    const chord=lateDouble||(!easy&&group.length>1&&(tier>=2&&rank>=6?seen%3!==2:seen%2===0));
     if(chord){
       for(const n of group)kept.push(n);
     }else kept.push(chosen);
@@ -588,8 +600,141 @@ async function S0(t,e,n){
   }
   return t.decodeAudioData(a)
 }
+function renderSynthTrack(ctx,chart){
+  let sr=ctx.sampleRate||44100,dur=chart.duration*chart.beat,len=Math.max(1,Math.round(dur*sr));
+  let buf=ctx.createBuffer(2,len,sr),L=buf.getChannelData(0),R0=buf.getChannelData(1);
+  let rec=chart.record,syn=rec.synth||{root:40,scale:[0,3,5,7,10,12],style:"tech",acid:.3,cutoff:1300};
+  let beatS=chart.beat*sr,midiHz=m=>440*Math.pow(2,(m-69)/12);
+  let seed=0;for(let c of rec.id)seed=(seed*31+c.charCodeAt(0))>>>0;
+  let rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  let isBreak=b=>rec.breaks.some(([a,z0])=>b>=a&&b<z0);
+  // Pre-build a deterministic bass & arp pattern per track
+  let bassPat=Array.from({length:16},(_,i)=>syn.scale[(i*3+Math.floor(rnd()*3))%syn.scale.length]);
+  let arpPat=Array.from({length:16},(_,i)=>syn.scale[(i*2+Math.floor(rnd()*4))%syn.scale.length]+12);
+  let hard=syn.style==="hard"||syn.style==="peak";
+  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic";
+
+  // 1. Render per-beat drums (909 kick, crisp clap/snare, offbeat open/closed hats)
+  for(let b=0;b<chart.duration;b++){
+    let inBrk=isBreak(b),inIntro=b<rec.intro,inBuild=b>=rec.drop-4&&b<rec.drop,inDrop=b>=rec.drop;
+    let start=Math.round(b*beatS);
+    // Four-on-the-floor kick (skip during breaks except buildup rolls)
+    if((!inBrk&&!inIntro)||inBuild){
+      let kLen=Math.min(len-start,Math.round(sr*.28));
+      let f0=hard?168:142,fEnd=hard?44:48,drive=hard?1.9:1.35;
+      let ph=0;
+      for(let i=0;i<kLen;i++){
+        let t=i/sr,env=Math.exp(-t*(hard?11:13));
+        let f=fEnd+(f0-fEnd)*Math.exp(-t*38);
+        ph+=2*Math.PI*f/sr;
+        let v=Math.tanh(Math.sin(ph)*drive)*env*(inDrop?.68:.56);
+        L[start+i]+=v;R0[start+i]+=v;
+      }
+    }
+    // Snare/clap on beats 2 & 4 (plus buildup 8th/16th snare roll)
+    let clapHits=(!inBrk&&b%2===1)?[0]:inBuild?[0,.5,.75]:[];
+    for(let off of clapHits){
+      let s0=Math.round((b+off)*beatS),cLen=Math.min(len-s0,Math.round(sr*.16));
+      let lp=0;
+      for(let i=0;i<cLen;i++){
+        let t=i/sr,env=Math.exp(-t*28)*(1+.35*Math.exp(-Math.abs(t-.012)*420));
+        let n=(rnd()*2-1);lp+=(n-lp)*.42;
+        let v=(n-lp)*.34*env*(inBuild?.75:1);
+        L[s0+i]+=v*.95;R0[s0+i]+=v*1.05;
+      }
+    }
+    // Crisp offbeat hi-hats (every 8th & 16th groove)
+    for(let sub=0;sub<4;sub++){
+      if(inBrk&&sub%2===1)continue;
+      let s0=Math.round((b+sub*.25)*beatS),open=sub===2;
+      let hLen=Math.min(len-s0,Math.round(sr*(open?.11:.042)));
+      let prev=0;
+      for(let i=0;i<hLen;i++){
+        let t=i/sr,env=Math.exp(-t*(open?24:75));
+        let n=(rnd()*2-1),hp=n-prev;prev=n;
+        let g=(open?.18:.09)*(inDrop?1.15:.9);
+        L[s0+i]+=hp*g*env*(sub%2?.85:1.1);
+        R0[s0+i]+=hp*g*env*(sub%2?1.1:.85);
+      }
+    }
+  }
+
+  // 2. Render driving bassline / 303 acid line on 16th grid
+  let lpL=0,lpR=0,resL=0;
+  let totalSteps=chart.duration*4,stepS=beatS/4;
+  for(let st=0;st<totalSteps;st++){
+    let b=st/4;
+    if(isBreak(b)&&b<rec.drop-4)continue;
+    let s0=Math.round(st*stepS),sLen=Math.min(len-s0,Math.round(stepS*.94));
+    let note=syn.root+bassPat[st%16]+(st%8===6&&syn.acid>.4?12:0);
+    let hz=midiHz(note),inDrop=b>=rec.drop;
+    let ph=0,ac=syn.acid||0;
+    let cutBase=syn.cutoff*(inDrop?1.35:1)*(1+.55*Math.sin(b*.35));
+    for(let i=0;i<sLen;i++){
+      let t=i/sr,env=Math.min(1,t*280)*Math.exp(-t*(ac>.4?9.5:6.5));
+      ph=(ph+hz/sr)%1;
+      let saw=ph*2-1,sub=Math.sin(ph*Math.PI*2);
+      let raw=ac>.4?(saw*.72+sub*.28):(sub*.58+saw*.42);
+      let fc=Math.min(sr*.42,Math.max(120,cutBase*(.35+1.4*env)));
+      let alpha=1-Math.exp(-2*Math.PI*fc/sr);
+      // Resonant lowpass for acid squelch
+      let fb=ac*1.35*(lpL-resL);
+      lpL+=alpha*(raw-fb-lpL);resL+=alpha*.6*(lpL-resL);
+      let v=Math.tanh(lpL*(1.2+ac*1.5))*env*(inDrop?.36:.28);
+      // Sidechain duck on kick beats
+      let beatFrac=b-Math.floor(b)+(i/beatS);
+      let duck=Math.min(1,Math.pow(beatFrac%1,.32)*1.15);
+      L[s0+i]+=v*duck;R0[s0+i]+=v*duck;
+    }
+  }
+
+  // 3. Render house/techno chord stabs, pads & arps for stereo width and musical identity
+  let chordSteps=deep?4:2;
+  for(let b=0;b<chart.duration;b+=chordSteps){
+    let s0=Math.round(b*beatS),inBuild=b>=rec.drop-4&&b<rec.drop,inDrop=b>=rec.drop;
+    let cLen=Math.min(len-s0,Math.round(beatS*(deep?3.6:1.4)));
+    let deg=(Math.floor(b/chordSteps)%4);
+    let rootN=syn.root+12+syn.scale[deg%syn.scale.length];
+    let freqs=[midiHz(rootN),midiHz(rootN+3),midiHz(rootN+7),midiHz(rootN+10)];
+    let phs=[0,0,0,0];
+    for(let i=0;i<cLen;i++){
+      let t=i/sr,env=Math.min(1,t*(deep?12:120))*Math.exp(-t*(deep?1.1:4.2));
+      let sL=0,sR=0;
+      for(let f=0;f<4;f++){
+        phs[f]=(phs[f]+freqs[f]*(1+(f-1.5)*.0025)/sr)%1;
+        let w=deep?Math.sin(phs[f]*Math.PI*2)*.65+(phs[f]*2-1)*.35:(phs[f]*2-1);
+        if(f%2===0)sL+=w;else sR+=w;
+      }
+      let amp=(inDrop?.16:inBuild?.19:.13)*env;
+      L[s0+i]+=sL*amp;R0[s0+i]+=sR*amp;
+    }
+  }
+
+  // 4. Melodic/progressive/techno 8th-note synth arp + build riser
+  for(let st=0;st<chart.duration*2;st++){
+    let b=st/2,inDrop=b>=rec.drop,inBuild=b>=rec.drop-4&&b<rec.drop;
+    if(!inDrop&&!inBuild&&b<rec.intro)continue;
+    let s0=Math.round(b*beatS),aLen=Math.min(len-s0,Math.round(beatS*.44));
+    let hz=midiHz(syn.root+arpPat[st%16]+(inDrop?12:0));
+    let ph=0;
+    for(let i=0;i<aLen;i++){
+      let t=i/sr,env=Math.min(1,t*200)*Math.exp(-t*11);
+      ph=(ph+hz/sr)%1;
+      let v=((ph<.5?1:-1)*.35+Math.sin(ph*Math.PI*2)*.65)*env*(inDrop?.14:.09);
+      let pan=.5+.35*Math.sin(st*.7);
+      L[s0+i]+=v*(1-pan*.5);R0[s0+i]+=v*(.5+pan*.5);
+    }
+  }
+
+  // Soft master limiter so stereo output is punchy, loud, and clip-free
+  for(let i=0;i<len;i++){
+    L[i]=Math.tanh(L[i]*1.15)*.92;
+    R0[i]=Math.tanh(R0[i]*1.15)*.92;
+  }
+  return buf;
+}
 async function fs(t,e){
-  let n=await S0(t,e.mode,"subshift/"+ns(e.record));
+  let n=e.record.synth?renderSynthTrack(t,e):await S0(t,e.mode,"subshift/"+ns(e.record));
   if(Math.abs(n.duration-e.duration*e.beat)>.12)throw Error("Wrong recording duration");
   return Mo(t,e,n)
 }
@@ -1250,10 +1395,34 @@ function gs(){
     }
   }
 }
-var Ae={credits:100,gems:2},v0=10,Go={lowline:[0,0],ivory:[60,60],afterhours:[150,90],bongo:[260,110],sidewinder:[390,140],shutter:[550,170],blackice:[740,200],redline:[950,240],nightbus:[1190,280],overdrive:[1500,350]},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s},a)=>{
-  let[o,i]=Go[t];
-  return{id:t,name:e,kind:"track",fame:o,credits:i,index:a,info:n+" \xB7 "+s+" BPM",color:"#ff392d"}
-}),we=[...Zn].sort((t,e)=>t.fame-e.fame),
+const STYLE_BONUS_MAX=40;
+function cosmeticCreditBonus(credits){
+  if(!credits||credits<=0)return 0;
+  if(credits<=150)return 2;
+  if(credits<=450)return 3;
+  if(credits<=900)return 4;
+  return 5;
+}
+function styleBonusPct(owned){
+  if(!Array.isArray(owned))return 0;
+  let total=0;
+  for(let id of owned){
+    let item=Rn.find(x=>x.id===id&&(x.kind==="deck"||x.kind==="hand"||x.kind==="light"));
+    if(item&&item.creditBonus)total+=item.creditBonus;
+  }
+  return Math.min(STYLE_BONUS_MAX,total);
+}
+const DIFF_CREDIT_MULT={Easy:1,Normal:1.25,Hard:1.6};
+var Ae={credits:100,gems:2},v0=10,Go={
+  lowline:[0,0,1],ivory:[60,60,1],afterhours:[150,90,1],bongo:[260,110,1],sidewinder:[390,140,1],
+  shutter:[550,170,1],blackice:[740,200,1],redline:[950,240,1],nightbus:[1190,280,1],overdrive:[1500,350,1],
+  velvet:[180,220,2],submerge:[320,280,2],acidrain:[500,350,3],monolith:[720,420,3],horizon:[960,500,4],
+  motorcity:[1250,600,4],twostep:[1550,700,5],solstice:[1900,820,5],turbine:[2300,960,6],hyperdrive:[2800,1150,7]
+},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s,tier:tr,creditMult:cm,color:col},a)=>{
+  let[o,i,lvl=1]=Go[t]||[0,0,1];
+  let multStr=cm&&cm>1?" · "+cm.toFixed(2).replace(/0$/,"")+"x CR":"";
+  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=2?"TIER 2 · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
+}),we=[...Zn].sort((t,e)=>(t.tier-e.tier)||(t.fame-e.fame)),
 jo=[
 ["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],
 ["chrome","Polar Chrome","#5af5ff",100,110,"Brushed silver and ice-blue LEDs"],
@@ -1266,7 +1435,7 @@ jo=[
 ["hologram","Hologram","#d8b6ff",4200,1250,"Prismatic glass and shifting holographic trim"],
 ["titanium","Titanium Pro","#b9c8d6",5600,1550,"Aerospace alloy with precision white LEDs"],
 ["hellfire","Hellfire","#ff7200",7200,1900,"Forged steel with molten orange reactor core"]
-].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck"})),
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck",creditBonus:cosmeticCreditBonus(a)})),
 _o=[
 ["bare","Original","#ff3427",0,0,"Bare hands and striped sleeves"],
 ["chain","Chain Link","#c8e7ff",60,55,"Silver bracelets and rings"],
@@ -1279,7 +1448,7 @@ _o=[
 ["void","Void Gloves","#7b86a8",3900,860,"Black tactical gloves with white signal marks"],
 ["laser","Laser Gauntlets","#ff3de0",5100,1100,"Rose-laser gauntlets and reinforced wrists"],
 ["crown","Crowd Crown","#fff2a6",6800,1400,"Gold performance cuffs for elite DJs"]
-].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand"})),
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand",creditBonus:cosmeticCreditBonus(a)})),
 k0=[
 ["red","Voltage Red","#ff221c",0,0],
 ["cyan","Ice Cyan","#18e7ff",80,70],
@@ -1291,14 +1460,14 @@ k0=[
 ["white","Starlight","#f5f7ff",3600,690],
 ["blue","Signal Blue","#3f7cff",4700,830],
 ["prism","Prism Rift","#d8a8ff",6100,1050]
-].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects"})),
+].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects",creditBonus:cosmeticCreditBonus(a)})),
 Ut={deck:jo,hand:_o,light:k0,track:we},Rn=Object.values(Ut).flat(),wn={deck:"deck",hand:"hand",light:"equipped"};
 function Zt(t,e){
   if(t.owns(e.id)){
     let n=wn[e.kind];
     return n&&t[n]===e.id?"equipped":"owned"
   }
-  return t.fame<e.fame?"locked":t.credits>=e.credits?"ready":"short"
+  return(t.fame<e.fame||(e.reqLevel&&t.level<e.reqLevel))?"locked":t.credits>=e.credits?"ready":"short"
 }
 
 // DJ booth upgrades. Each part has 5 levels; level 0 is the stock booth.
@@ -1463,7 +1632,7 @@ var Un=class{
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,boothBonus:0,boothCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,rawBase:0,trackMult:1,diffMult:1,boothBonus:0,boothCredits:0,styleBonus:0,styleCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -1476,14 +1645,19 @@ var Un=class{
       return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
     },0);
     let firstClear=!this.runs.some(c=>c.mode===e);
-    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(firstClear?35:0),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(r*boothBonus/100),baseCredits=r;
-    r+=boothCredits;
+    let trackRec=Mt.find(m=>m.id===e),trackMult=trackRec?.creditMult||1,diffMult=DIFF_CREDIT_MULT[d]||1;
+    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0;
+    let rawBase=Math.round((o+(firstClear?35:0))*1.25);
+    let baseCredits=Math.round(rawBase*trackMult*diffMult);
+    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(baseCredits*boothBonus/100);
+    let styleBonus=styleBonusPct(this.owned),styleCredits=Math.round(baseCredits*styleBonus/100);
+    let r=baseCredits+boothCredits+styleCredits;
+    let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d});
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=2?1.25:1));
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -2585,10 +2759,13 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let B=Ut[h.kind].indexOf(h)+1;
     _("serial").textContent="VLT / "+String(B).padStart(2,"0"),_("productTitle").textContent=h.name.toUpperCase(),_("productInfo").textContent=h.info,_("productStatus").textContent={equipped:"IN USE",owned:"OWNED",locked:"LOCKED",ready:"AVAILABLE",short:"UNLOCKED"}[K];
     let $=t.owns(h.id);
-    _("productStats").innerHTML=$?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span><span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>",_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
+    let bonusPill=h.creditBonus?'<span class="storeBonusTag">+'+h.creditBonus+'% CREDITS</span>':(h.creditMult>1?'<span class="storeBonusTag">'+h.creditMult.toFixed(2).replace(/0$/,"")+'x CREDITS</span>':"");
+    let lvlReq=h.reqLevel&&h.reqLevel>1&&t.level<h.reqLevel?'<span>LVL '+t.level+' / '+h.reqLevel+'</span>':"";
+    _("productStats").innerHTML=($?(h.credits?"COLLECTION":"STARTER")+"  /  "+ws[h.kind]:"<span>"+Ue("fameIcon")+jt(Math.min(t.fame,h.fame))+" / "+jt(h.fame)+" FAME</span>"+lvlReq+"<span>"+Ue("pulseIcon")+jt(h.credits)+" CREDITS</span>")+(bonusPill?" "+bonusPill:""),_("progressBar").hidden=$,_("progressBar").firstChild.style.width=(h.fame?Math.min(1,t.fame/h.fame)*100:100)+"%";
     let C=_("shopAction");
     C.disabled=["locked","short","equipped"].includes(K);
-    let E={locked:Ue("storeLock")+jt(h.fame-t.fame)+" MORE FAME NEEDED",short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" \xB7 "+jt(h.credits)+" CREDITS",equipped:"\u2713 EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
+    let lockMsg=h.reqLevel&&t.level<h.reqLevel?(t.fame<h.fame?"LVL "+h.reqLevel+" & "+jt(h.fame-t.fame)+" FAME NEEDED":"REACH LEVEL "+h.reqLevel+" TO UNLOCK"):jt(h.fame-t.fame)+" MORE FAME NEEDED";
+    let E={locked:Ue("storeLock")+lockMsg,short:jt(h.credits-t.credits)+" MORE CREDITS NEEDED",ready:Ue("cartIcon")+(h.kind==="track"?"BUY":"BUY & EQUIP")+" · "+jt(h.credits)+" CREDITS",equipped:"✓ EQUIPPED",owned:h.kind==="track"?"OPEN IN LIBRARY":"EQUIP"};
     C.innerHTML=E[K],(g||v)&&m(g,v)
   }
   function T(h=0,g=!1){
@@ -2605,8 +2782,9 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let B=K.map($=>{
       let C=Zt(t,$),E=document.createElement("button");
       E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
-      let A=C==="locked"?Ue("storeLock")+jt($.fame)+" FAME":C==="equipped"?"\u2713 EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
-      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><b>'+$.name.toUpperCase()+"</b><span>"+A+"</span>";
+      let A=C==="locked"?Ue("storeLock")+($.reqLevel&&t.level<$.reqLevel?"LVL "+$.reqLevel+" · ":"")+jt($.fame)+" FAME":C==="equipped"?"✓ EQUIPPED":C==="owned"?"OWNED":Ue("pulseIcon")+jt($.credits)+" CR";
+      let bonusBadge=$.creditBonus?'<em class="cardBonus">+'+$.creditBonus+'% CREDITS</em>':($.creditMult>1?'<em class="cardBonus">'+$.creditMult.toFixed(2).replace(/0$/,"")+'x CR</em>':"");
+      E.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas>'+bonusBadge+"<b>"+$.name.toUpperCase()+"</b><span>"+A+"</span>";
       let Z=E.firstChild.getContext("2d");
       Z.imageSmoothingEnabled=!0;
       Z.clearRect(0,0,220,130);
@@ -2931,7 +3109,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
@@ -2954,8 +3132,53 @@ function Vs(t,e,n){
   }),o=s();
   e.prepend(o);
   let i=new Image;
+  function drawSynthDisc(canvas,track,idx){
+    let d=canvas.getContext("2d"),col=track.color||"#ff392d";
+    d.save();
+    d.beginPath(),d.arc(176,176,175,0,Math.PI*2),d.moveTo(196,176),d.arc(176,176,20,0,Math.PI*2),d.clip("evenodd");
+    let bg=d.createRadialGradient(176,176,24,176,176,176);
+    bg.addColorStop(0,"#18131d");bg.addColorStop(.38,"#0d0a12");bg.addColorStop(.78,"#15101b");bg.addColorStop(1,"#08060c");
+    d.fillStyle=bg;d.fillRect(0,0,352,352);
+    // Concentric vinyl grooves
+    for(let r=42;r<170;r+=5.5){
+      d.beginPath();d.arc(176,176,r,0,Math.PI*2);
+      d.strokeStyle=r%11<5.5?"rgba(255,255,255,.065)":"rgba(0,0,0,.35)";
+      d.lineWidth=1.2;d.stroke();
+    }
+    // Holographic neon sheen wedges
+    d.save();d.translate(176,176);d.rotate((idx-10)*.62);
+    for(let w=0;w<2;w++){
+      d.beginPath();d.moveTo(0,0);d.arc(0,0,172,w*Math.PI-.28,w*Math.PI+.38);d.closePath();
+      let sg=d.createRadialGradient(0,0,28,0,0,172);
+      sg.addColorStop(0,col+"55");sg.addColorStop(.65,col+"24");sg.addColorStop(1,"transparent");
+      d.fillStyle=sg;d.fill();
+    }
+    // Geometric emblem ring
+    let sides=3+((idx-10)%6);
+    d.beginPath();
+    for(let k=0;k<=sides;k++){
+      let ang=k*Math.PI*2/sides;
+      let px=Math.cos(ang)*118,py=Math.sin(ang)*118;
+      k===0?d.moveTo(px,py):d.lineTo(px,py);
+    }
+    d.strokeStyle=col+"99";d.lineWidth=2.5;d.stroke();
+    d.restore();
+    // Center record label with track color & typography
+    d.beginPath();d.arc(176,176,68,0,Math.PI*2);
+    let lg=d.createRadialGradient(160,158,6,176,176,68);
+    lg.addColorStop(0,col);lg.addColorStop(1,"#1c0d16");
+    d.fillStyle=lg;d.fill();
+    d.lineWidth=3;d.strokeStyle="#ffffff44";d.stroke();
+    d.fillStyle="#09070d";d.font="900 16px system-ui,sans-serif";d.textAlign="center";
+    d.fillText(track.title,176,144);
+    d.fillStyle="#fff";d.font="700 11px system-ui,sans-serif";
+    d.fillText("TIER 2 · "+track.bpm+" BPM",176,222);
+    d.restore();
+  }
+  a.forEach((r,l)=>{if(l>=10)drawSynthDisc(r,Mt[l],l);});
   return i.onload=()=>{
     a.forEach((r,l)=>{
+      if(l>=10)return;
       let c=[185,542,898][l%3],f=[185,545,905,1265][Math.floor(l/3)],d=r.getContext("2d");
       d.beginPath(),d.arc(176,176,175,0,Math.PI*2),d.moveTo(196,176),d.arc(176,176,20,0,Math.PI*2),d.clip("evenodd"),d.drawImage(i,c-176,f-176,352,352,0,0,352,352)
     }),o.getContext("2d").drawImage(a[0],0,0)
