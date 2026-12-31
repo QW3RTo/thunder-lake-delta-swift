@@ -77,6 +77,7 @@ function cs(t){
   return e.connect(s),{input:kn(t,e,.5),level:s}
 }
 function Mo(t,e,n){
+  e={...e,notes:e.audioNotes??e.notes};
   let{sampleRate:s,numberOfChannels:a,length:o}=n,i=t.createBuffer(a,o,s),r=[];
   for(let f=0;f<a;f++)i.copyToChannel(n.getChannelData(f),f);
   let l=f=>Math.min(o,Math.round(f*e.beat*s)),c=1-Math.exp(-2*Math.PI*210/s);
@@ -143,7 +144,23 @@ var Ne=class{
       l>=this.ctx.currentTime&&this.play(this.kit.snap,l,r===4?.72:.52)
     }
     let i=this.ctx.sampleRate;
-    this.zeroFrame=Math.round(a*i)-Math.round(s*i),this.play(this.original?o.master:o.backing,Math.round(a*i)/i,1,Math.round(s*i)/i)
+    this.zeroFrame=Math.round(a*i)-Math.round(s*i),this.play(this.original?o.master:o.backing,Math.round(a*i)/i,1,Math.round(s*i)/i);
+    // Notes removed from an easier chart still belong to the song. Play their
+    // slices automatically so the backing track stays complete.
+    if(!this.original&&this.set.audioNotes&&o?.slices){
+      const playable=new Set(this.set.notes.map(note=>note.id));
+      for(const note of this.set.audioNotes){
+        if(playable.has(note.id))continue;
+        const slice=o.slices[note.id];
+        if(!slice)continue;
+        const at=note.b*n;
+        if(at+slice.duration<=s+1e-4)continue;
+        const offset=Math.max(0,s-at);
+        const when=(this.zeroFrame+Math.round(at*i))/i;
+        if(when+slice.duration-offset<this.ctx.currentTime)continue;
+        this.play(slice,Math.max(when,this.ctx.currentTime),1,offset+Math.max(0,this.ctx.currentTime-when));
+      }
+    }
   }
   strike({note:e},n=this.ctx.currentTime){
     if(this.original)return;
