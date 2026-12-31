@@ -7101,3 +7101,130 @@ input[role='switch'] {
   pointer-events: none;
   image-rendering: auto;
 }
+
+
+/* DJ booth upgrades in the store */
+#categories {
+  grid-template-columns: repeat(5, 1fr);
+}
+#boothShop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0.2em 0.15em 0.8em;
+}
+#boothShop[hidden],
+#shelf[hidden] {
+  display: none !important;
+}
+#boothSummary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+#boothSummary div {
+  border: 1px solid #e0b0a86b;
+  background: linear-gradient(170deg, #462b2baa, #100c11d9);
+  padding: 0.45em 0.6em;
+  text-align: center;
+}
+#boothSummary small {
+  display: block;
+  letter-spacing: 0.08em;
+  color: #e7c2b8;
+  font-size: 0.72em;
+}
+#boothSummary b {
+  color: #fff4ea;
+  font-size: 1.25em;
+}
+#boothHint {
+  margin: 0;
+  color: #e7cfc6;
+  font-size: 0.82em;
+}
+#boothParts {
+  display: grid;
+  gap: 0.55em;
+}
+.boothPart {
+  display: grid;
+  grid-template-columns: 7.2em 1fr auto;
+  gap: 0.7em;
+  align-items: center;
+  border: 1px solid #e0b0a86b;
+  background: linear-gradient(170deg, #3a2224cc, #120c10e6);
+  padding: 0.45em 0.6em;
+}
+.boothPart canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.boothPartText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18em;
+  min-width: 0;
+}
+.boothPartText b {
+  letter-spacing: 0.06em;
+  color: #fff6ef;
+}
+.boothLevel,
+.boothBonus,
+.boothPart small {
+  color: #f0d2c8;
+  font-size: 0.78em;
+}
+.boothPips {
+  display: flex;
+  gap: 0.28em;
+}
+.boothPips i {
+  width: 1.15em;
+  height: 0.42em;
+  background: #3a2426;
+  border: 1px solid #8a5a52;
+}
+.boothPips i.on {
+  background: var(--tone, #ff4a3a);
+  box-shadow: 0 0 0.4em var(--tone, #ff4a3a);
+}
+.boothBuy {
+  min-height: 44px;
+  min-width: 8.5em;
+  border: 1px solid #ffb6a4;
+  background: linear-gradient(161deg, #ff3423, #970505);
+  color: #fff9f0;
+  font: inherit;
+  letter-spacing: 0.04em;
+  padding: 0.45em 0.7em;
+}
+.boothBuy:disabled {
+  opacity: 0.55;
+  background: #2a181a;
+  border-color: #7a5550;
+}
+#boothEarned {
+  margin: 0.35em auto 0;
+  color: #ffe0a8;
+  font-size: 0.8em;
+  letter-spacing: 0.06em;
+}
+@media (max-aspect-ratio: 11/10) {
+  #categories button {
+    font-size: 0.68em;
+    padding-inline: 0.15em;
+  }
+  .boothPart {
+    grid-template-columns: 4.6em 1fr;
+  }
+  .boothBuy {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

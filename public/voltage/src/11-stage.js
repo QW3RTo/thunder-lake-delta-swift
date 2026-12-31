@@ -269,6 +269,7 @@ var On=class{
       hs(this.rig,this.p,u,this.low,gpu,this.level);
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
+      drawBoothUpgrades(this.back,this.p,this.booth,d,u);
       this.pyro.draw(this.p,u,this.level,o);
       this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),rt("pyro"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
       if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;

@@ -31,11 +31,16 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     C.innerHTML=E[K],(g||v)&&m(g,v)
   }
   function T(h=0,g=!1){
+    if(boothOpen){
+      renderBooth();
+      for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="booth"));
+      return
+    }
     let v=o.kind;
     l.dataset.kind=v,_("preview").dataset.kind=v;
     let K=Ut[v];
     _("shopCredits").textContent=jt(t.credits),_("shopFame").textContent=jt(t.fame),_("stockTitle").textContent=ws[v],_("scrollHint").hidden=v!=="track",_("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
-    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",Ut[$.dataset.category].some(C=>Zt(t,C)==="ready"));
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
     let B=K.map($=>{
       let C=Zt(t,$),E=document.createElement("button");
       E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
@@ -59,11 +64,82 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
   }
   _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
+  let boothOpen=false;
+  function boothView(h){
+    boothOpen=h;
+    _("shelf").hidden=h;
+    _("boothShop").hidden=!h;
+    if(h)renderBooth();
+  }
+  function boothIcon(h,g){
+    let v=h.getContext("2d"),K=g.color;
+    v.clearRect(0,0,220,130);
+    v.save();
+    v.translate(110,66);
+    v.fillStyle="#12090c";
+    v.strokeStyle=K;
+    v.lineWidth=3;
+    if(g.id==="decks"){
+      for(let C of[-46,46]){v.beginPath();v.arc(C,0,34,0,Math.PI*2);v.fill();v.stroke();v.beginPath();v.arc(C,0,12,0,Math.PI*2);v.stroke();v.beginPath();v.moveTo(C+18,18);v.lineTo(C+30,30);v.stroke()}
+    }else if(g.id==="mixer"){
+      v.fillRect(-62,-40,124,80);v.strokeRect(-62,-40,124,80);
+      for(let C=0;C<4;C++){let E=-42+C*28;v.fillStyle="#2a1719";v.fillRect(E-5,-28,10,56);v.fillStyle=K;v.fillRect(E-9,-8+C*5,18,7);v.fillStyle="#12090c"}
+    }else if(g.id==="speakers"){
+      for(let C of[-40,40]){v.fillRect(C-26,-46,52,92);v.strokeRect(C-26,-46,52,92);v.beginPath();v.arc(C,-18,13,0,Math.PI*2);v.stroke();v.beginPath();v.arc(C,20,18,0,Math.PI*2);v.stroke()}
+    }else if(g.id==="headphones"){
+      v.lineWidth=7;v.beginPath();v.arc(0,-2,42,Math.PI,0);v.stroke();
+      for(let C of[-42,42]){v.fillStyle=K;v.beginPath();v.roundRect(C-13,-8,26,42,8);v.fill()}
+    }else{
+      v.fillRect(-66,-32,132,64);v.strokeRect(-66,-32,132,64);
+      for(let C=0;C<6;C++){v.fillStyle=C%2?K:"#ffd27a";v.fillRect(-52+C*19,-14,12,12)}
+      v.fillStyle="#2a1719";v.fillRect(-52,10,104,8);
+    }
+    v.restore();
+  }
+  function renderBooth(){
+    let h=_("boothParts"),g=t.booth??{};
+    _("shopCredits").textContent=jt(t.credits);
+    _("shopFame").textContent=jt(t.fame);
+    let v=boothBonusPct(g),K=boothParts.reduce((E,A)=>E+A.bonus*boothMaxLevel,0);
+    _("boothBonusNow").textContent="+"+v+"%";
+    _("boothBonusMax").textContent="+"+K+"%";
+    _("boothLevels").textContent=boothParts.reduce((E,A)=>E+boothLevel(g,A.id),0)+" / "+boothParts.length*boothMaxLevel;
+    let B=boothParts.map(E=>{
+      let A=boothLevel(g,E.id),Z=boothUpgradeCost(E.id,A),C=document.createElement("article");
+      C.className="boothPart";
+      C.dataset.part=E.id;
+      C.dataset.level=A;
+      C.style.setProperty("--tone",E.color);
+      let $=Array.from({length:boothMaxLevel},(j,D)=>'<i class="'+(D<A?"on":"")+'"></i>').join("");
+      let q=Z==null?"MAX LEVEL":t.credits>=Z?"UPGRADE \u00B7 "+jt(Z)+" CR":jt(Z-t.credits)+" MORE CR";
+      C.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><div class="boothPartText"><b>'+E.name+'</b><span class="boothLevel">LEVEL '+A+" / "+boothMaxLevel+" \u00B7 "+E.levels[A]+'</span><span class="boothPips" aria-hidden="true"></span><span class="boothBonus">+'+E.bonus+"% CREDITS PER LEVEL \u00B7 NOW +"+E.bonus*A+'%</span><small>'+E.info+'</small></div><button type="button" class="boothBuy"'+(Z==null||t.credits<Z?" disabled":"")+'>'+q+"</button>";
+      C.querySelector(".boothPips").innerHTML=$;
+      C.querySelector(".boothPips").setAttribute("aria-label","Level "+A+" of "+boothMaxLevel);
+      boothIcon(C.querySelector("canvas"),E);
+      C.querySelector(".boothBuy").onclick=()=>{
+        if(t.upgradeBooth(E.id)){
+          s();
+          renderBooth();
+          h.querySelector('[data-part="'+E.id+'"] .boothBuy')?.focus({preventScroll:true});
+        }
+      };
+      return C
+    });
+    h.replaceChildren(...B);
+  }
   function L(h,g=h?.kind??o?.kind??"deck",v=1){
+    boothView(false);
     let K=Ut[g];
     o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
   }
   for(let h of f)h.onclick=()=>{
+    if(h.dataset.category==="booth"){
+      boothView(true);
+      for(let v of f)v.setAttribute("aria-pressed",String(v===h));
+      b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
+      return
+    }
+    boothView(false);
     let g=f.findIndex(v=>v.dataset.category===o.kind);
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };
@@ -187,7 +263,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
-    Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;

@@ -212,6 +212,38 @@ function Zt(t,e){
   }
   return t.fame<e.fame?"locked":t.credits>=e.credits?"ready":"short"
 }
+
+// DJ booth upgrades. Each part has 5 levels; level 0 is the stock booth.
+// Bonuses are additive percentage points on the credits earned from a set.
+var boothParts=[
+  {id:"decks",name:"TURNTABLES",bonus:4,costs:[60,110,195,350,630],color:"#ffb347",
+   info:"Heavier platters and a polished platter finish.",
+   levels:["Stock decks","Balanced platters","Chrome platters","Brass platter rings","Gold-plated decks","Signature decks"]},
+  {id:"mixer",name:"MIXER",bonus:3,costs:[50,90,160,290,525],color:"#ff4a3a",
+   info:"Cleaner channels and brighter channel LEDs.",
+   levels:["Stock mixer","LED channel meters","Dual LED meters","Lit fader bank","Club mixer","Flagship mixer"]},
+  {id:"speakers",name:"SPEAKERS",bonus:4,costs:[70,130,240,445,820],color:"#ff7a45",
+   info:"Bigger stacks that push the room harder.",
+   levels:["Stock monitors","Side monitors","Speaker stacks","Double stacks","Club stacks","Arena stacks"]},
+  {id:"headphones",name:"HEADPHONES",bonus:2,costs:[40,70,125,215,375],color:"#ffd27a",
+   info:"Better cans for tighter cueing.",
+   levels:["Stock headphones","Padded cups","Closed-back cans","Studio cans","Gold-trim cans","Reference cans"]},
+  {id:"fx",name:"FX UNIT",bonus:3,costs:[80,150,275,505,935],color:"#ff5ab7",
+   info:"An effects rack with reactive lights.",
+   levels:["No FX unit","Compact FX box","FX rack","Lit FX rack","Performance FX","Signature FX rig"]}
+];
+var boothMaxLevel=5;
+function boothLevel(t,e){
+  let n=t&&typeof t==="object"?Number(t[e]):0;
+  return Number.isInteger(n)?Math.min(boothMaxLevel,Math.max(0,n)):0
+}
+function boothBonusPct(t){
+  return boothParts.reduce((e,n)=>e+n.bonus*boothLevel(t,n.id),0)
+}
+function boothUpgradeCost(t,e){
+  let n=boothParts.find(s=>s.id===t);
+  return!n||e<0||e>=boothMaxLevel?null:n.costs[e]
+}
 var bs="voltage.profile.v1",Ss=new Set(Mt.map(t=>t.id)),$s=()=>new Date(Date.now()).toDateString(),ue=t=>Number.isSafeInteger(t)&&t>0?t:0,Pn=t=>Number.isFinite(t)?Math.min(1,Math.max(0,t)):0,An=t=>typeof t=="string"?[...t.trim().replace(/\s+/g," ")].slice(0,14).join("").trimEnd():"";
 function Is(t){
   let e=new Map;
@@ -261,6 +293,10 @@ var Un=class{
       fullCombos:ue(challenges.fullCombos),
       trackTrophies:ue(challenges.trackTrophies)
     };
+    // Old saves have no booth field: every part starts at level 0.
+    let booth=n.booth&&typeof n.booth=="object"&&!Array.isArray(n.booth)?n.booth:{};
+    this.booth={};
+    for(let part of boothParts)this.booth[part.id]=boothLevel(booth,part.id);
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -301,7 +337,9 @@ var Un=class{
       return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
     },0);
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(r*boothBonus/100),baseCredits=r;
+    r+=boothCredits;
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -318,6 +356,17 @@ var Un=class{
     this.refresh();
     let n=Rn.find(s=>s.id===e);
     return!n||Zt(this,n)!=="ready"?!1:(this.credits-=n.credits,this.owned.push(e),n.kind!=="track"&&(this[wn[n.kind]]=e),this.#e(),!0)
+  }
+  get boothBonus(){
+    return boothBonusPct(this.booth)
+  }
+  upgradeBooth(e){
+    this.refresh();
+    if(!boothParts.some(n=>n.id===e))return!1;
+    let n=boothLevel(this.booth,e),s=boothUpgradeCost(e,n);
+    if(s==null||this.credits<s)return!1;
+    this.credits-=s,this.booth[e]=n+1,this.#e();
+    return!0
   }
   equip(e){
     this.refresh();
