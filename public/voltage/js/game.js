@@ -1122,6 +1122,38 @@ function Zt(t,e){
   }
   return t.fame<e.fame?"locked":t.credits>=e.credits?"ready":"short"
 }
+
+// DJ booth upgrades. Each part has 5 levels; level 0 is the stock booth.
+// Bonuses are additive percentage points on the credits earned from a set.
+var boothParts=[
+  {id:"decks",name:"TURNTABLES",bonus:4,costs:[60,110,195,350,630],color:"#ffb347",
+   info:"Heavier platters and a polished platter finish.",
+   levels:["Stock decks","Balanced platters","Chrome platters","Brass platter rings","Gold-plated decks","Signature decks"]},
+  {id:"mixer",name:"MIXER",bonus:3,costs:[50,90,160,290,525],color:"#ff4a3a",
+   info:"Cleaner channels and brighter channel LEDs.",
+   levels:["Stock mixer","LED channel meters","Dual LED meters","Lit fader bank","Club mixer","Flagship mixer"]},
+  {id:"speakers",name:"SPEAKERS",bonus:4,costs:[70,130,240,445,820],color:"#ff7a45",
+   info:"Bigger stacks that push the room harder.",
+   levels:["Stock monitors","Side monitors","Speaker stacks","Double stacks","Club stacks","Arena stacks"]},
+  {id:"headphones",name:"HEADPHONES",bonus:2,costs:[40,70,125,215,375],color:"#ffd27a",
+   info:"Better cans for tighter cueing.",
+   levels:["Stock headphones","Padded cups","Closed-back cans","Studio cans","Gold-trim cans","Reference cans"]},
+  {id:"fx",name:"FX UNIT",bonus:3,costs:[80,150,275,505,935],color:"#ff5ab7",
+   info:"An effects rack with reactive lights.",
+   levels:["No FX unit","Compact FX box","FX rack","Lit FX rack","Performance FX","Signature FX rig"]}
+];
+var boothMaxLevel=5;
+function boothLevel(t,e){
+  let n=t&&typeof t==="object"?Number(t[e]):0;
+  return Number.isInteger(n)?Math.min(boothMaxLevel,Math.max(0,n)):0
+}
+function boothBonusPct(t){
+  return boothParts.reduce((e,n)=>e+n.bonus*boothLevel(t,n.id),0)
+}
+function boothUpgradeCost(t,e){
+  let n=boothParts.find(s=>s.id===t);
+  return!n||e<0||e>=boothMaxLevel?null:n.costs[e]
+}
 var bs="voltage.profile.v1",Ss=new Set(Mt.map(t=>t.id)),$s=()=>new Date(Date.now()).toDateString(),ue=t=>Number.isSafeInteger(t)&&t>0?t:0,Pn=t=>Number.isFinite(t)?Math.min(1,Math.max(0,t)):0,An=t=>typeof t=="string"?[...t.trim().replace(/\s+/g," ")].slice(0,14).join("").trimEnd():"";
 function Is(t){
   let e=new Map;
@@ -1171,6 +1203,10 @@ var Un=class{
       fullCombos:ue(challenges.fullCombos),
       trackTrophies:ue(challenges.trackTrophies)
     };
+    // Old saves have no booth field: every part starts at level 0.
+    let booth=n.booth&&typeof n.booth=="object"&&!Array.isArray(n.booth)?n.booth:{};
+    this.booth={};
+    for(let part of boothParts)this.booth[part.id]=boothLevel(booth,part.id);
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -1211,7 +1247,9 @@ var Un=class{
       return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
     },0);
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(r*boothBonus/100),baseCredits=r;
+    r+=boothCredits;
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -1228,6 +1266,17 @@ var Un=class{
     this.refresh();
     let n=Rn.find(s=>s.id===e);
     return!n||Zt(this,n)!=="ready"?!1:(this.credits-=n.credits,this.owned.push(e),n.kind!=="track"&&(this[wn[n.kind]]=e),this.#e(),!0)
+  }
+  get boothBonus(){
+    return boothBonusPct(this.booth)
+  }
+  upgradeBooth(e){
+    this.refresh();
+    if(!boothParts.some(n=>n.id===e))return!1;
+    let n=boothLevel(this.booth,e),s=boothUpgradeCost(e,n);
+    if(s==null||this.credits<s)return!1;
+    this.credits-=s,this.booth[e]=n+1,this.#e();
+    return!0
   }
   equip(e){
     this.refresh();
@@ -1783,6 +1832,188 @@ function ka(t,e,n,s){
   t.restore()
 }
 
+
+// Lightweight booth upgrade visuals drawn over the booth on the lights canvas.
+function drawBoothUpgrades(t,p,levels,time,show){
+  if(!levels)return;
+  const lv=id=>boothLevel(levels,id);
+  const decks=lv("decks"),mixer=lv("mixer"),speakers=lv("speakers"),phones=lv("headphones"),fx=lv("fx");
+  if(!(decks||mixer||speakers||phones||fx))return;
+  const {w,h,tall}=p;
+  const pulse=.62+.38*Math.sin(time*5.2);
+  const beat=show?.kick??0;
+  t.save();
+  t.globalCompositeOperation="source-over";
+  const platter=(cx,cy,rx,ry,side)=>{
+    if(!decks)return;
+    const tones=["#ffb08a","#e7edf6","#f0c36a","#ffd86b","#fff4c4"];
+    const tone=tones[Math.min(decks,5)-1];
+    t.save();
+    t.strokeStyle=tone;
+    t.lineWidth=Math.max(2,rx*.045)*(1+decks*.08);
+    t.globalAlpha=.55+decks*.07;
+    t.beginPath();
+    t.ellipse(cx,cy,rx*.86,ry*.86,0,0,Math.PI*2);
+    t.stroke();
+    if(decks>=2){
+      t.globalAlpha=.42+decks*.06;
+      t.lineWidth=Math.max(1.4,rx*.022);
+      t.beginPath();
+      t.ellipse(cx,cy,rx*.5,ry*.5,0,0,Math.PI*2);
+      t.stroke();
+    }
+    if(decks>=3){
+      const a=time*(.7+decks*.12)+side;
+      t.globalAlpha=.9;
+      t.fillStyle="#fff8e0";
+      t.beginPath();
+      t.ellipse(cx+Math.cos(a)*rx*.64,cy+Math.sin(a)*ry*.64,Math.max(2.2,rx*.055),Math.max(2.2,ry*.08),0,0,Math.PI*2);
+      t.fill();
+    }
+    if(decks>=4){
+      t.globalAlpha=.7;
+      t.strokeStyle=decks>=5?"#fff6d0":"#f0c36a";
+      t.lineWidth=Math.max(1.5,rx*.02);
+      t.beginPath();
+      t.ellipse(cx,cy,rx*.98,ry*.98,0,0,Math.PI*2);
+      t.stroke();
+    }
+    if(decks>=5){
+      t.globalAlpha=.45+.4*pulse;
+      t.strokeStyle="#fff8dc";
+      t.lineWidth=Math.max(2,rx*.03);
+      t.beginPath();
+      t.ellipse(cx,cy,rx*1.08,ry*1.08,0,0,Math.PI*2);
+      t.stroke();
+    }
+    t.restore();
+  };
+  if(tall){
+    platter(w*.17,h*.705,w*.22,h*.06,-1);
+    platter(w*.83,h*.705,w*.22,h*.06,1);
+  }else{
+    platter(w*.11,h*.745,w*.115,h*.085,-1);
+    platter(w*.89,h*.745,w*.115,h*.085,1);
+  }
+
+  if(mixer){
+    const spots=tall?[[w*.30,h*.66],[w*.66,h*.66]]:[[w*.195,h*.70],[w*.755,h*.70]];
+    for(const [x,y] of spots){
+      const cols=3+mixer;
+      const bw=Math.max(3,w*.006), gap=Math.max(2,w*.0024);
+      t.globalAlpha=.92;
+      t.fillStyle="#12080a";
+      t.fillRect(x-3,y-h*.055,cols*(bw+gap)+4,h*.062);
+      for(let i=0;i<cols;i++){
+        const lit=i<Math.max(1,Math.round((.4+.6*beat)*cols)) || i<mixer;
+        t.globalAlpha=lit?.95:.28;
+        t.fillStyle=i>=cols-2?"#ffe08a":i>cols/2?"#ff7a3a":"#ff3a2a";
+        const bh=Math.max(5,h*.016)*(0.7+i/cols);
+        t.fillRect(x+i*(bw+gap),y-bh,bw,bh);
+      }
+    }
+    t.globalAlpha=1;
+  }
+
+  if(speakers){
+    const drawStack=(x,base)=>{
+      const boxes=Math.min(5,1+speakers);
+      const bw=w*(tall?.11:.07)*(1+speakers*.035);
+      const bh=h*(tall?.032:.052)*(1+speakers*.02);
+      for(let i=0;i<boxes;i++){
+        const y=base-i*(bh+3);
+        t.globalAlpha=1;
+        t.fillStyle="#1a0b0d";
+        t.fillRect(x,y-bh,bw,bh);
+        t.strokeStyle=speakers>=4?"#ffd27a":"#ff8a6a";
+        t.lineWidth=Math.max(1.5,w*.0016);
+        t.strokeRect(x+1,y-bh+1,bw-2,bh-2);
+        t.fillStyle="#2c1214";
+        t.beginPath();
+        t.ellipse(x+bw*.5,y-bh*.52,bw*.3,bh*.3,0,0,Math.PI*2);
+        t.fill();
+        t.strokeStyle="#ffd0c0";
+        t.globalAlpha=.55+.4*beat;
+        t.stroke();
+        t.globalAlpha=.9;
+        t.fillStyle="#ff5a3c";
+        t.beginPath();
+        t.ellipse(x+bw*.5,y-bh*.52,bw*.1,bh*.1,0,0,Math.PI*2);
+        t.fill();
+      }
+      if(speakers>=3){
+        t.globalAlpha=.55+.4*pulse;
+        t.fillStyle=speakers>=5?"#ffe08a":"#ff4a32";
+        t.fillRect(x+bw*.12,base-boxes*(bh+3)-4,bw*.76,3);
+      }
+    };
+    if(tall){
+      drawStack(w*.01,h*.84);
+      drawStack(w*.875,h*.84);
+    }else{
+      drawStack(w*.006,h*.90);
+      drawStack(w*.918,h*.90);
+    }
+    t.globalAlpha=1;
+  }
+
+  if(phones){
+    const x=tall?w*.17:w*.105,y=tall?h*.64:h*.655;
+    const s=Math.min(w,h)*(tall?.07:.062)*(1+phones*.04);
+    t.save();
+    t.translate(x,y);
+    t.lineWidth=Math.max(3,s*.18);
+    t.strokeStyle=phones>=4?"#ffd36a":"#f3e4dc";
+    t.globalAlpha=1;
+    t.beginPath();
+    t.arc(0,0,s,Math.PI*1.02,Math.PI*1.98);
+    t.stroke();
+    for(const side of[-1,1]){
+      t.fillStyle=phones>=3?"#3a2418":"#241014";
+      t.beginPath();
+      t.roundRect(side*s-s*.26,-s*.02,s*.52,s*.7,s*.14);
+      t.fill();
+      t.strokeStyle=phones>=4?"#ffe08a":"#ff8a70";
+      t.lineWidth=Math.max(1.6,s*.06);
+      t.stroke();
+      if(phones>=2){
+        t.fillStyle=phones>=4?"#ffd36a":"#ff6a52";
+        t.beginPath();
+        t.ellipse(side*s,s*.32,s*.12,s*.16,0,0,Math.PI*2);
+        t.fill();
+      }
+    }
+    if(phones>=5){
+      t.globalAlpha=.6+.4*pulse;
+      t.fillStyle="#fff4c8";
+      t.fillRect(-s*.1,-s*1.08,s*.2,s*.14);
+    }
+    t.restore();
+  }
+
+  if(fx){
+    const x=tall?w*.74:w*.80,y=tall?h*.625:h*.64;
+    const bw=w*(tall?.16:.09)*(1+fx*.025),bh=h*(tall?.034:.05);
+    t.save();
+    t.globalAlpha=1;
+    t.fillStyle="#14080e";
+    t.fillRect(x,y,bw,bh);
+    t.strokeStyle="#ff7ab8";
+    t.lineWidth=Math.max(1.5,w*.0015);
+    t.strokeRect(x+1,y+1,bw-2,bh-2);
+    const n=3+fx;
+    for(let i=0;i<n;i++){
+      const on=((Math.floor(time*7)+i)%n)<Math.max(2,fx+1);
+      t.globalAlpha=on?.98:.3;
+      t.fillStyle=i%3===0?"#ffe08a":i%3===1?"#ff5aaa":"#ff4a3a";
+      const lw=bw/(n+.6);
+      t.fillRect(x+lw*.35+i*lw,y+bh*.22,lw*.62,bh*.56);
+    }
+    t.restore();
+  }
+  t.restore();
+}
+
 function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
   let o,i,r,l=_("products"),c=_("sampleArt").getContext("2d"),f=[..._("categories").children],d={},u=matchMedia("(prefers-reduced-motion: reduce)"),p=()=>u.matches||_("stage").hasAttribute("data-reduce"),S=new WeakMap;
   function b(h,g,v,K=0){
@@ -1816,11 +2047,16 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     C.innerHTML=E[K],(g||v)&&m(g,v)
   }
   function T(h=0,g=!1){
+    if(boothOpen){
+      renderBooth();
+      for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="booth"));
+      return
+    }
     let v=o.kind;
     l.dataset.kind=v,_("preview").dataset.kind=v;
     let K=Ut[v];
     _("shopCredits").textContent=jt(t.credits),_("shopFame").textContent=jt(t.fame),_("stockTitle").textContent=ws[v],_("scrollHint").hidden=v!=="track",_("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
-    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",Ut[$.dataset.category].some(C=>Zt(t,C)==="ready"));
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
     let B=K.map($=>{
       let C=Zt(t,$),E=document.createElement("button");
       E.dataset.product=$.id,E.dataset.state=C,E.style.setProperty("--tone",$.color);
@@ -1844,11 +2080,82 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
   }
   _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
+  let boothOpen=false;
+  function boothView(h){
+    boothOpen=h;
+    _("shelf").hidden=h;
+    _("boothShop").hidden=!h;
+    if(h)renderBooth();
+  }
+  function boothIcon(h,g){
+    let v=h.getContext("2d"),K=g.color;
+    v.clearRect(0,0,220,130);
+    v.save();
+    v.translate(110,66);
+    v.fillStyle="#12090c";
+    v.strokeStyle=K;
+    v.lineWidth=3;
+    if(g.id==="decks"){
+      for(let C of[-46,46]){v.beginPath();v.arc(C,0,34,0,Math.PI*2);v.fill();v.stroke();v.beginPath();v.arc(C,0,12,0,Math.PI*2);v.stroke();v.beginPath();v.moveTo(C+18,18);v.lineTo(C+30,30);v.stroke()}
+    }else if(g.id==="mixer"){
+      v.fillRect(-62,-40,124,80);v.strokeRect(-62,-40,124,80);
+      for(let C=0;C<4;C++){let E=-42+C*28;v.fillStyle="#2a1719";v.fillRect(E-5,-28,10,56);v.fillStyle=K;v.fillRect(E-9,-8+C*5,18,7);v.fillStyle="#12090c"}
+    }else if(g.id==="speakers"){
+      for(let C of[-40,40]){v.fillRect(C-26,-46,52,92);v.strokeRect(C-26,-46,52,92);v.beginPath();v.arc(C,-18,13,0,Math.PI*2);v.stroke();v.beginPath();v.arc(C,20,18,0,Math.PI*2);v.stroke()}
+    }else if(g.id==="headphones"){
+      v.lineWidth=7;v.beginPath();v.arc(0,-2,42,Math.PI,0);v.stroke();
+      for(let C of[-42,42]){v.fillStyle=K;v.beginPath();v.roundRect(C-13,-8,26,42,8);v.fill()}
+    }else{
+      v.fillRect(-66,-32,132,64);v.strokeRect(-66,-32,132,64);
+      for(let C=0;C<6;C++){v.fillStyle=C%2?K:"#ffd27a";v.fillRect(-52+C*19,-14,12,12)}
+      v.fillStyle="#2a1719";v.fillRect(-52,10,104,8);
+    }
+    v.restore();
+  }
+  function renderBooth(){
+    let h=_("boothParts"),g=t.booth??{};
+    _("shopCredits").textContent=jt(t.credits);
+    _("shopFame").textContent=jt(t.fame);
+    let v=boothBonusPct(g),K=boothParts.reduce((E,A)=>E+A.bonus*boothMaxLevel,0);
+    _("boothBonusNow").textContent="+"+v+"%";
+    _("boothBonusMax").textContent="+"+K+"%";
+    _("boothLevels").textContent=boothParts.reduce((E,A)=>E+boothLevel(g,A.id),0)+" / "+boothParts.length*boothMaxLevel;
+    let B=boothParts.map(E=>{
+      let A=boothLevel(g,E.id),Z=boothUpgradeCost(E.id,A),C=document.createElement("article");
+      C.className="boothPart";
+      C.dataset.part=E.id;
+      C.dataset.level=A;
+      C.style.setProperty("--tone",E.color);
+      let $=Array.from({length:boothMaxLevel},(j,D)=>'<i class="'+(D<A?"on":"")+'"></i>').join("");
+      let q=Z==null?"MAX LEVEL":t.credits>=Z?"UPGRADE \u00B7 "+jt(Z)+" CR":jt(Z-t.credits)+" MORE CR";
+      C.innerHTML='<canvas aria-hidden="true" width="220" height="130"></canvas><div class="boothPartText"><b>'+E.name+'</b><span class="boothLevel">LEVEL '+A+" / "+boothMaxLevel+" \u00B7 "+E.levels[A]+'</span><span class="boothPips" aria-hidden="true"></span><span class="boothBonus">+'+E.bonus+"% CREDITS PER LEVEL \u00B7 NOW +"+E.bonus*A+'%</span><small>'+E.info+'</small></div><button type="button" class="boothBuy"'+(Z==null||t.credits<Z?" disabled":"")+'>'+q+"</button>";
+      C.querySelector(".boothPips").innerHTML=$;
+      C.querySelector(".boothPips").setAttribute("aria-label","Level "+A+" of "+boothMaxLevel);
+      boothIcon(C.querySelector("canvas"),E);
+      C.querySelector(".boothBuy").onclick=()=>{
+        if(t.upgradeBooth(E.id)){
+          s();
+          renderBooth();
+          h.querySelector('[data-part="'+E.id+'"] .boothBuy')?.focus({preventScroll:true});
+        }
+      };
+      return C
+    });
+    h.replaceChildren(...B);
+  }
   function L(h,g=h?.kind??o?.kind??"deck",v=1){
+    boothView(false);
     let K=Ut[g];
     o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
   }
   for(let h of f)h.onclick=()=>{
+    if(h.dataset.category==="booth"){
+      boothView(true);
+      for(let v of f)v.setAttribute("aria-pressed",String(v===h));
+      b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
+      return
+    }
+    boothView(false);
     let g=f.findIndex(v=>v.dataset.category===o.kind);
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };
@@ -1972,7 +2279,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
-    Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
@@ -3314,6 +3621,7 @@ var On=class{
       hs(this.rig,this.p,u,this.low,gpu,this.level);
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
+      drawBoothUpgrades(this.back,this.p,this.booth,d,u);
       this.pyro.draw(this.p,u,this.level,o);
       this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),rt("pyro"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
       if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;
@@ -3930,7 +4238,7 @@ var gn=Zs({show:kt,profile:Xe,discs:Q0,playable:oo,library:uo,refreshLibrary:r0,
 },busy:()=>bt,settings:bo,showcase(){
   bt||(ke(0),d0("showcase"))
 },tracks:mt,selection:Nt,color(t,e,n){
-  (lt.skin!==t.id||lt.deck!==e||lt.hand!==n)&&(lt.deck=e,lt.hand=n,lt.skin=t.id,lt.accent=t.id==="red"?null:t.color,lt.reset())
+  (lt.skin!==t.id||lt.deck!==e||lt.hand!==n)&&(lt.deck=e,lt.hand=n,lt.skin=t.id,lt.accent=t.id==="red"?null:t.color,lt.reset()),lt.booth=Xe.booth
 },start(t){
   bt||(t!==Nt()&&ke(mt.findIndex(e=>e.id===t)),qt(t))
 }}),za=gs();
