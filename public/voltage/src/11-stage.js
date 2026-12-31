@@ -48,7 +48,7 @@ function Lt(t,e,n){
 }
 function wa(t,e){
   let{w:n,h:s,at:a,y:o,start:i,padHeight:r}=e,l=e.padTop+r*.3,c=(l-i)/e.range,f=Ft(.9,Pt(n,s)*.0023);
-  t.save(),Ve(t,e,0,z,0,c),t.fillStyle=le(t,i,l,[0,"#050204de"],[.2,"#0e0406d0"],[.64,"#0d0305a0"],[1,"#080204cc"]),t.fill(),t.clip();
+  t.save(),Ve(t,e,0,z,0,c),t.fillStyle=le(t,i,l,[0,"#0502049e"],[.2,"#0e040688"],[.64,"#0d030568"],[1,"#08020496"]),t.fill(),t.clip();
   for(let p=0;p<z;p++){
     let S=p+.5;
     t.save(),t.globalCompositeOperation="screen",re(t,a(S,1),o(1,S),e.width*.138,e.range*.92,"#c5151624"),t.restore();
@@ -157,15 +157,18 @@ function Va(t,e,n,s,a,o,i,r,l,c){
     }
   }
 }
-function Qa(t,e,n,s,a,o){
+function Qa(t,e,n,s,a,o,gpuReflect=!1){
   let{w:i,h:r,range:l,start:c,at:f,y:d,padHeight:u}=e,{red:p,warm:S}=Ot(),{pan:b,pulse:m,punch:y,level:x,high:k}=n.audio,T=(.31+.22*n.director.reflection+.46*x+.21*n.heat+.16*m)*(1-.89*n.dim),w=R(n.impact+.35*n.jump+.4*y+.26*n.clap+.23*k);
-  t.save(),t.globalCompositeOperation="lighter",t.save(),Ve(t,e,0,z,0,1),t.clip(),t.translate(i*.5,c),t.scale(1,-1);
-  let P=o?1:38;
-  for(let B=0;B<P;B++){
-    let $=B/P,C=(B+1)/P,E=e.extent(o?.31:($+C)*.5)*1.46,A=s.height*(.846-.78*C),Z=s.height*.78/P,M=(b*.04+n.sway*.1)*E*(.36+$);
-    t.globalAlpha=R((.093+T*.29+w*.06)*(o?.72:1-.61*$)),t.drawImage(s,0,A,s.width,Z,M-E*.5,-C*l,E,l/P+.12)
+  t.save(),t.globalCompositeOperation="lighter";
+  if(!gpuReflect){
+    t.save(),Ve(t,e,0,z,0,1),t.clip(),t.translate(i*.5,c),t.scale(1,-1);
+    let P=o?1:12;
+    for(let B=0;B<P;B++){
+      let $=B/P,C=(B+1)/P,E=e.extent(o?.31:($+C)*.5)*1.46,A=s.height*(.846-.78*C),Z=s.height*.78/P,M=(b*.04+n.sway*.1)*E*(.36+$);
+      t.globalAlpha=R((.093+T*.29+w*.06)*(o?.72:1-.61*$)),t.drawImage(s,0,A,s.width,Z,M-E*.5,-C*l,E,l/P+.12)
+    }
+    t.restore();
   }
-  t.restore();
   let L=n.b-Math.floor(n.b),h=Ft(.8,Pt(i,r)*.00165),g=n.b/4%1;
   for(let B=0;B<=4;B++){
     let $=B===0||B===4,C=B<2?-1:1,E=.52+.423*Gn(g*U0*2+C*1.03+B*.72),A=f(B,E),Z=d(E,B),M=u*(.4+.88*E),V=R(T*($?.82:.4)+w*.26);
@@ -198,6 +201,8 @@ var On=class{
     this.director=new LightingDirector();
     this.auto=this.level=2;this.fast=0;
     this.atmosphere=new Atmosphere(rt("atmosphere"));
+    this.reflections=new Reflections(rt("reflect"));
+    this.grain=new FilmGrain(rt("grain"));
     this.rig=rt("rig").getContext("2d"),this.back=rt("lights").getContext("2d"),this.field=rt("field").getContext("2d"),this.static=document.createElement("canvas").getContext("2d"),this.fallback=rt("dance").getContext("2d"),this.edge=rt("edge").getContext("2d"),this.bpm=126,this.sheets=[],this.tiles=[js(!1),js(!0)],this.reset();
     try{
       this.crowd=new Nn(rt("fans"))
@@ -223,9 +228,11 @@ var On=class{
     let{width:s,height:a}=e,o=matchMedia("(max-aspect-ratio:11/10)").matches;
     this.p=Ys(s,a,n.top-e.top,n.width,n.height,o);
     let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)));
-    Je(this.rig,s,a*.5,Pt(this.low?.75:1.65,i)),Je(this.back,s,a*.83,Pt(this.low?.85:1,i)),Je(this.field,s,a,i),Je(this.static,s,a,i),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
+    let ps2Rig=Pt(this.low?.48:.72,620/s),ps2Back=Pt(this.low?.54:.76,720/s);
+    Je(this.rig,s,a*.62,ps2Rig),Je(this.back,s,a,ps2Back),Je(this.field,s,a,i),Je(this.static,s,a,i),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
+    this.grain.resize(s,a,o);
     let r=rt("fans");
-    r.width=o?600:1040,r.height=o?214:169,Je(this.fallback,o?468:936,o?175:151),this.reset()
+    r.width=o?380:640,r.height=o?192:220,Je(this.fallback,o?380:640,o?192:220),this.reset()
   }
   laneAt(e,n){
     let s=rt("stage").getBoundingClientRect();
@@ -257,8 +264,10 @@ var On=class{
       const gpu=!!u&&!this.canvasOnly&&this.atmosphere.draw(this.p,u,this.level);
       this.atmosphere.canvas.hidden=!gpu;
       hs(this.rig,this.p,u,this.low,gpu,this.level);
-      this.back.clearRect(0,0,c,f*.83);
+      this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
+      this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
+      if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;
       this.lastLight=e;
     }
     let S=u?.heat??(n?.18+n.energy*.46:.44);
@@ -271,7 +280,8 @@ var On=class{
     }
     if(n||this.dirty||b.some(y=>y>0)||a.some(Boolean)){
       let y=this.field;
-      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand,this.pressure),this.dirty=b.some(x=>x>0)||a.some(Boolean)
+      y.clearRect(0,0,c,f),y.drawImage(this.static.canvas,0,0,c,f),u&&(Qa(y,this.p,u,this.rig.canvas,b,this.low,this.gpuReflect),u.wave&&Ja(y,this.p,u.wave)),Va(y,this.p,n,s,b,a,o,this.accent,this.tiles,this.scored),n&&Rs(y,this.p,b,a.map((x,k)=>x||!!n.active[k]),e,o,u,this.hand,this.pressure),this.dirty=b.some(x=>x>0)||a.some(Boolean)
     }
+    this.grain.draw(e,H.grain,o,this.level);
   }
 };

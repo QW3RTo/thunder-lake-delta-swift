@@ -9,32 +9,50 @@ uniform vec4 rimLight;
 uniform vec4 sweep;
 uniform vec2 size;
 out vec4 color;
+float bayer4(ivec2 p){
+ int i=(p.x&3)+((p.y&3)<<2);
+ const float m[16]=float[16](
+  0.,8.,2.,10.,
+  12.,4.,14.,6.,
+  3.,11.,1.,9.,
+  15.,7.,13.,5.
+ );
+ return (m[i]+.5)/16.-.5;
+}
+vec3 quantPS2(vec3 c, ivec2 px){
+ float d=bayer4(px);
+ return floor(clamp(c,0.,1.)*28.+d+.5)/28.;
+}
 void main(){
  vec3 n=normalize(N);
  float h=sin(V.x*.022+light.z)*.5+.5;
  vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));
- float rim=pow(1.-clamp(n.z,0.,1.),2.);
- float back=pow(max(0.,dot(n,src)),1.35);
+ float rim=pow(1.-clamp(n.z,0.,1.),1.85);
+ float back=pow(max(0.,dot(n,src)),1.3);
  float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));
- float beard=fract(sin(dot(floor(gl_FragCoord.xy),vec2(23.623,67.821)))*340.78);
- vec3 lightCol=vec3(1.,.112,.045)+vec3(.3,.48,.42)*light.y;
- float wash=light.x+.78*light.y+.25*h;
- float brightness=.17+.83*kind;
- float red=(.009+rim*.115+back*.86+side*side*.27)*wash*brightness;
- // A moving rim of reflected light keeps the front of the crowd in shadow.
- vec3 edge=vec3(1.,.165,.09)*trail*(.54*rim+.38*back);
- // A pair of moving spots grazing the shoulders, viewed in reflection.
+ vec3 lightCol=vec3(1.,.12,.05)+vec3(.32,.50,.44)*light.y;
+ float wash=max(.42,light.x)+.85*light.y+.32*h;
+ float brightness=.2+.8*kind;
+ float red=(.018+rim*.26+back*.98+side*side*.35)*wash*brightness;
+ // Moving rim of reflected stage light across the crowd silhouettes.
+ vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);
+ // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.
  float lx=V.x/size.x-.5;
- float inBeam=1.-smoothstep(.012,.095,abs(abs(lx)-(.235+sweep.x*.19)));
+ float inBeam=1.-smoothstep(.012,.105,abs(abs(lx)-(.235+sweep.x*.19)));
  vec3 halfVec=normalize(vec3(.74*sweep.x,.95,.28));
- float glossy=pow(max(0.,dot(n,halfVec)),11.)*(.25+.75*kind);
- float intensity=(.35+.65*inBeam)*(sweep.y*.24+sweep.z*.84+.35*sweep.w);
- edge+=vec3(1.,.092,.047)*rim*intensity*.39
-      +vec3(1.,.64,.52)*glossy*intensity;
- float pool=1.-smoothstep(.015,.115,abs(abs(lx)-rimLight.x));
+ float glossy=pow(max(0.,dot(n,halfVec)),9.)*(.3+.7*kind);
+ float intensity=(.38+.62*inBeam)*(sweep.y*.28+sweep.z*.92+.4*sweep.w);
+ edge+=vec3(1.,.11,.055)*rim*intensity*.46
+      +vec3(1.,.70,.56)*glossy*intensity*1.2;
+ float pool=1.-smoothstep(.015,.125,abs(abs(lx)-rimLight.x));
  float depth=smoothstep(-30.,45.,V.z);
- float response=rimLight.y*(.24+.32*rimLight.w)+rimLight.z;
- edge+=vec3(1.,.139,.065)*response*(.32*rim+.29*back)*(1.-.39*depth);
- edge+=vec3(1.,.78,.65)*pool*response*(.29*rim+.27*glossy+.19*back);
- color=vec4(vec3(.018,.006,.009)+(.016*beard-.007)+red*lightCol+vec3(.016,.004,.0)*kind+edge,1.);
+ float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;
+ edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);
+ edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);
+ vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge;
+ // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.
+ float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));
+ vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;
+ col=mix(col,fogCol,clamp(farFog,0.,.55));
+ color=vec4(quantPS2(col,ivec2(gl_FragCoord.xy)),1.);
 }

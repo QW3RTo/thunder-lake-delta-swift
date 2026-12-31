@@ -81,6 +81,7 @@
   <div id="shade"></div>
   <div id="booth" class="scene"><i></i></div>
   <canvas id="lights"></canvas>
+  <canvas id="reflect" aria-hidden="true"></canvas>
   <div id="vignette"></div>
  </div>
  <canvas aria-hidden="true" id="field"></canvas>
@@ -435,6 +436,7 @@
     <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="M2 7h8m-6 5h4m-6 5h8"/><circle cx="16" cy="12" r="5"/></svg>Reduced motion<input id="reduce" type="checkbox" role="switch"></label>
     <label class="row"><svg class="icon" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Graphics<select id="lite"><option value="-1">Auto</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label>
     <label class="row"><svg class="icon"><use href="#wave"/></svg>Light flashes<select id="flashes"><option value="0">Off</option><option value="35">Soft</option><option value="70">Normal</option><option value="100">Full</option></select></label>
+    <label class="row">Film grain<select id="grainLevel"><option value="0">Off</option><option value="1">Subtle</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
     <label class="row">Camera motion<input id="camera" type="checkbox" role="switch"></label>
     <label class="row">Fisheye<select id="lens"><option value="0">Off</option><option value="30">Soft</option><option value="65">Wide</option><option value="100">Max</option></select></label>
     <label class="row">Show intro<input id="cinema" type="checkbox" role="switch"></label>
@@ -523,6 +525,7 @@
  </section>
  <div id="signal" aria-hidden="true"><i></i><b></b><i></i></div>
  <div id="feedbackLayer" aria-hidden="true"></div>
+ <canvas id="grain" aria-hidden="true"></canvas>
  <canvas id="edge" aria-hidden="true"></canvas>
  <div id="toast" role="status" hidden></div>
 </main>

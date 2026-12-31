@@ -218,13 +218,13 @@ function Ot(){
   return ft??=xo()
 }
 function hs(t,e,n,s,gpu=false,level=1){
-  let{w:a,h:o,tall:i}=e;
-  if(t.clearRect(0,0,a+1,o*.5+1),!n)return;
+  let{w:a,h:o,tall:i}=e,rh=o*.62;
+  if(t.clearRect(0,0,a+1,rh+1),!n)return;
   Ot();
-  let r=a/2,l=(i?.294:.312)*o,c=i?R(.2226*o,.3*a,.49*a):R(.7111*o,.29*a,.52*a),f=c*(i?.321:.207),d=o*(i?.072:.138),u=o*(i?.35:.402);
+  let r=a/2,l=(i?.294:.312)*o,c=i?R(.2226*o,.3*a,.49*a):R(.7111*o,.29*a,.52*a),f=c*(i?.321:.207),d=o*(i?.072:.138),u=o*(i?.44:.49);
   t.save(),Lo(t,a,o,r,l,f,d,n);
-  let p=t.createLinearGradient(0,u-o*.015,0,o*.5);
-  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.015,a,o*.5),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s)),t.restore()
+  let p=t.createLinearGradient(0,u-o*.02,0,rh);
+  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.02,a,rh-u+o*.02),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s)),t.restore()
 }
 var{PI:ee,sin:It,cos:Ie,min:De,max:Oe}=Math;
 function Tn(t,e,n,s,a){

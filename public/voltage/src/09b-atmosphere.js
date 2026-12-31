@@ -19,7 +19,7 @@ function cloudMap(){
 }
 const lightLevels=[
   // width cap, fog scale, laser pairs per bank, spot pairs, frame interval
-  [480,.25,4,1,49],[720,.33,6,2,32],[1080,.45,8,3,23],[1600,.6,11,4,15]
+  [320,.25,4,1,50],[440,.33,6,2,33],[560,.42,8,3,24],[720,.55,10,4,16]
 ];
 class Atmosphere {
   constructor(canvas){
@@ -137,8 +137,8 @@ class Atmosphere {
   draw(p,show,q){
     const g=this.gl,d=show.director;
     if(!g)return false;
-    const [cap,scale]=lightLevels[q],ratio=Math.min(devicePixelRatio||1,cap/p.w,840/(p.h*.5));
-    const w=Math.round(p.w*ratio),h=Math.round(p.h*.5*ratio);
+    const [cap,scale]=lightLevels[q],ratio=Math.min(1,cap/p.w,480/(p.h*.62));
+    const w=Math.max(1,Math.round(p.w*ratio)),h=Math.max(1,Math.round(p.h*.62*ratio));
     if(w!==this.width||h!==this.height||q!==this.level){
       this.canvas.width=this.width=w;this.canvas.height=this.height=h;this.level=q;
       this.fw=Math.max(1,Math.round(w*scale));this.fh=Math.max(1,Math.round(h*scale));
@@ -168,5 +168,144 @@ class Atmosphere {
     g.bufferSubData(g.ARRAY_BUFFER,0,this.data,0,this.count*12);
     g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,this.count);
     return true;
+  }
+}
+
+
+class Reflections {
+  constructor(canvas){
+    this.canvas=canvas;
+    this.src=document.createElement('canvas');
+    this.src.width=256;this.src.height=128;
+    this.ctx=this.src.getContext('2d');
+    this.width=this.height=0;this.level=-1;
+    if(!canvas)return;
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.gl=null});
+    canvas.addEventListener('webglcontextrestored',()=>this.init());
+    this.init();
+  }
+  init(){
+    try{
+      const g=this.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});
+      if(!g)return;
+      const id=g.createProgram();
+      g.attachShader(id,Ns(g,g.VERTEX_SHADER,`#version 300 es
+      out vec2 uv;
+      void main(){
+        uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+        gl_Position=vec4(uv*2.-1.,0.,1.);
+      }`));
+      g.attachShader(id,Ns(g,g.FRAGMENT_SHADER,__REFLECTFRAG__));
+      g.linkProgram(id);
+      if(!g.getProgramParameter(id,g.LINK_STATUS))throw Error(g.getProgramInfoLog(id));
+      this.prog={
+        id,
+        sceneTex:g.getUniformLocation(id,'sceneTex'),
+        geo:g.getUniformLocation(id,'geo'),
+        show:g.getUniformLocation(id,'show'),
+        fx:g.getUniformLocation(id,'fx'),
+        lanes:g.getUniformLocation(id,'lanes')
+      };
+      this.tex=g.createTexture();
+      g.bindTexture(g.TEXTURE_2D,this.tex);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,256,128,0,g.RGBA,g.UNSIGNED_BYTE,null);
+      this.gl=g;
+    }catch(e){
+      console.warn('Reflect',e.message);this.gl=null;
+    }
+  }
+  draw(p,show,rig,atmo,fans,glow,q,reduce,flashes){
+    const g=this.gl;
+    if(!g||!show)return false;
+    const caps=[260,340,420,520];
+    const ratio=Math.min(1,caps[q]/p.w,320/p.h);
+    const w=Math.max(1,Math.round(p.w*ratio)),h=Math.max(1,Math.round(p.h*ratio));
+    if(w!==this.width||h!==this.height||q!==this.level){
+      this.canvas.width=this.width=w;this.canvas.height=this.height=h;this.level=q;
+    }
+    const c=this.ctx;
+    c.globalCompositeOperation='source-over';
+    c.fillStyle='#060204';
+    c.fillRect(0,0,256,128);
+    if(rig&&rig.width&&rig.height)c.drawImage(rig,0,0,256,128);
+    if(atmo&&!atmo.hidden&&atmo.width&&atmo.height){
+      c.globalCompositeOperation='lighter';
+      c.drawImage(atmo,0,0,256,128);
+    }
+    if(fans&&!fans.hidden&&fans.width&&fans.height){
+      c.globalCompositeOperation='source-over';
+      c.globalAlpha=.85;
+      c.drawImage(fans,0,46,256,82);
+      c.globalAlpha=1;
+    }
+    g.viewport(0,0,w,h);
+    g.useProgram(this.prog.id);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D,this.tex);
+    g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,this.src);
+    g.uniform1i(this.prog.sceneTex,0);
+    const horizon=p.start/p.h;
+    const boothTop=p.tall?.585:.565;
+    const d=show.director,a=show.audio;
+    g.uniform4f(this.prog.geo,horizon,boothTop,p.w/p.h,show.time);
+    g.uniform4f(this.prog.show,d.power,Math.max(show.kick,d.kick),a.pan,d.reflection);
+    g.uniform4f(this.prog.fx,show.impact,flashes,q,reduce?1:0);
+    g.uniform4f(this.prog.lanes,glow[0]||0,glow[1]||0,glow[2]||0,glow[3]||0);
+    g.drawArrays(g.TRIANGLES,0,3);
+    return true;
+  }
+}
+
+class FilmGrain {
+  constructor(canvas){
+    this.canvas=canvas;
+    this.ctx=canvas?.getContext('2d',{alpha:true});
+    this.seed=0x9e3779b9;
+    this.last=-1e3;
+    this.staticDone=false;
+    this.w=0;this.h=0;
+  }
+  resize(w,h,tall){
+    if(!this.ctx)return;
+    const gw=tall?144:256,gh=tall?288:144;
+    if(gw===this.w&&gh===this.h)return;
+    this.w=gw;this.h=gh;
+    this.canvas.width=gw;this.canvas.height=gh;
+    this.img=this.ctx.createImageData(gw,gh);
+    this.buf=new Uint32Array(this.img.data.buffer);
+    this.staticDone=false;
+  }
+  draw(now,level,reduce,q){
+    if(!this.ctx||!this.buf)return;
+    if(!level){
+      this.canvas.hidden=true;
+      return;
+    }
+    this.canvas.hidden=false;
+    const opacities=[0,.075,.14,.21];
+    const baseOp=opacities[level]??.14;
+    const scale=(reduce?.58:1)*(q===0?.65:1);
+    this.canvas.style.opacity=(baseOp*scale).toFixed(3);
+    if((reduce||q===0)&&this.staticDone)return;
+    if(now-this.last<42)return; // ~24fps classic film grain cadence
+    this.last=now;
+    let s=this.seed;
+    const b=this.buf,len=b.length;
+    for(let i=0;i<len;i++){
+      s^=s<<13;s^=s>>>17;s^=s<<5;
+      const v=(s>>>24);
+      // Slight warm PS2/film tint (R slightly warmer than B), full alpha (opacity controlled by CSS)
+      const r=v>248?255:v+7;
+      const g=v;
+      const bl=v<10?0:v-10;
+      b[i]=(255<<24)|(bl<<16)|(g<<8)|r;
+    }
+    this.seed=s||1;
+    this.ctx.putImageData(this.img,0,0);
+    this.staticDone=true;
   }
 }

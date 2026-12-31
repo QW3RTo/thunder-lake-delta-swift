@@ -19,7 +19,7 @@ for entry in manifest:
         subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
 print(f'Asset integrity: {len(manifest)-len(missing)}/{len(manifest)} verified; {len(missing)} intentionally omitted.')
 html=(root/'index.html').read_text()
-css=(root/'css/game.css').read_text()
+css='\n'.join((root/ref).read_text() for ref in re.findall(r'href="(css/[^"]+\.css)"',html))
 js=(root/'js/game.js').read_text()
 for ref in re.findall(r'(?:src|href)="([^"]+)"',html):
     if not ref.startswith(('#','https:','http:','mailto:')):
