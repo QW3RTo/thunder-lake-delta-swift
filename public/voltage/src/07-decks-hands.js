@@ -413,21 +413,31 @@ function ln(t,e,n){
   for(let[s,a]of e)t.fillStyle=s[n],t.fill(a)
 }
 var Hs=new WeakMap;
-function va(t,e,n,s,a){
-  let o=s-t.time,{outer:i,inner:r,home:l}=t,c=Math.max(e[i],e[r],n[i]||n[r]?1:0);
-  if((a||o<0||o>450)&&(t.at=t.to=l,t.pressed=-1/0),c>0&&!a){
+function va(t,e,n,s,a,o=.65){
+  let timeGap=s-t.time,{outer:i,inner:r,home:l}=t,c=Math.max(e[i],e[r],n[i]||n[r]?1:0);
+  t.velocity??=0,t.time??=s,t.lastPressure??=.65;
+  if((a||timeGap<0||timeGap>450)&&(t.at=t.to=l,t.velocity=0,t.pressed=-1/0),c>0&&!a){
     let d=n[r]===n[i]?e[r]>e[i]:n[r];
-    t.to=d?1.47:.58,t.pressed=s
+    t.to=d?1.47:.58,t.pressed=s,t.lastPressure=o
   }else s-t.pressed>460&&(t.to=l);
-  let f=t.to===l?290:18;
-  return t.at+=(t.to-t.at)*(1-Math.exp(-Math.max(0,o)/f)),t.time=s,a?0:Math.min(1,c*1.8)
+  let dt=Math.min(.034,Math.max(.008,(s-t.time)/1000||.016));
+  if(a){
+    t.at=t.to=l,t.velocity=0
+  }else{
+    let pressure=Math.min(1,Math.max(.25,o));
+    let springTarget=t.to+(t.to>l?.08*(pressure-.65):0);
+    let force=(springTarget-t.at)*82-t.velocity*(14-pressure*2);
+    t.velocity+=force*dt;t.at+=t.velocity*dt;
+  }
+  t.time=s;
+  return a?0:Math.min(1,c*1.8)
 }
-function Rs(t,e,n,s,a,o,i=null,r="bare"){
+function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
   let l=Hs.get(e);
   l||(l=[{outer:0,inner:1,home:1.48,time:-1/0},{outer:3,inner:2,home:.69,time:-1/0}],Hs.set(e,l));
   let c=e.padWidth/4,f=e.h-e.padTop-e.padHeight*.77,d=Math.min(c/134,f/112),u=Math.min(d,f/(r==="bare"?173:186));
   for(let p of l){
-    let S=va(p,n,s,a,o),b=p.outer===0?1:-1,m=Math.abs(p.at-p.to)*.17,y=e.padTop+e.padHeight*(.92+m-S*.21-.075*(1.49-p.at)),x=(p.at-1.49)*.53;
+    let S=va(p,n,s,a,o,p===l[0]?pressure?.[p.outer]??.65:pressure?.[p.outer]??.65),b=p.outer===0?1:-1,m=Math.abs(p.at-p.to)*.17,y=e.padTop+e.padHeight*(.92+m-S*.21-.075*(1.49-p.at)),x=(p.at-1.49)*.53;
     t.save(),t.translate(e.w/2+b*c*(p.at-2),y),t.scale(b*d,u),t.rotate(x);
     let k=0,T=0;
     if(i&&!o){
