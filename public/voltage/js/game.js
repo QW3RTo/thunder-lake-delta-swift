@@ -6052,4 +6052,25 @@ if(H.music&&!H.muted&&H.volume)try{
 }
 requestAnimationFrame(mo);
 
+// Start over: wipe every voltage.* save and reload to a fresh profile.
+(()=>{
+  const btn=I("startOver"),dlg=I("startOverDialog"),cancel=I("startOverCancel"),confirm=I("startOverConfirm");
+  if(!btn||!dlg||!cancel||!confirm)return;
+  let opener=null;
+  const close=()=>{dlg.hidden=true;opener?.focus?.()};
+  btn.addEventListener("click",()=>{opener=btn;dlg.hidden=false;cancel.focus()});
+  cancel.addEventListener("click",close);
+  dlg.addEventListener("click",e=>{if(e.target===dlg)close()});
+  dlg.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close()}});
+  confirm.addEventListener("click",()=>{
+    try{sessionStorage.setItem("voltage.resetPending","1")}catch{}
+    try{
+      const drop=[];
+      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("voltage."))drop.push(k)}
+      drop.forEach(k=>localStorage.removeItem(k));
+    }catch{}
+    location.reload();
+  });
+})();
+
 })();

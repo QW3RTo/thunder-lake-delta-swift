@@ -176,6 +176,7 @@
          <input id="playerName" maxlength="14" placeholder="Enter your DJ name" autocomplete="off" spellcheck="false" aria-describedby="nameHint" required>
          <p id="nameHint" aria-live="polite">Your name appears on this device’s leaderboards.</p>
          <button class="primary" type="submit">SAVE PROFILE</button>
+         <button id="startOver" class="primary startOver" type="button">START OVER / ALOITA ALUSTA</button>
        </div>
      </form>
      <div id="shopPanel" hidden>
@@ -448,6 +449,17 @@
    </div>
   </div>
  </section>
+
+ <section id="startOverDialog" class="screen modal" hidden role="dialog" aria-modal="true" aria-labelledby="startOverTitle" aria-describedby="startOverText">
+  <div class="card startOverCard">
+   <div class="mixHead"><h2 id="startOverTitle">START OVER?</h2><i class="meterStrip" aria-hidden="true"></i></div>
+   <p id="startOverText" class="startOverWarn">This erases all progress on this device: credits, XP and level, unlocks, cosmetics and booth upgrades. This cannot be undone.<br>Kaikki edistyminen poistetaan: krediitit, XP ja taso, avaukset, kosmetiikka ja tiskin päivitykset. Tätä ei voi perua.</p>
+   <div class="startOverActions">
+    <button id="startOverCancel" class="secondary" type="button">CANCEL</button>
+    <button id="startOverConfirm" class="primary startOverDanger" type="button">CONFIRM / VAHVISTA</button>
+   </div>
+  </div>
+ </section>
  <section id="settings" class="screen modal" hidden>
   <div class="live-fx" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i><i class="spark s1"></i><i class="spark s2"></i><i class="sweep"></i></div>
   <button class="circle right" id="closeSettings" aria-label="Close settings"><svg class="icon"><use href="#x"/></svg></button>
@@ -570,6 +582,9 @@
 
 
 
+<script>
+try{if(sessionStorage.getItem("voltage.resetPending")==="1"){sessionStorage.removeItem("voltage.resetPending");var drop=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("voltage.")===0)drop.push(k)}drop.forEach(function(k){localStorage.removeItem(k)})}}catch(e){}
+</script>
 <script src="js/game.js"></script>
 <script src="js/effects.js"></script>
 <script src="js/club-maps.js"></script>
