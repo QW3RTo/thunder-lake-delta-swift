@@ -265,6 +265,7 @@ var On=class{
     if(e-this.lastLight>=lightLevels[this.level][4]){
       const gpu=!!u&&!this.canvasOnly&&this.atmosphere.draw(this.p,u,this.level);
       this.atmosphere.canvas.hidden=!gpu;
+      if(this.atmosphere.lasers&&(!gpu||!this.atmosphere.lasers.gl))this.atmosphere.lasers.canvas.hidden=true;
       hs(this.rig,this.p,u,this.low,gpu,this.level);
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);

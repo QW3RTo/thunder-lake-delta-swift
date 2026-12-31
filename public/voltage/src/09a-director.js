@@ -60,10 +60,37 @@ class LightingDirector {
     this.pan=Math.sin(this.spin*.64+this.melody*.58);
     this.spot=.21+.15*this.pan;
 
-    // Programmed real-club laser patterns varied by section & 8-beat bar index.
+    // Laser phrases leave breathing room between short fans and drop moments.
     const bar8=Math.max(0,Math.floor(b/8))+Math.max(0,this.seed);
-    this.laserPattern=this.phase==='drop'||this.phase==='final'?3:
-      this.phase==='breakdown'?1:this.phase==='build'?2:(bar8%4);
+    const windowEnv=(t,from,to,fade=.8)=>ve((t-from)/fade)*(1-ve((t-(to-fade))/fade));
+    const cycle32=((b%32)+32)%32;
+    const cycle16=((b%16)+16)%16;
+    let fan=0,presence=1,accent=0,pattern=1;
+    if(this.phase==='intro'){
+      presence=.55;pattern=1;
+    }else if(this.phase==='build'){
+      presence=.65+.35*build;accent=.65*build;pattern=2;
+    }else if(this.phase==='drop'){
+      fan=windowEnv(age,-.1,4.6,.4);
+      presence=1;accent=.65;pattern=age<8?3:1;
+    }else if(this.phase==='final'){
+      fan=windowEnv(final,0,3.5,.45);
+      presence=.9;accent=.5;pattern=3;
+    }else if(this.phase==='breakdown'){
+      presence=.7;pattern=1;
+    }else{
+      const phrase=Math.floor(bar8/4);
+      // One four-beat fan every 32 beats, alternating with quieter grooves.
+      fan=phrase%2===0?windowEnv(cycle32,8,12,1):0;
+      presence=cycle16<10?1:1-.55*windowEnv(cycle16,10,16,1.5);
+      accent=1-ve((cycle16-7)/2);
+      pattern=[1,2,1,2][Math.floor(cycle32/8)];
+    }
+    if(reduced)fan*=.6;
+    this.laserFan=R(fan);
+    this.laserPresence=R(presence);
+    this.laserAccent=R(accent);
+    this.laserPattern=fan>.02&&this.phase==='groove'?0:pattern;
     this.ledMode=this.phase==='drop'?3:this.phase==='build'?1:this.phase==='breakdown'?2:(bar8%3);
 
     // Occasional eye glare: when a sweeping laser crosses the camera eye-line (~once per 8 beats, <0.3 Hz).
@@ -72,8 +99,8 @@ class LightingDirector {
     const glareEnv=glareWin?Math.sin(((mod8-.15)/.93)*Math.PI)**1.55:0;
     const glareGate=flash*(reduced?.35:1)*(.45+.55*this.power);
     this.glare=R(glareEnv*glareGate*(this.phase==='drop'||this.phase==='final'?1.05:.78));
-    this.glareX=.5+.23*Math.sin(this.spin*.95+bar8*1.3);
-    this.glareY=.34+.08*Math.cos(this.spin*.72+bar8*.9);
+    this.glareX=.5+(bar8%2?-1:1)*(.27+.045*Math.sin(this.spin*.95+bar8*1.3));
+    this.glareY=.29+.05*Math.cos(this.spin*.72+bar8*.9);
 
     // Safe low-frequency strobes (max 1 pulse per 2 beats -> ~1.06 Hz at 128 BPM, well under 3 Hz).
     const mod2=((b%2)+2)%2;
@@ -109,6 +136,9 @@ class LightingDirector {
     if(ov){
       if(ov.glare!=null){this.glare=R(ov.glare);this.glareX=ov.glareX??.52;this.glareY=ov.glareY??.36;}
       if(ov.laserPattern!=null)this.laserPattern=ov.laserPattern;
+      if(ov.laserFan!=null)this.laserFan=R(ov.laserFan);
+      if(ov.laserPresence!=null)this.laserPresence=R(ov.laserPresence);
+      if(ov.laserAccent!=null)this.laserAccent=R(ov.laserAccent);
       if(ov.pyro!=null)this.pyro=R(ov.pyro);
       if(ov.pyroType!=null)this.pyroType=ov.pyroType;
       if(ov.sparks!=null)this.sparks=R(ov.sparks);

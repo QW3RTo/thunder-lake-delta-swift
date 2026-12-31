@@ -66,6 +66,10 @@ void main(){
    float width=max(.1,paint.a);
    float r=length(vec2((x-.5)*2.,d/width));
    rgb=paint.rgb*(exp(-r*3.2)*1.15+1.05*exp(-r*20.))*(1.+fog.r*.9);
+  }else if(mode>4.5){
+   float width=max(.1,paint.a);
+   float r=length(vec2((x-.5)*2.,d/width));
+   rgb=paint.rgb*exp(-r*r*9.);
  }else{
    // Mode 4: Eye Glare — camera-facing laser lens flare, anamorphic streak & soft wash-out.
    float width=max(.1,paint.a);
@@ -87,7 +91,7 @@ void main(){
 
  vec3 outCol=rgb*mask;
  float lum=max(outCol.r,max(outCol.g,outCol.b));
- if(lum>.012){
+ if(lum>.012&&!((mode>.5&&mode<1.5)||mode>3.5)){
    float b=bayer4(ivec2(gl_FragCoord.xy));
    outCol=max(vec3(0.),floor(outCol*26.+b+.5)/26.);
  }

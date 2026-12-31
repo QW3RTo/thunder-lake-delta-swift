@@ -7090,3 +7090,14 @@ input[role='switch'] {
     width: 108%;
   }
 }
+
+/* Full-resolution, antialiased lasers; the remaining scene keeps its PS2 treatment. */
+#lasers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  image-rendering: auto;
+}
