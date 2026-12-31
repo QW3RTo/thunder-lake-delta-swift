@@ -1154,6 +1154,26 @@ function boothUpgradeCost(t,e){
   let n=boothParts.find(s=>s.id===t);
   return!n||e<0||e>=boothMaxLevel?null:n.costs[e]
 }
+// Player XP & escalating level curve.
+// XP required to advance from level L to L+1: 120 + 45*(L-1) + 8*(L-1)^2
+// (L1->2: 120, L2->3: 173, L3->4: 242, L4->5: 327, L5->6: 428, L10->11: 1173).
+function xpForLevel(lvl){
+  let k=Math.max(0,(lvl|0)-1);
+  return 120+k*45+k*k*8
+}
+function xpState(total){
+  let xp=Math.max(0,Math.floor(Number(total)||0)),level=1,need=xpForLevel(1);
+  while(xp>=need&&level<999){xp-=need;level++;need=xpForLevel(level)}
+  return{level,xpInLevel:xp,xpForNext:need,totalXp:Math.max(0,Math.floor(Number(total)||0))}
+}
+function calcSetXp({score,precision,fullCombo,firstClear,difficulty}){
+  let base=Math.ceil(score/400);
+  let acc=Math.round(Pn(precision)*40);
+  let fc=fullCombo?35:0;
+  let first=firstClear?40:0;
+  let mult=difficulty==="Hard"?1.45:difficulty==="Normal"?1.2:1;
+  return Math.max(10,Math.round((base+acc+fc+first)*mult))
+}
 var bs="voltage.profile.v1",Ss=new Set(Mt.map(t=>t.id)),$s=()=>new Date(Date.now()).toDateString(),ue=t=>Number.isSafeInteger(t)&&t>0?t:0,Pn=t=>Number.isFinite(t)?Math.min(1,Math.max(0,t)):0,An=t=>typeof t=="string"?[...t.trim().replace(/\s+/g," ")].slice(0,14).join("").trimEnd():"";
 function Is(t){
   let e=new Map;
@@ -1184,7 +1204,7 @@ var Un=class{
     try{
       n=JSON.parse(e)??{}
     }catch{}
-    this.name=An(n.name)||"PLAYER",this.credits=ue(n.credits),this.gems=ue(n.gems),this.fame=ue(n.fame??n.totalXP),this.claimed=typeof n.claimed=="string"?n.claimed:"";
+    this.name=An(n.name)||"PLAYER",this.credits=ue(n.credits),this.gems=ue(n.gems),this.fame=ue(n.fame??n.totalXP),this.xp=Number.isSafeInteger(n.xp)&&n.xp>=0?n.xp:this.fame*3,this.claimed=typeof n.claimed=="string"?n.claimed:"";
     let s=Array.isArray(n.owned)?n.owned:[];
     this.owned=Rn.filter(o=>!o.credits||s.includes(o.id)).map(o=>o.id);
     for(let[o,i]of Object.entries(wn)){
@@ -1218,13 +1238,13 @@ var Un=class{
     }
   }
   get levelSize(){
-    return 200
+    return xpState(this.xp).xpForNext
   }
   get level(){
-    return 1+Math.floor(this.fame/this.levelSize)
+    return xpState(this.xp).level
   }
   get levelProgress(){
-    return this.fame%this.levelSize
+    return xpState(this.xp).xpInLevel
   }
   get canClaim(){
     return this.claimed!==$s()
@@ -1234,7 +1254,7 @@ var Un=class{
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal",perfectHits:ph=0,fullCombo:fc=!1}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[],newTrophy:false,trophies:{}};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,baseCredits:0,boothBonus:0,boothCredits:0,gems:0,fame:0,xp:0,xpBefore:this.xp,xpAfter:this.xp,levelBefore:this.level,levelAfter:this.level,levelProgressBefore:this.levelProgress,levelSizeBefore:this.levelSize,levelProgressAfter:this.levelProgress,levelSizeAfter:this.levelSize,leveledUp:false,levelsGained:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
@@ -1246,10 +1266,15 @@ var Un=class{
     this.challenges.trackTrophies=Object.values(this.trophies).reduce((count,mode)=>{
       return count+["Easy","Normal","Hard"].filter(difficulty=>mode?.[difficulty]).length
     },0);
-    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
+    let firstClear=!this.runs.some(c=>c.mode===e);
+    let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(firstClear?35:0),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let boothBonus=boothBonusPct(this.booth),boothCredits=Math.round(r*boothBonus/100),baseCredits=r;
     r+=boothCredits;
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
+    let xpBefore=this.xp,beforeSt=xpState(xpBefore);
+    let xpGain=calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d});
+    this.xp=xpBefore+xpGain;
+    let afterSt=xpState(this.xp);
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,boothBonus,boothCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -2239,7 +2264,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     }
   }
   function g(){
-    tt("passName",t.name),tt("profileLV","LEVEL "+t.level),tt("profileXP",Rt(t.fame)+" FAME"),document.querySelector(".xpTrack i").style.width=t.levelProgress/t.levelSize*100+"%";
+    tt("passName",t.name),tt("profileLV","LEVEL "+t.level),tt("profileXP",Rt(t.xp)+" XP  ·  "+Rt(t.fame)+" FAME"),document.querySelector(".xpTrack i").style.width=t.levelProgress/t.levelSize*100+"%";
     let M=we.filter(J=>t.owns(J.id)).length;
     tt("collection",M+" / "+we.length+" TRACKS  \xB7  "+(t.owned.length-M)+" / "+(b.length-we.length)+" STYLES");
     let challenges=t.challenges??{perfectHits:0,fullCombos:0,trackTrophies:0};
@@ -2322,7 +2347,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },finish(M,V,J0){
     let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  \u2192  +"+J.boothCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
@@ -4536,7 +4561,27 @@ function Ga(){
     trophyAward.setAttribute("aria-label",e.record.title+" track trophies")
   }
   if(award?.newTrophy)a+=" "+H.difficulty+" trophy earned!";
-  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
+  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),(()=>{
+    let gradeText=I("rankGrade")?.textContent||"";
+    let rankText=I("rank")?.textContent||"SET COMPLETE";
+    if(!n&&award&&award.xp>0){
+      window.__voltageHomeXpAnim={...award,consumed:false};
+    }
+    window.dispatchEvent(new CustomEvent("voltage:victory",{detail:{
+      track:e.record.title,
+      difficulty:H.difficulty,
+      practice:!!n,
+      score:t.score,
+      precision:t.precision,
+      best:t.best,
+      oneTake:!!t.oneTake,
+      rank:rankText,
+      grade:gradeText,
+      award:award||{credits:0,baseCredits:0,boothBonus:0,boothCredits:0,gems:0,fame:0,xp:0},
+      reduce:!!H.reduce,
+      flashes:H.flashes??100
+    }}));
+  })(),kt("result")
 }
 function ja(t){
   if(gt)return"";

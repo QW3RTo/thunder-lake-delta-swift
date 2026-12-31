@@ -291,7 +291,27 @@ function Ga(){
     trophyAward.setAttribute("aria-label",e.record.title+" track trophies")
   }
   if(award?.newTrophy)a+=" "+H.difficulty+" trophy earned!";
-  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
+  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),(()=>{
+    let gradeText=I("rankGrade")?.textContent||"";
+    let rankText=I("rank")?.textContent||"SET COMPLETE";
+    if(!n&&award&&award.xp>0){
+      window.__voltageHomeXpAnim={...award,consumed:false};
+    }
+    window.dispatchEvent(new CustomEvent("voltage:victory",{detail:{
+      track:e.record.title,
+      difficulty:H.difficulty,
+      practice:!!n,
+      score:t.score,
+      precision:t.precision,
+      best:t.best,
+      oneTake:!!t.oneTake,
+      rank:rankText,
+      grade:gradeText,
+      award:award||{credits:0,baseCredits:0,boothBonus:0,boothCredits:0,gems:0,fame:0,xp:0},
+      reduce:!!H.reduce,
+      flashes:H.flashes??100
+    }}));
+  })(),kt("result")
 }
 function ja(t){
   if(gt)return"";
