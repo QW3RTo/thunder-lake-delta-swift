@@ -282,14 +282,14 @@ var Un=class{
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
   finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
-    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[]};
+    if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[],newTrophy:false,trophies:{}};
     let newTrophy=!1;
     if(d==="Easy"||d==="Normal"||d==="Hard"){
       this.trophies[e]??={};
       if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
     }
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null

@@ -2407,6 +2407,27 @@ input[role='switch'] {
   background: #ff5a45;
   filter: drop-shadow(0 0 5px rgba(255,90,69,.55));
 }
+.trophyAward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0.69em auto 0;
+  font-size: 0.82em;
+  letter-spacing: 0.075em;
+  color: #ffad99;
+}
+.trophyAward[hidden] {
+  display: none;
+}
+.trophyAward .trackTrophies {
+  position: static;
+  min-height: 18px;
+  padding: 4px 6px;
+  border-color: #ee9e8873;
+  background: #10090b;
+  backdrop-filter: none;
+}
 .jewel {
   width: 100%;
   aspect-ratio: 1 / 1;
