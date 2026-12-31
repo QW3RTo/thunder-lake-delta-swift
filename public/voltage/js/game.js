@@ -321,7 +321,7 @@ function es(t){
   ot("timeline").hidden=!1,ot("selection").dataset.preview=""
 }
 
-var Mt=[{id:"lowline",title:"LOWLINE",genre:"Deep Tech House",bpm:128,difficulty:"Easy",look:"drift",duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[66,68],[78,80]],rows:[".SC..SC.","C.C.SC..","K.X.K.X.","K.KBK.X.","K.X.KBK.","KSK.K.XS","..C..S..",".....SCC","K.X.KBXS","KBK.K.XS","KBX.KBKS","KSKBK.X.",".S......","KBX.K.X.","K.XSKBK.","H-------","KBXS....","KBX.KBXS","KSKBKBX.","KBX....."]},{id:"redline",title:"REDLINE",genre:"Peak Time Techno",bpm:132,difficulty:"Hard",look:"bunker",duration:88,intro:4,drop:72,breaks:[[24,32],[48,52],[64,72]],rows:["C.CSCSC.","KBK.KBX.","K.XSK.X.","KBXSK.X.","KBKSKBY.","KBX.KBXS","S.......","CSCC.SC.","KBXSKBX.","KSKBKBX.","KBXSKBKS","KBXSK.XS","SCSCS...","KBKSK.X.","K.XSKBXS","KBXSKBX.","..C.CSC.","H-------","KBXSKBX.","KBY.KBXS","KBXSKBXS","KBXSKBXB"]},{id:"ivory",title:"IVORY",genre:"Piano House",bpm:125,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:64,breaks:[[32,40],[56,64],[78,80]],rows:["S.S..S..","S.S...CC","K.X.K.X.","K.X.KSK.","KBK.K.X.","K.X.KSKS","KBX.KSK.","K.X.K.XS","S.S..S.S","S.S.C.C.","K.X.KSKS","KBK.Y.X.","K.X.KSKS","KBX.K.X.","S.S..S.S","H-------","K.X.KSKS","KBX.Y.K.","KBK.KSXS","K.XS...."]},{id:"sidewinder",title:"SIDEWINDER",genre:"Acid House",bpm:128,difficulty:"Medium",look:"tunnel",duration:64,intro:4,drop:48,breaks:[[20,24],[40,48],[63,64]],rows:[".B.B.S..","K.X.K.X.","KBKSK.X.","KSKBK.XS","K.XSKBXC","S.......","KBX.KBXS","KSKSKBX.","KBXSK.KS","KBX.KSXC",".S.C.SCC","H-------","KSKBKBXS","KBXSKSKB","KBXSKBXS","K.XSKB.."]},{id:"shutter",title:"SHUTTER",genre:"Bass House",bpm:132,difficulty:"Medium",look:"cross",duration:88,intro:8,drop:48,breaks:[[24,28],[40,48],[64,68]],rows:["C.C.C.C.","CSCSC...","KBX.K.X.","KSKBK.X.","K.XSKBK.","KBX.K.XS",".C.S.SC.","KBXSK.X.","KSX.KBKB","KBX.KBXS",".S.CS.C.","H-------","KBXBKSKS","KSKBKBXS","KBXBKSKS","KSXBKBX.","S.......","KBX.K.X.","KSKBKBX.","KBXSKBKS","KBXBK.X.","KBX.K.XS"]},{id:"bongo",title:"BONGO",genre:"Tribal Tech House",bpm:125,difficulty:"Medium",look:"cross",duration:64,intro:8,drop:48,breaks:[[24,28],[40,48]],rows:[".S.S...S","CSC.C...","K.X.K.X.","KBX.KSXS","KSXBK.X.","KBXSK.XB","CSCSC...","KSX.KBXS","KBXSK.XS","KSXBKBX.","SSS..SCC","H-------","KSXSKBX.","KBXBK.XS","KSXSKBXS","KBX.KSX."]},{id:"nightbus",title:"NIGHTBUS",genre:"UK Garage House",bpm:128,difficulty:"Hard",look:"drift",duration:96,intro:8,drop:80,breaks:[[24,32],[48,56],[72,80]],rows:[".S.S.SCS",".SCC....","KBX.K.X.","K.XBK.XB","KBXSKBX.","K.XBKBXS","..C...C.","..C.....","KSXSKBX.","KBXBK.XB","KSX.KBXS","KBXSKBXB","SSCS.SCS",".SCC....","KSXSKBXS","KBXBKBX.","KSX.KBXS","K.XBKBXB","S.SS....","H-------","KBXSKBXS","KSXBKBX.","YBXSKBXB","KBXBKBXS"]},{id:"blackice",title:"BLACKICE",genre:"Minimal Techno",bpm:135,difficulty:"Medium",look:"bunker",duration:72,intro:8,drop:60,breaks:[[24,28],[40,44],[56,60]],rows:["C..S....","....CSCC","K.K.K.K.","KBK.K.X.","KBK.KBK.","KBX.KBK.","CCSCC...","KSKSK.X.","KBKSK.XB","KBXSKBK.","C.......","KSKSKBKB","KBKSK.X.","KBXSKBKB","H-------","KBKSKBXS","KBXSKBKS","KSKSKBXS"]},{id:"afterhours",title:"AFTERHOURS",genre:"Deep House",bpm:128,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:68,breaks:[[24,32],[48,52],[64,68]],rows:["S.S.S..S","...S.SC.","K.X.K.X.","KBK.KSK.","KSK.K.X.","K.X.KSK.","...SS...",".C.C....","KSX.K.KB","KBK.KSX.","KSKBKBK.","KBX.K.X.","...S.S..","K.X.KSK.","KSK.K.XB","KBX.KSK.","H-------","KBX.KSK.","KSKBKBX.","KBX.K.X."]},{id:"overdrive",title:"OVERDRIVE",genre:"Rave Tech House",bpm:128,difficulty:"Hard",look:"tunnel",duration:96,intro:4,drop:48,breaks:[[18,24],[40,48],[64,68],[80,84],[94,96]],rows:["CSCSC...","K.XSK.XS","KBKSKBXS","KBXSKBKS","KBXSCSCC","...S..SS","KBXSKBXS","KBY.KBXS","KSKBKBXS","KBXSKBKC","S.SSS.SS","H-------","KBXSKBXS","KSXBKBXS","KBXSKBXS","KBYBKBXC","...S....","KBXSK.XS","KBKSKBXS","KBXSKBKS","SCSC....","KBXSKBXS","KSXBKBXS","KBXSCS.."]},{id:"velvet",title:"VELVET",genre:"Deep House",bpm:125,difficulty:"Medium",look:"spectrum",tier:2,tierRank:1,creditMult:1.3,color:"#ff5e8a",synth:{root:41,scale:[0,3,5,7,10,12],style:"deep",acid:0,cutoff:950},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:["S.S..S..",".SC.S.C.","K.X.K.X.","KBK.K.XS","K.X.KSK.","KBX.K.XS","..S..C..",".S..CSCC","K.X.KBXS","KBK.KSX.","KBX.KBKS","KSX.K.XS","..S.....","KBX.K.XS","K.XSKBK.","H-------","KBX.KBXS","KSX.KBX.","KBXSKBXS","K.X....."]},{id:"submerge",title:"SUBMERGE",genre:"Tech House",bpm:127,difficulty:"Medium",look:"drift",tier:2,tierRank:2,creditMult:1.38,color:"#ff7a2e",synth:{root:45,scale:[0,3,5,7,10,12],style:"tech",acid:.25,cutoff:1150},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:[".C.S.C..","C.C.S.CC","K.X.KBX.","KBKSK.X.","K.XSKBXS","KBX.KBKS","..C..S..","...CS.CC","KBX.KBXS","KSKBK.XS","KBXSKBKS","KSKBKBX.",".C......","KBXSK.XS","KSKBKBX.","H-------","KBXSKBXS","KSKBKBXS","KBXSKBX.","KBX....."]},{id:"acidrain",title:"ACIDRAIN",genre:"Acid Techno",bpm:132,difficulty:"Hard",look:"tunnel",tier:2,tierRank:3,creditMult:1.45,color:"#9aff2e",synth:{root:43,scale:[0,3,5,6,7,10],style:"acid",acid:.92,cutoff:1450},duration:84,intro:4,drop:68,breaks:[[24,32],[48,52],[64,68],[80,84]],rows:["C.CS.SC.","KBK.KBX.","KBXSK.X.","KSKBKBXS","KBX.KBXS","KSKBK.XS","..S.C...","CSCC.SCC","KBXSKBX.","KSKBKBXS","KBXSKBKS","KSKBKBX.","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"monolith",title:"MONOLITH",genre:"Minimal Techno",bpm:130,difficulty:"Medium",look:"bunker",tier:2,tierRank:4,creditMult:1.52,color:"#56e8ff",synth:{root:38,scale:[0,2,3,7,8,10],style:"minimal",acid:.35,cutoff:1050},duration:80,intro:8,drop:64,breaks:[[24,28],[44,48],[60,64],[76,80]],rows:["C..S..C.","..C.CSCC","K.K.KBX.","KBK.KSX.","KBXSKBK.","KBX.KBXS","CCSCC...","KBXSK.XS","KSKBKBX.","KBXSKBKS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KSKBKBXS","KBXSKBKS","KBX....."]},{id:"horizon",title:"HORIZON",genre:"Progressive House",bpm:126,difficulty:"Medium",look:"spectrum",tier:2,tierRank:5,creditMult:1.6,color:"#ffbf38",synth:{root:36,scale:[0,2,3,5,7,10],style:"prog",acid:0,cutoff:1600},duration:84,intro:8,drop:68,breaks:[[24,32],[52,56],[64,68],[80,84]],rows:["S.S..S.S","S.S.CSCC","K.X.KBX.","KBX.KSXS","K.XSKBXS","KBXSKBKS",".S..C.S.",".S.CCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBKS","..S.....","KBXSKBXS","KSKBKBXS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","K.XS...."]},{id:"motorcity",title:"MOTORCITY",genre:"Detroit Techno",bpm:134,difficulty:"Hard",look:"cross",tier:2,tierRank:6,creditMult:1.68,color:"#7c8eff",synth:{root:40,scale:[0,3,5,7,10,14],style:"detroit",acid:.3,cutoff:1500},duration:88,intro:4,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["C.CSCSC.","KBX.KBXS","KBXSK.XS","KSKBKBXS","KBXSKBKS","KSKBKBXS","..S.C...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBKS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"twostep",title:"TWOSTEP",genre:"Garage House",bpm:128,difficulty:"Hard",look:"drift",tier:2,tierRank:7,creditMult:1.75,color:"#ff68d4",synth:{root:46,scale:[0,3,5,7,10,12],style:"garage",acid:.15,cutoff:1400},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:[".S.S.SCS",".SCC.S..","KBX.K.XB","K.XBK.XB","KBXSKBXS","KSXBKBXS","..C...C.",".SC.CSCC","KSXSKBXS","KBXBKBXS","KSXSKBXS","KBXSKBXB","KSXSKBXS",".SCC....","KBXSKBXS","KSXBKBXS","KBXSKBXB","H-------","KBXSKBXS","YBXSKBXB","KBXBKBXS","KBX....."]},{id:"solstice",title:"SOLSTICE",genre:"Melodic Techno",bpm:133,difficulty:"Hard",look:"spectrum",tier:2,tierRank:8,creditMult:1.82,color:"#c864ff",synth:{root:42,scale:[0,2,3,7,8,10],style:"melodic",acid:.2,cutoff:1750},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["S.S.CS.S","S.CSCSCC","KBX.KBXS","KSXSKBXS","KBXSKBKS","KSKBKBXS","..S.S...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","KBX....."]},{id:"turbine",title:"TURBINE",genre:"Peak Time Techno",bpm:137,difficulty:"Hard",look:"bunker",tier:2,tierRank:9,creditMult:1.9,color:"#ff3222",synth:{root:37,scale:[0,1,5,7,8,10],style:"peak",acid:.55,cutoff:1850},duration:92,intro:4,drop:76,breaks:[[24,32],[52,56],[72,76],[88,92]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"hyperdrive",title:"HYPERDRIVE",genre:"Hard Techno",bpm:140,difficulty:"Hard",look:"tunnel",tier:2,tierRank:10,creditMult:2.0,color:"#ff1454",synth:{root:39,scale:[0,1,3,6,7,10],style:"hard",acid:.8,cutoff:2100},duration:96,intro:4,drop:80,breaks:[[24,32],[56,60],[76,80],[92,96]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","YBXSKBXB","KBXSKBXS","KBX....."]},{id:"sahara",title:"SAHARA",genre:"Afro House",bpm:123,difficulty:"Medium",look:"drift",tier:3,tierRank:1,creditMult:2.10,color:"#ffb347",synth:{root:43,scale:[0,2,3,5,7,9,10],style:"afro",acid:0.08,cutoff:1200},duration:84,intro:8,drop:60,breaks:[[24,32],[48,56],[80,84]],rows:["C...C.S.","S.....C.","KBK.KBBC","K.BSKSB.","BCB.KSKS","KBK.BSBS","C.C.C.C.","C.S.S.C.","KBBXKSK.","K.K.BSBS","BSBSKSK.","BCKCBSKS","S.C.C.C.","....C.S.","H-------","K.X.K.XS","K.XBBSBC","K.X.BSBC","KSK.KSB.","XXX.BSBX","KBX....."]},{id:"circuit",title:"CIRCUIT",genre:"Electro",bpm:128,difficulty:"Medium",look:"cross",tier:3,tierRank:2,creditMult:2.20,color:"#3dffb0",synth:{root:40,scale:[0,2,3,5,7,8,10],style:"electro",acid:0.2,cutoff:1600},duration:84,intro:8,drop:60,breaks:[[24,28],[48,56],[80,84]],rows:["C...C...","C.C.C...","KCBSKSKC","KCKSKBBS","B.BSK.B.","KCK.B.BX","C..BC.S.","K.KSBSBC","BCB.K.BC","KBKBKSKS","B.BXKSKS","BCBXBCBS","C.C.S...","S...S.C.","H-------","K.X.K.XS","BCKXBCKC","BCXXBSKX","BSKSBSBS","KSXXBSBS","KBX....."]},{id:"southloop",title:"SOUTHLOOP",genre:"Chicago House",bpm:122,difficulty:"Medium",look:"spectrum",tier:3,tierRank:3,creditMult:2.30,color:"#ffd23d",synth:{root:41,scale:[0,2,4,5,7,9,11],style:"chicago",acid:0,cutoff:1500},duration:88,intro:8,drop:64,breaks:[[24,32],[52,60],[84,88]],rows:["..C...C.","C...S.C.","KYBYKXKX","BBBYBSKY","KCB.KXB.","K.K.B.BB","S.SBC...","S..BS.C.","B.BSKYK.","B.BCKCBS","KSKSKSK.","KBBCK.KC","KCK.B.KS","S.CB..S.","S.SBC.S.","H-------","K.X.K.XS","XCKCKXBB","XYBYBBXS","XXBYBSKS","BSBSBSBC","KBX....."]},{id:"dubline",title:"DUBLINE",genre:"Dub Techno",bpm:124,difficulty:"Medium",look:"bunker",tier:3,tierRank:4,creditMult:2.40,color:"#4ecbff",synth:{root:38,scale:[0,2,3,5,7,8,10],style:"dub",acid:0.12,cutoff:780},duration:88,intro:8,drop:64,breaks:[[28,36],[52,60],[84,88]],rows:["....C.C.",".C....C.","KSKCKXKB","KXKCKSKC","KSK.KSBS","K.BBKCBC","K.BXKSBX",".C.B...S",".C.BC.C.","KCKYBSBB","BCBYBCBY","KYBBK.KY","KYBSBSKY",".C....CS",".C.SS.C.","H-------","KSX.K.XS","BCXXKCBY","KXBSBSBY","BYKXKCKS","XCXCBBXX","KBX..S.."]},{id:"stampede",title:"STAMPEDE",genre:"Hardgroove",bpm:136,difficulty:"Hard",look:"cross",tier:3,tierRank:5,creditMult:2.50,color:"#ff8a3d",synth:{root:36,scale:[0,1,3,5,7,8,10],style:"hardgroove",acid:0.35,cutoff:1400},duration:92,intro:4,drop:68,breaks:[[24,32],[52,56],[64,68],[88,92]],rows:["C.S.....","K.KSK.KS","KCKCKXBC","BSKYXXKY","KSKSBSKS","KCB.KSKC","SSS.S.CS","C.SS..S.","XYKXKYK.","BSXYK.XS","BSBXKYBX","KXKYXBKY","KYXCXXKX","S.SSC.S.","XXXSKYKS","KSXSKBXS","H-------","K.X.KSXS","XSXYKBKS","BBXSKSXS","XSXSKSKS","KSBSXXXC","KBXS...."]},{id:"industria",title:"INDUSTRIA",genre:"Industrial Techno",bpm:138,difficulty:"Hard",look:"bunker",tier:3,tierRank:6,creditMult:2.60,color:"#c8ff3d",synth:{root:35,scale:[0,1,3,6,7,8,10],style:"industrial",acid:0.7,cutoff:1900},duration:92,intro:4,drop:72,breaks:[[24,32],[56,60],[68,72],[88,92]],rows:["....S.C.","KCKSXXKC","KSKBKSXC","KSKBKBX.","BSKSBSK.","BXKSKCBY","C.SBC...","C.CBSS..","KSBBKCBX","B.XSKXXX","KYXCBCBS","XXBSBCXB","K.KCXCKX","BCK.KSXX","CSC.S.CS","KYKCKSKC","XYKYKSX.","H-------","X.XSX.XS","XXBYKCXX","YSXSXCXC","XCXSKYKS","XBX..S.."]},{id:"bassline",title:"BASSLINE",genre:"Bass House",bpm:130,difficulty:"Hard",look:"tunnel",tier:3,tierRank:7,creditMult:2.70,color:"#ff4fd8",synth:{root:34,scale:[0,3,5,6,7,10],style:"basshouse",acid:0.45,cutoff:900},duration:92,intro:4,drop:68,breaks:[[24,28],[48,56],[64,68],[88,92]],rows:["S...S.C.","KCKSKBKX","BSKYBCKB","KSB.BYXC","KXXXKYKS","XYXSXYKS","C.SBCYC.","XYKXBYKX","B.KSKYXS","KXKYBCXC","KSKCXSKX","KYKCKBKS","C.SBSY..","SY..C..Y","KYKYKSK.","KXKSKBXS","H-------","K.XYK.XS","XSXSXSXS","XSKYXCKC","XSXYXXXC","XXXYXSKS","XBX....Y"]},{id:"skytrace",title:"SKYTRACE",genre:"Trance Techno",bpm:138,difficulty:"Hard",look:"spectrum",tier:3,tierRank:8,creditMult:2.80,color:"#8f7dff",synth:{root:45,scale:[0,2,3,5,7,8,10],style:"trance",acid:0.1,cutoff:2200},duration:96,intro:8,drop:72,breaks:[[24,32],[56,64],[68,72],[92,96]],rows:["..C.C...","S.....C.","KSKSBCKY","KSKXKXBC","XSXCBBKS","BCKSKCBS","S.CB..C.","CYCB.YCY","XBKYXXXY","XCKXXSXS","XXKSKSBS","BSKSKBKC","KXXCKYKY","KCBYBSXB","..S.S.S.",".YCBCYCY","KYX.BYBY","H-------","X.X.X.XS","KXXXXSXS","XSXYYYXX","KYXYKYXX","XSXXXSXX","KYXY.Y.Y"]},{id:"jackpot",title:"JACKPOT",genre:"Jackin House",bpm:126,difficulty:"Hard",look:"drift",tier:3,tierRank:9,creditMult:2.90,color:"#ff6b4a",synth:{root:42,scale:[0,2,3,5,7,9,10],style:"jackin",acid:0.18,cutoff:1350},duration:96,intro:8,drop:72,breaks:[[24,32],[52,60],[68,72],[92,96]],rows:["........","C.S.S...","XSKSXSKY","XSKSBXKS","KXXCXYBC","BSBCKSKS","SYSBCYSY","C.CBC.C.","KXKYBXKS","BSKSKCKS","KSXYBXKS","BSX.KCKC","XYKYKCXY","C.S.S.C.","CYSB.YSY","KXKYKCKS","KCKXKCKX","H-------","XYXYXYXS","XXKXXXXX","XXXSYXYS","KYXXKYXX","XSXXXXXX","KYX....."]},{id:"breakbeat",title:"BREAKBEAT",genre:"Breaks Techno",bpm:134,difficulty:"Hard",look:"tunnel",tier:3,tierRank:10,creditMult:3.00,color:"#ff2f6d",synth:{root:37,scale:[0,1,3,5,6,7,10],style:"breaks",acid:0.4,cutoff:1700},duration:96,intro:4,drop:76,breaks:[[24,32],[56,64],[72,76],[92,96]],rows:["S...C.S.","KYKCXSXY","KSKYBCKX","XCKXKSKS","KXXXBYKX","KSKYKSKS","S...S.S.","SY.YCYCY","KYKSKCKC","KCKCBCKX","XYXXXCKC","KCKYKSXX","BXKYKSKC","XYKSXSKS","C.CBC.S.",".Y.Y.YSY","KYKYKXKC","KYBSXCBC","H-------","KYXYKYXS","XSXSY.XX","XSXSKXXY","XYXXXSYS","KYXY.Y.Y"]}];
+var Mt=[{id:"lowline",title:"LOWLINE",genre:"Deep Tech House",bpm:128,difficulty:"Easy",look:"drift",duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[66,68],[78,80]],rows:[".SC..SC.","C.C.SC..","K.X.K.X.","K.KBK.X.","K.X.KBK.","KSK.K.XS","..C..S..",".....SCC","K.X.KBXS","KBK.K.XS","KBX.KBKS","KSKBK.X.",".S......","KBX.K.X.","K.XSKBK.","H-------","KBXS....","KBX.KBXS","KSKBKBX.","KBX....."]},{id:"redline",title:"REDLINE",genre:"Peak Time Techno",bpm:132,difficulty:"Hard",look:"bunker",duration:88,intro:4,drop:72,breaks:[[24,32],[48,52],[64,72]],rows:["C.CSCSC.","KBK.KBX.","K.XSK.X.","KBXSK.X.","KBKSKBY.","KBX.KBXS","S.......","CSCC.SC.","KBXSKBX.","KSKBKBX.","KBXSKBKS","KBXSK.XS","SCSCS...","KBKSK.X.","K.XSKBXS","KBXSKBX.","..C.CSC.","H-------","KBXSKBX.","KBY.KBXS","KBXSKBXS","KBXSKBXB"]},{id:"ivory",title:"IVORY",genre:"Piano House",bpm:125,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:64,breaks:[[32,40],[56,64],[78,80]],rows:["S.S..S..","S.S...CC","K.X.K.X.","K.X.KSK.","KBK.K.X.","K.X.KSKS","KBX.KSK.","K.X.K.XS","S.S..S.S","S.S.C.C.","K.X.KSKS","KBK.Y.X.","K.X.KSKS","KBX.K.X.","S.S..S.S","H-------","K.X.KSKS","KBX.Y.K.","KBK.KSXS","K.XS...."]},{id:"sidewinder",title:"SIDEWINDER",genre:"Acid House",bpm:128,difficulty:"Medium",look:"tunnel",duration:64,intro:4,drop:48,breaks:[[20,24],[40,48],[63,64]],rows:[".B.B.S..","K.X.K.X.","KBKSK.X.","KSKBK.XS","K.XSKBXC","S.......","KBX.KBXS","KSKSKBX.","KBXSK.KS","KBX.KSXC",".S.C.SCC","H-------","KSKBKBXS","KBXSKSKB","KBXSKBXS","K.XSKB.."]},{id:"shutter",title:"SHUTTER",genre:"Bass House",bpm:132,difficulty:"Medium",look:"cross",duration:88,intro:8,drop:48,breaks:[[24,28],[40,48],[64,68]],rows:["C.C.C.C.","CSCSC...","KBX.K.X.","KSKBK.X.","K.XSKBK.","KBX.K.XS",".C.S.SC.","KBXSK.X.","KSX.KBKB","KBX.KBXS",".S.CS.C.","H-------","KBXBKSKS","KSKBKBXS","KBXBKSKS","KSXBKBX.","S.......","KBX.K.X.","KSKBKBX.","KBXSKBKS","KBXBK.X.","KBX.K.XS"]},{id:"bongo",title:"BONGO",genre:"Tribal Tech House",bpm:125,difficulty:"Medium",look:"cross",duration:64,intro:8,drop:48,breaks:[[24,28],[40,48]],rows:[".S.S...S","CSC.C...","K.X.K.X.","KBX.KSXS","KSXBK.X.","KBXSK.XB","CSCSC...","KSX.KBXS","KBXSK.XS","KSXBKBX.","SSS..SCC","H-------","KSXSKBX.","KBXBK.XS","KSXSKBXS","KBX.KSX."]},{id:"nightbus",title:"NIGHTBUS",genre:"UK Garage House",bpm:128,difficulty:"Hard",look:"drift",duration:96,intro:8,drop:80,breaks:[[24,32],[48,56],[72,80]],rows:[".S.S.SCS",".SCC....","KBX.K.X.","K.XBK.XB","KBXSKBX.","K.XBKBXS","..C...C.","..C.....","KSXSKBX.","KBXBK.XB","KSX.KBXS","KBXSKBXB","SSCS.SCS",".SCC....","KSXSKBXS","KBXBKBX.","KSX.KBXS","K.XBKBXB","S.SS....","H-------","KBXSKBXS","KSXBKBX.","YBXSKBXB","KBXBKBXS"]},{id:"blackice",title:"BLACKICE",genre:"Minimal Techno",bpm:135,difficulty:"Medium",look:"bunker",duration:72,intro:8,drop:60,breaks:[[24,28],[40,44],[56,60]],rows:["C..S....","....CSCC","K.K.K.K.","KBK.K.X.","KBK.KBK.","KBX.KBK.","CCSCC...","KSKSK.X.","KBKSK.XB","KBXSKBK.","C.......","KSKSKBKB","KBKSK.X.","KBXSKBKB","H-------","KBKSKBXS","KBXSKBKS","KSKSKBXS"]},{id:"afterhours",title:"AFTERHOURS",genre:"Deep House",bpm:128,difficulty:"Easy",look:"spectrum",duration:80,intro:8,drop:68,breaks:[[24,32],[48,52],[64,68]],rows:["S.S.S..S","...S.SC.","K.X.K.X.","KBK.KSK.","KSK.K.X.","K.X.KSK.","...SS...",".C.C....","KSX.K.KB","KBK.KSX.","KSKBKBK.","KBX.K.X.","...S.S..","K.X.KSK.","KSK.K.XB","KBX.KSK.","H-------","KBX.KSK.","KSKBKBX.","KBX.K.X."]},{id:"overdrive",title:"OVERDRIVE",genre:"Rave Tech House",bpm:128,difficulty:"Hard",look:"tunnel",duration:96,intro:4,drop:48,breaks:[[18,24],[40,48],[64,68],[80,84],[94,96]],rows:["CSCSC...","K.XSK.XS","KBKSKBXS","KBXSKBKS","KBXSCSCC","...S..SS","KBXSKBXS","KBY.KBXS","KSKBKBXS","KBXSKBKC","S.SSS.SS","H-------","KBXSKBXS","KSXBKBXS","KBXSKBXS","KBYBKBXC","...S....","KBXSK.XS","KBKSKBXS","KBXSKBKS","SCSC....","KBXSKBXS","KSXBKBXS","KBXSCS.."]},{id:"velvet",title:"VELVET",genre:"Deep House",bpm:125,difficulty:"Medium",look:"spectrum",tier:2,tierRank:1,creditMult:1.3,color:"#ff5e8a",synth:{root:41,scale:[0,3,5,7,10,12],style:"deep",acid:0,cutoff:950},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:["S.S..S..",".SC.S.C.","K.X.K.X.","KBK.K.XS","K.X.KSK.","KBX.K.XS","..S..C..",".S..CSCC","K.X.KBXS","KBK.KSX.","KBX.KBKS","KSX.K.XS","..S.....","KBX.K.XS","K.XSKBK.","H-------","KBX.KBXS","KSX.KBX.","KBXSKBXS","K.X....."]},{id:"submerge",title:"SUBMERGE",genre:"Tech House",bpm:127,difficulty:"Medium",look:"drift",tier:2,tierRank:2,creditMult:1.38,color:"#ff7a2e",synth:{root:45,scale:[0,3,5,7,10,12],style:"tech",acid:.25,cutoff:1150},duration:80,intro:8,drop:64,breaks:[[24,32],[48,52],[60,64],[76,80]],rows:[".C.S.C..","C.C.S.CC","K.X.KBX.","KBKSK.X.","K.XSKBXS","KBX.KBKS","..C..S..","...CS.CC","KBX.KBXS","KSKBK.XS","KBXSKBKS","KSKBKBX.",".C......","KBXSK.XS","KSKBKBX.","H-------","KBXSKBXS","KSKBKBXS","KBXSKBX.","KBX....."]},{id:"acidrain",title:"ACIDRAIN",genre:"Acid Techno",bpm:132,difficulty:"Hard",look:"tunnel",tier:2,tierRank:3,creditMult:1.45,color:"#9aff2e",synth:{root:43,scale:[0,3,5,6,7,10],style:"acid",acid:.92,cutoff:1450},duration:84,intro:4,drop:68,breaks:[[24,32],[48,52],[64,68],[80,84]],rows:["C.CS.SC.","KBK.KBX.","KBXSK.X.","KSKBKBXS","KBX.KBXS","KSKBK.XS","..S.C...","CSCC.SCC","KBXSKBX.","KSKBKBXS","KBXSKBKS","KSKBKBX.","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"monolith",title:"MONOLITH",genre:"Minimal Techno",bpm:130,difficulty:"Medium",look:"bunker",tier:2,tierRank:4,creditMult:1.52,color:"#56e8ff",synth:{root:38,scale:[0,2,3,7,8,10],style:"minimal",acid:.35,cutoff:1050},duration:80,intro:8,drop:64,breaks:[[24,28],[44,48],[60,64],[76,80]],rows:["C..S..C.","..C.CSCC","K.K.KBX.","KBK.KSX.","KBXSKBK.","KBX.KBXS","CCSCC...","KBXSK.XS","KSKBKBX.","KBXSKBKS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBX.","KBXSKBKS","H-------","KBXSKBXS","KSKBKBXS","KBXSKBKS","KBX....."]},{id:"horizon",title:"HORIZON",genre:"Progressive House",bpm:126,difficulty:"Medium",look:"spectrum",tier:2,tierRank:5,creditMult:1.6,color:"#ffbf38",synth:{root:36,scale:[0,2,3,5,7,10],style:"prog",acid:0,cutoff:1600},duration:84,intro:8,drop:68,breaks:[[24,32],[52,56],[64,68],[80,84]],rows:["S.S..S.S","S.S.CSCC","K.X.KBX.","KBX.KSXS","K.XSKBXS","KBXSKBKS",".S..C.S.",".S.CCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBKS","..S.....","KBXSKBXS","KSKBKBXS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","K.XS...."]},{id:"motorcity",title:"MOTORCITY",genre:"Detroit Techno",bpm:134,difficulty:"Hard",look:"cross",tier:2,tierRank:6,creditMult:1.68,color:"#7c8eff",synth:{root:40,scale:[0,3,5,7,10,14],style:"detroit",acid:.3,cutoff:1500},duration:88,intro:4,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["C.CSCSC.","KBX.KBXS","KBXSK.XS","KSKBKBXS","KBXSKBKS","KSKBKBXS","..S.C...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBKS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"twostep",title:"TWOSTEP",genre:"Garage House",bpm:128,difficulty:"Hard",look:"drift",tier:2,tierRank:7,creditMult:1.75,color:"#ff68d4",synth:{root:46,scale:[0,3,5,7,10,12],style:"garage",acid:.15,cutoff:1400},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:[".S.S.SCS",".SCC.S..","KBX.K.XB","K.XBK.XB","KBXSKBXS","KSXBKBXS","..C...C.",".SC.CSCC","KSXSKBXS","KBXBKBXS","KSXSKBXS","KBXSKBXB","KSXSKBXS",".SCC....","KBXSKBXS","KSXBKBXS","KBXSKBXB","H-------","KBXSKBXS","YBXSKBXB","KBXBKBXS","KBX....."]},{id:"solstice",title:"SOLSTICE",genre:"Melodic Techno",bpm:133,difficulty:"Hard",look:"spectrum",tier:2,tierRank:8,creditMult:1.82,color:"#c864ff",synth:{root:42,scale:[0,2,3,7,8,10],style:"melodic",acid:.2,cutoff:1750},duration:88,intro:8,drop:72,breaks:[[24,32],[52,56],[68,72],[84,88]],rows:["S.S.CS.S","S.CSCSCC","KBX.KBXS","KSXSKBXS","KBXSKBKS","KSKBKBXS","..S.S...","CSCC.SCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSXSKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","H-------","KBXSKBXS","KSY.KBXS","KBXSKBXS","KBX....."]},{id:"turbine",title:"TURBINE",genre:"Peak Time Techno",bpm:137,difficulty:"Hard",look:"bunker",tier:2,tierRank:9,creditMult:1.9,color:"#ff3222",synth:{root:37,scale:[0,1,5,7,8,10],style:"peak",acid:.55,cutoff:1850},duration:92,intro:4,drop:76,breaks:[[24,32],[52,56],[72,76],[88,92]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..S.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","KBY.KBXS","KBXSKBXS","KBX....."]},{id:"hyperdrive",title:"HYPERDRIVE",genre:"Hard Techno",bpm:140,difficulty:"Hard",look:"tunnel",tier:2,tierRank:10,creditMult:2.0,color:"#ff1454",synth:{root:39,scale:[0,1,3,6,7,10],style:"hard",acid:.8,cutoff:2100},duration:96,intro:4,drop:80,breaks:[[24,32],[56,60],[76,80],[92,96]],rows:["CSCSCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","..C.C...","CSCCCSCC","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","KBXSKBXS","KSKBKBXS","..C.....","KBXSKBXS","KSKBKBXS","KBXSKBKS","KSKBKBXS","H-------","KBXSKBXS","YBXSKBXB","KBXSKBXS","KBX....."]},{id:"sahara",title:"SAHARA",genre:"Afro House",bpm:123,difficulty:"Medium",look:"drift",tier:3,tierRank:1,creditMult:2.10,color:"#ffb347",synth:{root:43,scale:[0,2,3,5,7,9,10],style:"afro",acid:0.08,cutoff:1200},duration:84,intro:8,drop:60,breaks:[[24,32],[48,56],[80,84]],rows:["C...C.S.","S.....C.","KBK.KBBC","K.BSKSB.","BCB.KSKS","KBK.BSBS","C.C.C.C.","C.S.S.C.","KBBXKSK.","K.K.BSBS","BSBSKSK.","BCKCBSKS","S.C.C.C.","....C.S.","H-------","K.X.K.XS","K.XBBSBC","K.X.BSBC","KSK.KSB.","XXX.BSBX","KBX....."]},{id:"circuit",title:"CIRCUIT",genre:"Electro",bpm:128,difficulty:"Medium",look:"cross",tier:3,tierRank:2,creditMult:2.20,color:"#3dffb0",synth:{root:40,scale:[0,2,3,5,7,8,10],style:"electro",acid:0.2,cutoff:1600},duration:84,intro:8,drop:60,breaks:[[24,28],[48,56],[80,84]],rows:["C...C...","C.C.C...","KCBSKSKC","KCKSKBBS","B.BSK.B.","KCK.B.BX","C..BC.S.","K.KSBSBC","BCB.K.BC","KBKBKSKS","B.BXKSKS","BCBXBCBS","C.C.S...","S...S.C.","H-------","K.X.K.XS","BCKXBCKC","BCXXBSKX","BSKSBSBS","KSXXBSBS","KBX....."]},{id:"southloop",title:"SOUTHLOOP",genre:"Chicago House",bpm:122,difficulty:"Medium",look:"spectrum",tier:3,tierRank:3,creditMult:2.30,color:"#ffd23d",synth:{root:41,scale:[0,2,4,5,7,9,11],style:"chicago",acid:0,cutoff:1500},duration:88,intro:8,drop:64,breaks:[[24,32],[52,60],[84,88]],rows:["..C...C.","C...S.C.","KYBYKXKX","BBBYBSKY","KCB.KXB.","K.K.B.BB","S.SBC...","S..BS.C.","B.BSKYK.","B.BCKCBS","KSKSKSK.","KBBCK.KC","KCK.B.KS","S.CB..S.","S.SBC.S.","H-------","K.X.K.XS","XCKCKXBB","XYBYBBXS","XXBYBSKS","BSBSBSBC","KBX....."]},{id:"dubline",title:"DUBLINE",genre:"Dub Techno",bpm:124,difficulty:"Medium",look:"bunker",tier:3,tierRank:4,creditMult:2.40,color:"#4ecbff",synth:{root:38,scale:[0,2,3,5,7,8,10],style:"dub",acid:0.12,cutoff:780},duration:88,intro:8,drop:64,breaks:[[28,36],[52,60],[84,88]],rows:["....C.C.",".C....C.","KSKCKXKB","KXKCKSKC","KSK.KSBS","K.BBKCBC","K.BXKSBX",".C.B...S",".C.BC.C.","KCKYBSBB","BCBYBCBY","KYBBK.KY","KYBSBSKY",".C....CS",".C.SS.C.","H-------","KSX.K.XS","BCXXKCBY","KXBSBSBY","BYKXKCKS","XCXCBBXX","KBX..S.."]},{id:"stampede",title:"STAMPEDE",genre:"Hardgroove",bpm:136,difficulty:"Hard",look:"cross",tier:3,tierRank:5,creditMult:2.50,color:"#ff8a3d",synth:{root:36,scale:[0,1,3,5,7,8,10],style:"hardgroove",acid:0.35,cutoff:1400},duration:92,intro:4,drop:68,breaks:[[24,32],[52,56],[64,68],[88,92]],rows:["C.S.....","K.KSK.KS","KCKCKXBC","BSKYXXKY","KSKSBSKS","KCB.KSKC","SSS.S.CS","C.SS..S.","XYKXKYK.","BSXYK.XS","BSBXKYBX","KXKYXBKY","KYXCXXKX","S.SSC.S.","XXXSKYKS","KSXSKBXS","H-------","K.X.KSXS","XSXYKBKS","BBXSKSXS","XSXSKSKS","KSBSXXXC","KBXS...."]},{id:"industria",title:"INDUSTRIA",genre:"Industrial Techno",bpm:138,difficulty:"Hard",look:"bunker",tier:3,tierRank:6,creditMult:2.60,color:"#c8ff3d",synth:{root:35,scale:[0,1,3,6,7,8,10],style:"industrial",acid:0.7,cutoff:1900},duration:92,intro:4,drop:72,breaks:[[24,32],[56,60],[68,72],[88,92]],rows:["....S.C.","KCKSXXKC","KSKBKSXC","KSKBKBX.","BSKSBSK.","BXKSKCBY","C.SBC...","C.CBSS..","KSBBKCBX","B.XSKXXX","KYXCBCBS","XXBSBCXB","K.KCXCKX","BCK.KSXX","CSC.S.CS","KYKCKSKC","XYKYKSX.","H-------","X.XSX.XS","XXBYKCXX","YSXSXCXC","XCXSKYKS","XBX..S.."]},{id:"bassline",title:"BASSLINE",genre:"Bass House",bpm:130,difficulty:"Hard",look:"tunnel",tier:3,tierRank:7,creditMult:2.70,color:"#ff4fd8",synth:{root:34,scale:[0,3,5,6,7,10],style:"basshouse",acid:0.45,cutoff:900},duration:92,intro:4,drop:68,breaks:[[24,28],[48,56],[64,68],[88,92]],rows:["S...S.C.","KCKSKBKX","BSKYBCKB","KSB.BYXC","KXXXKYKS","XYXSXYKS","C.SBCYC.","XYKXBYKX","B.KSKYXS","KXKYBCXC","KSKCXSKX","KYKCKBKS","C.SBSY..","SY..C..Y","KYKYKSK.","KXKSKBXS","H-------","K.XYK.XS","XSXSXSXS","XSKYXCKC","XSXYXXXC","XXXYXSKS","XBX....Y"]},{id:"skytrace",title:"SKYTRACE",genre:"Trance Techno",bpm:138,difficulty:"Hard",look:"spectrum",tier:3,tierRank:8,creditMult:2.80,color:"#8f7dff",synth:{root:45,scale:[0,2,3,5,7,8,10],style:"trance",acid:0.1,cutoff:2200},duration:96,intro:8,drop:72,breaks:[[24,32],[56,64],[68,72],[92,96]],rows:["..C.C...","S.....C.","KSKSBCKY","KSKXKXBC","XSXCBBKS","BCKSKCBS","S.CB..C.","CYCB.YCY","XBKYXXXY","XCKXXSXS","XXKSKSBS","BSKSKBKC","KXXCKYKY","KCBYBSXB","..S.S.S.",".YCBCYCY","KYX.BYBY","H-------","X.X.X.XS","KXXXXSXS","XSXYYYXX","KYXYKYXX","XSXXXSXX","KYXY.Y.Y"]},{id:"jackpot",title:"JACKPOT",genre:"Jackin House",bpm:126,difficulty:"Hard",look:"drift",tier:3,tierRank:9,creditMult:2.90,color:"#ff6b4a",synth:{root:42,scale:[0,2,3,5,7,9,10],style:"jackin",acid:0.18,cutoff:1350},duration:96,intro:8,drop:72,breaks:[[24,32],[52,60],[68,72],[92,96]],rows:["........","C.S.S...","XSKSXSKY","XSKSBXKS","KXXCXYBC","BSBCKSKS","SYSBCYSY","C.CBC.C.","KXKYBXKS","BSKSKCKS","KSXYBXKS","BSX.KCKC","XYKYKCXY","C.S.S.C.","CYSB.YSY","KXKYKCKS","KCKXKCKX","H-------","XYXYXYXS","XXKXXXXX","XXXSYXYS","KYXXKYXX","XSXXXXXX","KYX....."]},{id:"breakbeat",title:"BREAKBEAT",genre:"Breaks Techno",bpm:134,difficulty:"Hard",look:"tunnel",tier:3,tierRank:10,creditMult:3.00,color:"#ff2f6d",synth:{root:37,scale:[0,1,3,5,6,7,10],style:"breaks",acid:0.4,cutoff:1700},duration:96,intro:4,drop:76,breaks:[[24,32],[56,64],[72,76],[92,96]],rows:["S...C.S.","KYKCXSXY","KSKYBCKX","XCKXKSKS","KXXXBYKX","KSKYKSKS","S...S.S.","SY.YCYCY","KYKSKCKC","KCKCBCKX","XYXXXCKC","KCKYKSXX","BXKYKSKC","XYKSXSKS","C.CBC.S.",".Y.Y.YSY","KYKYKXKC","KYBSXCBC","H-------","KYXYKYXS","XSXSY.XX","XSXSKXXY","XYXXXSYS","KYXY.Y.Y"]},{id:"driftwood",title:"DRIFTWOOD",genre:"Lo-Fi House",bpm:114,difficulty:"Easy",look:"drift",tier:1,tierRank:1,creditMult:1.1,color:"#f4a261",duration:64,intro:8,drop:48,breaks:[[24,28],[40,44]],synth:{root:38,scale:[0,2,3,7,9,12],style:"lofi",acid:0.12,cutoff:950},rows:["S...S...",".S......","K.B.K...","K.B.K.C.","K.C.K.S.","K.S.K.B.","..S.....","K.B.K.C.","K.S.K.B.","K.C.K.S.","S.......","H-------","K.X.K.C.","K.X.K.S.","K.X.K.B.","KBK.K.X."]},{id:"mirrorball",title:"MIRRORBALL",genre:"Nu-Disco",bpm:118,difficulty:"Easy",look:"spectrum",tier:1,tierRank:2,creditMult:1.15,color:"#ff7eb6",duration:64,intro:8,drop:48,breaks:[[24,28],[40,44]],synth:{root:41,scale:[0,2,4,7,9,12],style:"nudisco",acid:0.15,cutoff:1350},rows:[".C...S..","..C.....","K...K...","K.X.K...","K.X.K...","K.S.K...","..C..S..","K...K.X.","K.B.K...","K...K.X.",".S...S..","H-------","K.X.K.B.","K.X.K.C.","K.X.K.B.","K.X.KSK."]},{id:"mistline",title:"MISTLINE",genre:"Ambient Techno",bpm:112,difficulty:"Easy",look:"drift",tier:1,tierRank:3,creditMult:1.2,color:"#64dfdf",duration:64,intro:8,drop:48,breaks:[[24,28],[40,44]],synth:{root:36,scale:[0,3,5,7,10,12],style:"ambient",acid:0.1,cutoff:900},rows:[".C...S..","..C.....","K...K.C.","K.S.K.B.","K...K.S.","K...K.S.","S.......","K.C.K.S.","K.S.K.B.","K...K...","S.......","H-------","K.X.K.S.","K.S.K.X.","K.X.K.B.","K.X.K.C."]},{id:"sundeck",title:"SUNDECK",genre:"Balearic House",bpm:116,difficulty:"Easy",look:"spectrum",tier:1,tierRank:4,creditMult:1.25,color:"#ffd166",duration:68,intro:8,drop:52,breaks:[[24,28],[44,48]],synth:{root:43,scale:[0,2,4,7,9,11],style:"balearic",acid:0.14,cutoff:1280},rows:["S...S...",".S......","K.S.K...","K.S.K.B.","K...K.C.","K...K.S.","S.......","K...K.S.","K.S.K...","K.C.K.S.","K...K.X.","S.......","H-------","K.X.K.C.","K.B.K.X.","K.X.K.C.","KBK.K.X."]},{id:"softpulse",title:"SOFTPULSE",genre:"Chill Minimal",bpm:120,difficulty:"Easy",look:"bunker",tier:1,tierRank:5,creditMult:1.3,color:"#a8dadc",duration:68,intro:8,drop:52,breaks:[[24,28],[44,48]],synth:{root:40,scale:[0,3,5,7,10,12],style:"chillmin",acid:0.18,cutoff:1150},rows:["S...S...","K.......","K.S.K.B.","K.B.K...","K.B.K...","K.S.K...","S.......","K.S.K.B.","K.X.K...","K.X.K...","K.S.K.B.","..C..S..","H-------","K.B.K.X.","K.B.K.X.","K.X.K.S.","K.S.K.X."]},{id:"nightmist",title:"NIGHTMIST",genre:"Deep Dub House",bpm:115,difficulty:"Easy",look:"tunnel",tier:1,tierRank:6,creditMult:1.35,color:"#9b5de5",duration:72,intro:8,drop:56,breaks:[[28,32],[48,52]],synth:{root:37,scale:[0,3,5,7,10,12],style:"deepdub",acid:0.2,cutoff:1020},rows:["K.......",".C...S..","K.C.K.S.","K.B.K...","K.B.K.C.","K...K.X.","K.B.K...",".S...S..","K.B.K.C.","K.B.K.C.","K...K.X.","K...K...","S.......","H-------","K.X.K.C.","K.X.K.C.","K.X.K.B.","K.S.K.X."]},{id:"glidepath",title:"GLIDEPATH",genre:"Organic House",bpm:122,difficulty:"Easy",look:"spectrum",tier:1,tierRank:7,creditMult:1.4,color:"#80ed99",duration:72,intro:8,drop:56,breaks:[[28,32],[48,52]],synth:{root:42,scale:[0,2,5,7,9,12],style:"organic",acid:0.16,cutoff:1220},rows:["S...S...",".C...S..","K...K.C.","K...K...","K.B.K...","K.S.K.B.","K.C.K.S.","....C...","K...K...","K.S.K.B.","K...K...","K...K...","..C..S..","H-------","K.X.K.C.","K.X.K.S.","K.B.K.X.","K.X.KSK."]},{id:"totem",title:"TOTEM",genre:"Tribal House",bpm:126,difficulty:"Medium",look:"cross",tier:2,tierRank:5,creditMult:1.5,color:"#ff9f1c",duration:76,intro:8,drop:56,breaks:[[24,28],[48,52]],synth:{root:38,scale:[0,3,5,7,10,12],style:"tribal",acid:0.28,cutoff:1350},rows:["K.S.C.S.","S.S..CS.","KSKBK.X.","K.X.KBX.","KBXSK.X.","KBK.K.XS","C.S.SC..","KBXSK.X.","KBXSK.X.","KSKBK.X.","KSX.KBK.","K.X.KBX.","C.S.SC..","H-------","KBX.KBXS","KBXSKBKS","KSKBKBXS","KBY.KBXS","KBXSKBKS"]},{id:"neonwave",title:"NEONWAVE",genre:"Synthwave Techno",bpm:128,difficulty:"Medium",look:"tunnel",tier:2,tierRank:6,creditMult:1.62,color:"#ff4d94",duration:76,intro:8,drop:56,breaks:[[24,28],[48,52]],synth:{root:41,scale:[0,2,3,7,8,12],style:"synthwave",acid:0.25,cutoff:1550},rows:["S.S..CS.",".S.CS.C.","KBX.KSK.","KBK.K.XS","KBKSK.X.","K.X.KBX.","..C..S..","KBK.K.XS","K.XBK.XS","KBK.K.XS","KBX.KBXS","KBXSK.X.","S.S...CC","H-------","KSXSKBXS","KBXSKBX.","KBXBKBX.","KSXSKBXS","KBXSKBX."]},{id:"static",title:"STATIC",genre:"Minimal Groove",bpm:131,difficulty:"Medium",look:"bunker",tier:2,tierRank:7,creditMult:1.75,color:"#72efdd",duration:80,intro:8,drop:60,breaks:[[24,28],[52,56]],synth:{root:39,scale:[0,1,5,7,10,12],style:"mingroove",acid:0.36,cutoff:1480},rows:["K.S.C.S.","K.S.C.S.","KSX.KBK.","K.X.KBX.","K.XBK.XS","K.XSKBK.",".S.C.SC.","KBX.KBXS","KBX.KBXS","K.XBK.XS","K.X.KBX.","KSX.KBK.","KBK.K.XS",".S.C.SC.","H-------","KBY.KBXS","KBY.KBXS","KBXSKBKS","KBXSKBX.","KBY.KBXS"]},{id:"pumphouse",title:"PUMPHOUSE",genre:"Hard House",bpm:135,difficulty:"Medium",look:"cross",tier:2,tierRank:8,creditMult:1.88,color:"#ff595e",duration:80,intro:4,drop:60,breaks:[[24,28],[52,56]],synth:{root:40,scale:[0,3,5,7,10,12],style:"hardhouse",acid:0.42,cutoff:1680},rows:[".SC..SC.","KBKSK.X.","KSX.KBK.","KBX.KSK.","K.X.KBX.","K.X.KBX.",".S.C.SC.","KSKBK.X.","KBX.KBXS","KBX.KBXS","K.XSKBK.","KBKSK.X.","KBK.K.XS","C.S.SC..","H-------","KSXSKBXS","KBXBKBX.","KBXBKBX.","KSKBKBXS","KBX.KBXS"]},{id:"prism",title:"PRISM",genre:"Euphoric Trance",bpm:138,difficulty:"Hard",look:"spectrum",tier:2,tierRank:9,creditMult:2.02,color:"#4cc9f0",duration:84,intro:8,drop:64,breaks:[[28,32],[56,60]],synth:{root:45,scale:[0,2,3,7,8,10],style:"euphoric",acid:0.3,cutoff:1800},rows:[".S.CS.C.",".S.CS.C.","KBXSK.X.","KBX.KBXS","KSKBK.X.","KBK.K.XS","KBX.KBXS","C.S.SC..","KSKBK.X.","K.XBK.XS","KBX.KBXS","K.XBK.XS","K.XBK.XS","KBKSK.X.","S.S...CC","H-------","KBXBKBX.","KSKBKBXS","KBXBKBX.","KBXSKBX.","KSKBKBXS"]},{id:"shadowrun",title:"SHADOWRUN",genre:"Dark Tech House",bpm:130,difficulty:"Hard",look:"bunker",tier:2,tierRank:10,creditMult:2.16,color:"#b5179e",duration:84,intro:4,drop:64,breaks:[[28,32],[56,60]],synth:{root:36,scale:[0,1,3,7,8,12],style:"darktech",acid:0.48,cutoff:1520},rows:[".SC..SC.","KBX.KSK.","KSKBK.X.","K.XBK.XS","KSX.KBK.","KBX.KBXS","K.XSKBK.","S.S...CC","KBKSK.X.","K.XSKBK.","KBKSK.X.","K.XBK.XS","KSKBK.X.","K.XSKBK.",".S.C.SC.","H-------","KSXSKBXS","KBX.KBXS","KBXBKBX.","KBY.KBXS","KBXBKBX."]},{id:"kinetic",title:"KINETIC",genre:"Acid Breaks",bpm:134,difficulty:"Hard",look:"tunnel",tier:2,tierRank:10,creditMult:2.3,color:"#caffbf",duration:88,intro:4,drop:68,breaks:[[28,32],[60,64]],synth:{root:38,scale:[0,3,6,7,10,12],style:"acidbreaks",acid:0.65,cutoff:1750},rows:[".SC..SC.","KSX.KBK.","KBKSK.X.","KSKBK.X.","KBKSK.X.","KBXSK.X.","KBKSK.X.",".S.C.SC.","K.X.KBX.","KSX.KBK.","K.X.KBX.","K.XSKBK.","K.XSKBK.","KBXSK.X.","K.XSKBK.","S.S...CC","H-------","KBXSKBX.","KBX.KBXS","KSKBKBXS","KBXSKBKS","KBY.KBXS"]},{id:"neuro",title:"NEURO",genre:"DnB Techno",bpm:148,difficulty:"Hard",look:"tunnel",tier:4,tierRank:1,creditMult:2.5,color:"#00f5d4",duration:88,intro:4,drop:64,breaks:[[28,32]],synth:{root:36,scale:[0,1,3,6,7,10],style:"dnbtech",acid:0.58,cutoff:1950},rows:["CSXSCBXS","XBYBKBXS","KSXBXBXS","XBXSYBXS","XBXSYBKS","XBXSYBKS","KSXBXBXS","X.XSYBXC","XBYBKBXS","XBXSYBKS","XBXSYBXS","XBYBKBXS","XSXBXBXS","KSXBXBXS","KSXBXBXS","H-------","XBXSYBYB","XYXBXBXS","XYXBXBXS","XBXSYBXY","XYXBXBXS","XSXSYBXS"]},{id:"ironclad",title:"IRONCLAD",genre:"Raw Hardstyle",bpm:150,difficulty:"Hard",look:"bunker",tier:4,tierRank:2,creditMult:2.7,color:"#ff6b35",duration:92,intro:4,drop:68,breaks:[[32,36]],synth:{root:38,scale:[0,2,3,7,8,10],style:"hardstyle",acid:0.52,cutoff:2050},rows:["X.XSYBXS","XBYBKBXS","XSXBXBXS","XBYBKBXS","KSXBXBXS","XBXSYBXS","XBXSYBKS","XSXBXBXS","SSXSYXCC","KSXBXBXS","KSXBXBXS","XBXSYBXS","XSXBXBXS","XBXSYBXS","XBXSYBKS","XBYBKBXS","H-------","XBXSYBXY","XSXSYBXS","XBXSYBXY","XBXSYBYB","XSXSYBXS","XBYBXBXS"]},{id:"voltstorm",title:"VOLTSTORM",genre:"Psytrance Techno",bpm:146,difficulty:"Hard",look:"spectrum",tier:4,tierRank:3,creditMult:2.9,color:"#f72585",duration:92,intro:4,drop:68,breaks:[[32,36]],synth:{root:40,scale:[0,1,4,5,7,8,10],style:"psytrance",acid:0.72,cutoff:2200},rows:["X.XSYBXS","XBXSYBXS","XSXSYBXS","XBXSYBXS","XBXSYBXY","XBYBXBXS","XSXSYBXS","XBYBXBXS","SSXSYXCC","XBYBXBXS","XBXSYBXS","XBXSYBXS","XSXSYBXS","XBXSYBXS","XBXSYBXS","XSXBXBXS","H-------","XYXSYBXS","XYXSYBXS","XSXSYBXY","XBYBXBXY","XYXBXBXY","XYXSYBXS"]},{id:"schranz",title:"SCHRANZ",genre:"Schranz Techno",bpm:154,difficulty:"Hard",look:"bunker",tier:4,tierRank:4,creditMult:3.1,color:"#e63946",duration:96,intro:4,drop:72,breaks:[[36,40]],synth:{root:35,scale:[0,1,5,6,7,10],style:"schranz",acid:0.64,cutoff:2100},rows:["XBXSCYXS","XBXSYBXY","XBXSYBXY","XYXSYBXS","XBYBXBXY","XSXBXBXY","XBXSYBXS","XBXSYBXY","XSXBXBXY","CSXSYCSC","XBYBXBXY","XYXSYBXS","XBYBXBXY","XSXBXBXY","XSXBXBXY","XYXSYBXS","XBXSYBXY","H-------","XYXSYBYB","XBYBXYXY","XYXSYBYB","XYXBXBXY","XBYBXYXY","XBYBXYXY"]},{id:"overclock",title:"OVERCLOCK",genre:"Gabber-Lite",bpm:160,difficulty:"Hard",look:"cross",tier:4,tierRank:5,creditMult:3.3,color:"#ffbe0b",duration:96,intro:4,drop:72,breaks:[[36,40]],synth:{root:37,scale:[0,1,3,7,8,10],style:"gabber",acid:0.68,cutoff:2300},rows:["CSXSCBXS","XSXBXBXY","XBYBXYXS","XBYBXYXS","XYXSYBXY","XYXSYBXY","XSXBXBXY","XBYBXYXS","XYXSYBXY","X.XSYBXC","XSXBXBXY","XBXSYBXY","XBXSYBXY","XBXSYBXY","XSXBXBXY","XBXSYBXY","XBXSYBXY","H-------","XYXSYBYB","XYXYXBXY","XYXSYBXY","XYXYXBXY","XYXSYBYB","XYXSYBXY"]},{id:"singularity",title:"SINGULARITY",genre:"Hypercore Techno",bpm:168,difficulty:"Hard",look:"tunnel",tier:4,tierRank:6,creditMult:3.5,color:"#d0f4de",duration:100,intro:4,drop:76,breaks:[[36,40]],synth:{root:41,scale:[0,1,4,6,7,10,12],style:"hypercore",acid:0.78,cutoff:2450},rows:["CSXSCBXS","XYXSYBXY","XBYBXYXY","XYXSYBXY","XYXSYBXY","XYXSYBXY","XBXSYBXY","XBYBXYXY","XBXSYBXY","SSXSYXCC","XYXSYBXY","XYXSYBXY","XYXSYBXY","XYXSYBXY","XYXSYBXY","XBXSYBXY","XYXSYBXY","XYXBXBXY","H-------","XYXSYBXY","XYXBYBXY","XYXYXBXY","XYXSYBXY","XYXBYBXY","XYXYXBXY"]}];
 function ns(t){
   let e=Mt.findIndex(n=>n.id===t.id)+1;
   return String(e).padStart(2,"0")+"-"+t.title+".mp3"
@@ -345,7 +345,7 @@ function thinChart(chart,difficulty){
   if(difficulty!=="Easy"&&difficulty!=="Normal")return chart.notes;
   const easy=difficulty==="Easy",first=easy&&chart.record.id===Mt[0].id;
   const tier=chart.record.tier||1,rank=chart.record.tierRank||0;
-  const tier3=tier>=3;
+  const tier3=tier>=3,tier4=tier>=4;
   const groups=[];
   for(const note of chart.notes){
     const last=groups.at(-1);
@@ -361,7 +361,7 @@ function thinChart(chart,difficulty){
     if(easy&&!essential){
       if(tier>=2){
         // Tier-2 Easy: all on-beats + gradually more off-beats across the 10 songs
-        const offStride=tier3?(rank>=7?2:3):(rank>=9?3:rank>=6?4:5);
+        const offStride=tier4?2:tier3?(rank>=7?2:3):(rank>=9?3:rank>=6?4:5);
         include=onBeat||(!onBeat&&b>=chart.record.intro&&(offSeen%offStride===0));
         if(!onBeat)offSeen++;
       }else{
@@ -371,7 +371,7 @@ function thinChart(chart,difficulty){
       const gi=groups.indexOf(group),next=groups[gi+1];
       if(tier>=2){
         // Tier-2 Normal: keep most off-beats, gently thinning only the densest bursts on early tracks
-        const keepRatio=tier3?(rank>=6?6:5):(rank>=8?4:rank>=5?3:2);
+        const keepRatio=tier4?8:tier3?(rank>=6?6:5):(rank>=8?4:rank>=5?3:2);
         const crowded=previous&&b-previous.b<.55&&next&&next[0].b-b<.55;
         include=!crowded||(offSeen%keepRatio!==0);
         offSeen++;
@@ -386,8 +386,8 @@ function thinChart(chart,difficulty){
       chosen=group.reduce((best,n)=>Math.abs(n.side-previous.side)<Math.abs(best.side-previous.side)?n:best,chosen);
     }
     // Tier-2 Easy adds occasional late-song doubles; Tier-2 Normal ramps chord density
-    const lateDouble=easy&&tier>=2&&(tier3||rank>=4)&&b>=chart.duration*(tier3?.42:.55)&&group.length>1&&seen%(tier3?3:4)===0;
-    const chord=lateDouble||(!easy&&group.length>1&&(tier3?seen%4!==3:tier>=2&&rank>=6?seen%3!==2:seen%2===0));
+    const lateDouble=easy&&tier>=2&&(tier3||rank>=4)&&b>=chart.duration*(tier4?.28:tier3?.42:.55)&&group.length>1&&seen%(tier4?2:tier3?3:4)===0;
+    const chord=lateDouble||(!easy&&group.length>1&&(tier4?seen%6!==5:tier3?seen%4!==3:tier>=2&&rank>=6?seen%3!==2:seen%2===0));
     if(chord){
       for(const n of group)kept.push(n);
     }else kept.push(chosen);
@@ -612,8 +612,8 @@ function renderSynthTrack(ctx,chart){
   // Pre-build a deterministic bass & arp pattern per track
   let bassPat=Array.from({length:16},(_,i)=>syn.scale[(i*3+Math.floor(rnd()*3))%syn.scale.length]);
   let arpPat=Array.from({length:16},(_,i)=>syn.scale[(i*2+Math.floor(rnd()*4))%syn.scale.length]+12);
-  let hard=syn.style==="hard"||syn.style==="peak";
-  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic";
+  let hard=syn.style==="hard"||syn.style==="peak"||["dnbtech","hardstyle","psytrance","schranz","gabber","hypercore","hardhouse"].includes(syn.style);
+  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic"||["lofi","ambient","balearic","chillmin","deepdub","organic","euphoric"].includes(syn.style);
 
   // 1. Render per-beat drums (909 kick, crisp clap/snare, offbeat open/closed hats)
   for(let b=0;b<chart.duration;b++){
@@ -838,6 +838,177 @@ function renderSynthTrack(ctx,chart){
           });
           add(b+2.5,.12,(t)=>{const env=Math.exp(-t*24); const n=(rnd()*2-1)*env*.16; return [n*.9,n];});
         }
+      }
+    }
+  }
+
+
+  // Additional 20-track style signatures (chill, mid, extreme)
+  const extraStyles=["lofi","nudisco","ambient","balearic","chillmin","deepdub","organic","tribal","synthwave","mingroove","hardhouse","euphoric","darktech","acidbreaks","dnbtech","hardstyle","psytrance","schranz","gabber","hypercore"];
+  if(extraStyles.includes(style)){
+    const add=(at,dur,fn)=>{
+      const s0=Math.max(0,Math.round(at*beatS));
+      const n=Math.min(len-s0,Math.round(dur*sr));
+      for(let i=0;i<n;i++){const v=fn(i/sr,i); if(!v) continue; L[s0+i]+=v[0]; R0[s0+i]+=v[1];}
+    };
+    if(style==="lofi"){
+      for(let b=0;b<chart.duration;b+=4){
+        const rN=syn.root+12+syn.scale[Math.floor(b/4)%syn.scale.length];
+        const fs=[0,3,7,10].map(iv=>midiHz(rN+iv));
+        add(b,beatS/sr*3.4,(t)=>{
+          const env=Math.min(1,t*16)*Math.exp(-t*1.1);
+          let sL=0,sR=0;
+          fs.forEach((f,k)=>{const w=Math.sin(2*Math.PI*f*t)*(1+.15*Math.sin(2*Math.PI*4.5*t)); if(k%2)sR+=w;else sL+=w;});
+          const dust=(rnd()>.996?(rnd()*2-1)*.06:0);
+          return [sL*env*.065+dust,sR*env*.065+dust];
+        });
+      }
+    }else if(style==="nudisco"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(isBreak(b)&&b<rec.drop)continue;
+        const hz=midiHz(syn.root+(st%2?12:0)+syn.scale[Math.floor(b)%syn.scale.length]);
+        add(b,.18,(t)=>{const env=Math.exp(-t*12); const v=Math.sin(2*Math.PI*hz*t)*env*.14; return [v*.9,v];});
+      }
+      for(let b=1;b<chart.duration;b+=2){
+        const f=midiHz(syn.root+24+syn.scale[Math.floor(b/2)%syn.scale.length]);
+        add(b,.22,(t)=>{const env=Math.min(1,t*60)*Math.exp(-t*6); const v=(((f*t)%1)*2-1)*env*.07; return [v,v*.7];});
+      }
+    }else if(style==="ambient"){
+      for(let b=0;b<chart.duration;b+=8){
+        const rN=syn.root+12+syn.scale[Math.floor(b/8)%syn.scale.length];
+        const f1=midiHz(rN),f2=midiHz(rN+7),f3=midiHz(rN+12);
+        add(b,beatS/sr*7.6,(t)=>{
+          const env=Math.min(1,t*.9)*Math.exp(-t*.38);
+          const l=Math.sin(2*Math.PI*f1*t)+.6*Math.sin(2*Math.PI*f2*1.003*t);
+          const r=Math.sin(2*Math.PI*f1*.997*t)+.6*Math.sin(2*Math.PI*f3*t);
+          return [l*env*.07,r*env*.07];
+        });
+      }
+    }else if(style==="balearic"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(b<rec.intro&&st%2)continue;
+        const hz=midiHz(syn.root+12+syn.scale[(st*2)%syn.scale.length]);
+        add(b,.24,(t)=>{const env=Math.exp(-t*9); const v=(Math.sin(2*Math.PI*hz*t)+.3*Math.sin(2*Math.PI*hz*2*t))*env*.095; return [v*(st%2?.6:1),v*(st%2?1:.6)];});
+      }
+    }else if(style==="chillmin"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(st%3===1){
+          add(b,.035,(t)=>{const env=Math.exp(-t*95); const v=Math.sin(2*Math.PI*1400*t)*env*.065; return [v*.6,v];});
+        }
+      }
+    }else if(style==="deepdub"){
+      for(let b=1.5;b<chart.duration;b+=4){
+        const rN=syn.root+12+syn.scale[Math.floor(b/4)%syn.scale.length];
+        for(let e=0;e<3;e++){
+          const amp=.1*Math.pow(.52,e);
+          add(b+e*.75,beatS/sr*1.4,(t)=>{const env=Math.exp(-t*2.4); const v=(Math.sin(2*Math.PI*midiHz(rN)*t)+.5*Math.sin(2*Math.PI*midiHz(rN+3)*t))*env*amp; return e%2?[v*.45,v]:[v,v*.45];});
+        }
+      }
+    }else if(style==="organic"){
+      for(let b=0;b<chart.duration;b++){
+        add(b+.75,.07,(t)=>{const env=Math.exp(-t*42); const v=Math.sin(2*Math.PI*(520-t*200)*t)*env*.085; return [v,v*.75];});
+        add(b+.25,.05,(t)=>{const env=Math.exp(-t*60); const n=(rnd()*2-1)*env*.05; return [n*.7,n];});
+      }
+    }else if(style==="tribal"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        for(const [off,f0] of [[.25,165],[.75,220],[1.5,140],[2.75,250]]){
+          add(b+off,.14,(t)=>{const env=Math.exp(-t*20); const v=Math.sin(2*Math.PI*(f0*Math.exp(-t*4))*t)*env*.14; return [v*(off>1?1:.7),v*(off>1?.7:1)];});
+        }
+      }
+    }else if(style==="synthwave"){
+      for(let b=0;b<chart.duration;b+=2){
+        const rN=syn.root+12+syn.scale[Math.floor(b/2)%syn.scale.length];
+        const f=midiHz(rN);
+        add(b,beatS/sr*1.7,(t)=>{
+          const env=Math.min(1,t*24)*Math.exp(-t*1.8);
+          const l=(((f*1.004*t)%1)*2-1)+(((f*2*t)%1)*2-1)*.4;
+          const r=(((f*.996*t)%1)*2-1)+(((f*2.003*t)%1)*2-1)*.4;
+          return [l*env*.065,r*env*.065];
+        });
+      }
+    }else if(style==="mingroove"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(st%5===0){
+          const f=midiHz(syn.root+24+syn.scale[st%syn.scale.length]);
+          add(b,.09,(t)=>{const env=Math.exp(-t*28); const v=Math.sin(2*Math.PI*f*t+2.2*Math.sin(2*Math.PI*f*2*t))*env*.095; return [v*.75,v];});
+        }
+      }
+    }else if(style==="hardhouse"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        const f=midiHz(syn.root+12);
+        add(b+.5,.2,(t)=>{const env=Math.exp(-t*14); const v=Math.sin(2*Math.PI*f*t+3.2*Math.exp(-t*24)*Math.sin(2*Math.PI*f*2*t))*env*.18; return [v,v];});
+      }
+    }else if(style==="euphoric"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(b<rec.intro)continue;
+        const f=midiHz(syn.root+24+arpPat[st%16]);
+        add(b,.22,(t)=>{
+          const env=Math.min(1,t*80)*Math.exp(-t*7);
+          let v=0; for(let d=-2;d<=2;d++)v+=(((f*(1+d*.007)*t)%1)*2-1);
+          v=(v/5)*env*(b>=rec.drop?.12:.075);
+          return [v*(st%2?.7:1),v*(st%2?1:.7)];
+        });
+      }
+    }else if(style==="darktech"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        add(b+.5,.18,(t)=>{const env=Math.exp(-t*12); const v=Math.tanh(Math.sin(2*Math.PI*56*t)*2.2)*env*.15; return [v,v];});
+        if(b%4===2) add(b+.75,.14,(t)=>{const env=Math.exp(-t*24); const v=Math.sin(2*Math.PI*690*t+4*Math.sin(2*Math.PI*980*t))*env*.075; return [v*.6,v];});
+      }
+    }else if(style==="acidbreaks"){
+      for(let b=0;b<chart.duration;b++){
+        if(b<rec.intro)continue;
+        add(b+1.5,.14,(t)=>{const env=Math.exp(-t*18); const f=50+85*Math.exp(-t*28); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*1.8)*env*.22; return [v,v];});
+        add(b+2.25,.1,(t)=>{const env=Math.exp(-t*32); const n=(rnd()*2-1)*env*.13; return [n,n*.8];});
+      }
+    }else if(style==="dnbtech"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        add(b+1.5,.14,(t)=>{const env=Math.exp(-t*22); const n=(rnd()*2-1)*env*.18; return [n*.9,n];});
+        const f=midiHz(syn.root);
+        add(b,beatS/sr*.9,(t)=>{const env=Math.exp(-t*4); const v=Math.tanh((Math.sin(2*Math.PI*f*t)+Math.sin(2*Math.PI*f*1.012*t))*1.5)*env*.15; return [v*.9,v];});
+      }
+    }else if(style==="hardstyle"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        add(b+.35,.22,(t)=>{const env=Math.min(1,t*14)*Math.exp(-t*6); const f=midiHz(syn.root); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*3.2)*env*.19; return [v,v];});
+        if(b>=rec.drop&&b%2===0){
+          const f=midiHz(syn.root+24+syn.scale[b%syn.scale.length]);
+          add(b,.18,(t)=>{const env=Math.exp(-t*10); const v=Math.tanh((((f*(1+.08*Math.sin(2*Math.PI*12*t))*t)%1)*2-1)*2)*env*.1; return [v,v*.85];});
+        }
+      }
+    }else if(style==="psytrance"){
+      for(let st=0;st<chart.duration*4;st++){
+        if(st%4===0)continue;
+        const b=st/4; if(isBreak(b)&&b<rec.drop-4)continue;
+        const f=midiHz(syn.root);
+        add(b,.095,(t)=>{const env=Math.exp(-t*28); const v=Math.tanh((((f*t)%1)*2-1)*1.8)*env*.17; return [v,v];});
+      }
+      for(let b=0;b<chart.duration;b+=4){
+        if(b<rec.intro)continue;
+        add(b+3.5,.18,(t)=>{const env=Math.exp(-t*14); const f=1600*Math.exp(-t*16); const v=Math.sin(2*Math.PI*f*t)*env*.09; return [v*.6,v];});
+      }
+    }else if(style==="schranz"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(isBreak(b)&&b<rec.drop)continue;
+        add(b,.075,(t)=>{const env=Math.exp(-t*38); const n=Math.tanh((rnd()*2-1)*3.5)*env*(st%2?.11:.07); return [n*(st%2?1:.75),n*(st%2?.75:1)];});
+      }
+    }else if(style==="gabber"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        add(b,.18,(t)=>{const env=Math.exp(-t*12); const f=52+130*Math.exp(-t*36); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*3.6)*env*.22; return [v,v];});
+        if(b>=rec.drop&&b%4===2){
+          const f=midiHz(syn.root+19);
+          add(b,.28,(t)=>{const env=Math.exp(-t*6); const v=Math.tanh(((((f*(1+.03*t)*t)%1)*2-1)+(((f*.99*t)%1)*2-1))*1.8)*env*.11; return [v*.9,v];});
+        }
+      }
+    }else if(style==="hypercore"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(isBreak(b)&&b<rec.drop)continue;
+        const f=midiHz(syn.root+24+arpPat[st%16]);
+        add(b,.09,(t)=>{const env=Math.exp(-t*20); const v=Math.tanh((((f*t)%1)*2-1)*1.7)*env*(b>=rec.drop?.13:.08); return [v*(st%2?.7:1),v*(st%2?1:.7)];});
       }
     }
   }
@@ -1676,11 +1847,12 @@ var Ae={credits:100,gems:2},v0=10,Go={
   velvet:[180,220,2],submerge:[320,280,2],acidrain:[500,350,3],monolith:[720,420,3],horizon:[960,500,4],
   motorcity:[1250,600,4],twostep:[1550,700,5],solstice:[1900,820,5],turbine:[2300,960,6],hyperdrive:[2800,1150,7],
   sahara:[3200,1300,8],circuit:[3650,1460,8],southloop:[4150,1640,9],dubline:[4700,1840,9],stampede:[5300,2060,10],
-  industria:[5950,2300,10],bassline:[6650,2560,11],skytrace:[7400,2840,11],jackpot:[8200,3140,12],breakbeat:[9100,3460,13]
+  industria:[5950,2300,10],bassline:[6650,2560,11],skytrace:[7400,2840,11],jackpot:[8200,3140,12],breakbeat:[9100,3460,13],
+  driftwood:[40,60,1],mirrorball:[80,90,1],mistline:[120,115,1],sundeck:[170,145,2],softpulse:[230,175,2],nightmist:[310,210,3],glidepath:[400,240,3],totem:[880,480,4],neonwave:[1380,640,5],static:[1720,780,5],pumphouse:[2150,940,6],prism:[2650,1120,7],shadowrun:[3350,1320,8],kinetic:[4250,1550,9],neuro:[5600,2400,10],ironclad:[6900,2900,11],voltstorm:[8400,3450,12],schranz:[9900,4000,13],overclock:[11500,4600,14],singularity:[13500,5200,16]
 },Zn=Mt.map(({id:t,title:e,genre:n,bpm:s,tier:tr,creditMult:cm,color:col},a)=>{
   let[o,i,lvl=1]=Go[t]||[0,0,1];
   let multStr=cm&&cm>1?" · "+cm.toFixed(2).replace(/0$/,"")+"x CR":"";
-  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=3?"TIER 3 · ":tr>=2?"TIER 2 · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
+  return{id:t,name:e,kind:"track",fame:o,credits:i,reqLevel:lvl,tier:tr||1,creditMult:cm||1,index:a,info:(tr>=4?"TIER 4 · ":tr>=3?"TIER 3 · ":tr>=2?"TIER 2 · ":cm>1?"CHILL · ":"")+n+" · "+s+" BPM"+multStr,color:col||"#ff392d"}
 }),we=[...Zn].sort((t,e)=>(t.tier-e.tier)||(t.fame-e.fame)),
 jo=[
 ["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],
@@ -1913,7 +2085,7 @@ var Un=class{
     let r=baseCredits+boothCredits+styleCredits;
     let l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
     let xpBefore=this.xp,beforeSt=xpState(xpBefore);
-    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:1));
+    let xpGain=Math.round(calcSetXp({score:n,precision:s,fullCombo:fc,firstClear,difficulty:d})*(trackRec?.tier>=4?1.65:trackRec?.tier>=3?1.45:trackRec?.tier>=2?1.25:trackRec?.creditMult>1?1.1:1));
     this.xp=xpBefore+xpGain;
     let afterSt=xpState(this.xp);
     return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,baseCredits,rawBase,trackMult,diffMult,boothBonus,boothCredits,styleBonus,styleCredits,gems:i,fame:o,xp:xpGain,xpBefore,xpAfter:this.xp,levelBefore:beforeSt.level,levelAfter:afterSt.level,levelProgressBefore:beforeSt.xpInLevel,levelSizeBefore:beforeSt.xpForNext,levelProgressAfter:afterSt.xpInLevel,levelSizeAfter:afterSt.xpForNext,leveledUp:afterSt.level>beforeSt.level,levelsGained:afterSt.level-beforeSt.level,newItems:l,newTrophy,trophies:{...(this.trophies[e]??{})}}
@@ -3056,7 +3228,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let fBar=_("stockFilters");
     let curF=filterByKind[v]||"all";
     let defs=v==="track"
-      ?[["all","ALL ("+K.length+")"],["t1","TIER 1"],["t2","TIER 2"],["t3","TIER 3"],["owned","OWNED"]]
+      ?[["all","ALL ("+K.length+")"],["t1","TIER 1"],["t2","TIER 2"],["t3","TIER 3"],["t4","TIER 4"],["owned","OWNED"]]
       :[["all","ALL ("+K.length+")"],["ready","BUYABLE"],["owned","OWNED"],["locked","LOCKED"]];
     if(fBar){
       fBar.replaceChildren(...defs.map(([id,lbl])=>{
@@ -3075,6 +3247,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
         if(curF==="t1")return($.tier||1)===1;
         if(curF==="t2")return $.tier===2;
         if(curF==="t3")return $.tier===3;
+        if(curF==="t4")return $.tier===4;
         if(curF==="owned")return t.owns($.id);
       }else{
         if(curF==="ready")return st==="ready";
@@ -3104,7 +3277,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
 
     let nodes=[];
     if(v==="track"&&curF==="all"){
-      const tierMeta=[[1,"TIER 1 · BASEMENT SESSIONS"],[2,"TIER 2 · UNDERGROUND (1.3×–2.0× CR)"],[3,"TIER 3 · OVERDRIVE (2.1×–3.0× CR)"]];
+      const tierMeta=[[1,"TIER 1 · BASEMENT & CHILL (1.0×–1.4× CR)"],[2,"TIER 2 · UNDERGROUND CLUB (1.3×–2.3× CR)"],[3,"TIER 3 · OVERDRIVE (2.1×–3.0× CR)"],[4,"TIER 4 · APEX EXTREME (2.5×–3.5× CR)"]];
       for(const [tr,heading] of tierMeta){
         let grp=list.filter($=>($.tier||1)===tr);
         if(!grp.length)continue;
@@ -3421,7 +3594,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     let M=T[P][0];
     t.owns(M)?i(M):r(M)
   };
-  let C=[["LOWLINE","DEMO",l],["10 TRACKS","SUBSHIFT",()=>r()],["DJ SETS","IN STORE",()=>h("shop")]],E=0;
+  let C=[["LOWLINE","DEMO",l],[Mt.length+" TRACKS","SUBSHIFT",()=>r()],["DJ SETS","IN STORE",()=>h("shop")]],E=0;
   function A(M){
     E=(E+M+C.length)%C.length;
     let[V,J,N]=C[E];
@@ -3491,6 +3664,16 @@ function Vs(t,e,n){
     }
     // Geometric emblem ring
     let sides=3+((idx-10)%6);
+    if((track.tier||2)>=4){
+      d.save();d.translate(176,176);d.rotate((idx-30)*.39);
+      d.strokeStyle="#ffffffcc";d.lineWidth=1.8;
+      for(let k=0;k<12;k++){
+        let ang=k*Math.PI/6;
+        d.beginPath();d.moveTo(Math.cos(ang)*72,Math.sin(ang)*72);d.lineTo(Math.cos(ang)*146,Math.sin(ang)*146);d.stroke();
+      }
+      d.beginPath();d.arc(0,0,136,0,Math.PI*2);d.strokeStyle=col;d.lineWidth=2.6;d.stroke();
+      d.restore();
+    }
     if((track.tier||2)>=3){
       // Tier 3: extra orbit rings and a counter-rotated star so covers stay distinct from tier 2.
       d.save();d.translate(176,176);d.rotate(-(idx-20)*.47);
@@ -3523,7 +3706,7 @@ function Vs(t,e,n){
     d.fillStyle="#09070d";d.font="900 16px system-ui,sans-serif";d.textAlign="center";
     d.fillText(track.title,176,144);
     d.fillStyle="#fff";d.font="700 11px system-ui,sans-serif";
-    d.fillText("TIER "+(track.tier||2)+" · "+track.bpm+" BPM",176,222);
+    d.fillText(((track.tier||1)===1?"CHILL":track.tier>=4?"APEX T4":"TIER "+(track.tier||2))+" · "+track.bpm+" BPM",176,222);
     d.restore();
   }
   a.forEach((r,l)=>{if(l>=10)drawSynthDisc(r,Mt[l],l);});

@@ -123,8 +123,8 @@ function renderSynthTrack(ctx,chart){
   // Pre-build a deterministic bass & arp pattern per track
   let bassPat=Array.from({length:16},(_,i)=>syn.scale[(i*3+Math.floor(rnd()*3))%syn.scale.length]);
   let arpPat=Array.from({length:16},(_,i)=>syn.scale[(i*2+Math.floor(rnd()*4))%syn.scale.length]+12);
-  let hard=syn.style==="hard"||syn.style==="peak";
-  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic";
+  let hard=syn.style==="hard"||syn.style==="peak"||["dnbtech","hardstyle","psytrance","schranz","gabber","hypercore","hardhouse"].includes(syn.style);
+  let deep=syn.style==="deep"||syn.style==="prog"||syn.style==="melodic"||["lofi","ambient","balearic","chillmin","deepdub","organic","euphoric"].includes(syn.style);
 
   // 1. Render per-beat drums (909 kick, crisp clap/snare, offbeat open/closed hats)
   for(let b=0;b<chart.duration;b++){
@@ -349,6 +349,177 @@ function renderSynthTrack(ctx,chart){
           });
           add(b+2.5,.12,(t)=>{const env=Math.exp(-t*24); const n=(rnd()*2-1)*env*.16; return [n*.9,n];});
         }
+      }
+    }
+  }
+
+
+  // Additional 20-track style signatures (chill, mid, extreme)
+  const extraStyles=["lofi","nudisco","ambient","balearic","chillmin","deepdub","organic","tribal","synthwave","mingroove","hardhouse","euphoric","darktech","acidbreaks","dnbtech","hardstyle","psytrance","schranz","gabber","hypercore"];
+  if(extraStyles.includes(style)){
+    const add=(at,dur,fn)=>{
+      const s0=Math.max(0,Math.round(at*beatS));
+      const n=Math.min(len-s0,Math.round(dur*sr));
+      for(let i=0;i<n;i++){const v=fn(i/sr,i); if(!v) continue; L[s0+i]+=v[0]; R0[s0+i]+=v[1];}
+    };
+    if(style==="lofi"){
+      for(let b=0;b<chart.duration;b+=4){
+        const rN=syn.root+12+syn.scale[Math.floor(b/4)%syn.scale.length];
+        const fs=[0,3,7,10].map(iv=>midiHz(rN+iv));
+        add(b,beatS/sr*3.4,(t)=>{
+          const env=Math.min(1,t*16)*Math.exp(-t*1.1);
+          let sL=0,sR=0;
+          fs.forEach((f,k)=>{const w=Math.sin(2*Math.PI*f*t)*(1+.15*Math.sin(2*Math.PI*4.5*t)); if(k%2)sR+=w;else sL+=w;});
+          const dust=(rnd()>.996?(rnd()*2-1)*.06:0);
+          return [sL*env*.065+dust,sR*env*.065+dust];
+        });
+      }
+    }else if(style==="nudisco"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(isBreak(b)&&b<rec.drop)continue;
+        const hz=midiHz(syn.root+(st%2?12:0)+syn.scale[Math.floor(b)%syn.scale.length]);
+        add(b,.18,(t)=>{const env=Math.exp(-t*12); const v=Math.sin(2*Math.PI*hz*t)*env*.14; return [v*.9,v];});
+      }
+      for(let b=1;b<chart.duration;b+=2){
+        const f=midiHz(syn.root+24+syn.scale[Math.floor(b/2)%syn.scale.length]);
+        add(b,.22,(t)=>{const env=Math.min(1,t*60)*Math.exp(-t*6); const v=(((f*t)%1)*2-1)*env*.07; return [v,v*.7];});
+      }
+    }else if(style==="ambient"){
+      for(let b=0;b<chart.duration;b+=8){
+        const rN=syn.root+12+syn.scale[Math.floor(b/8)%syn.scale.length];
+        const f1=midiHz(rN),f2=midiHz(rN+7),f3=midiHz(rN+12);
+        add(b,beatS/sr*7.6,(t)=>{
+          const env=Math.min(1,t*.9)*Math.exp(-t*.38);
+          const l=Math.sin(2*Math.PI*f1*t)+.6*Math.sin(2*Math.PI*f2*1.003*t);
+          const r=Math.sin(2*Math.PI*f1*.997*t)+.6*Math.sin(2*Math.PI*f3*t);
+          return [l*env*.07,r*env*.07];
+        });
+      }
+    }else if(style==="balearic"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(b<rec.intro&&st%2)continue;
+        const hz=midiHz(syn.root+12+syn.scale[(st*2)%syn.scale.length]);
+        add(b,.24,(t)=>{const env=Math.exp(-t*9); const v=(Math.sin(2*Math.PI*hz*t)+.3*Math.sin(2*Math.PI*hz*2*t))*env*.095; return [v*(st%2?.6:1),v*(st%2?1:.6)];});
+      }
+    }else if(style==="chillmin"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(st%3===1){
+          add(b,.035,(t)=>{const env=Math.exp(-t*95); const v=Math.sin(2*Math.PI*1400*t)*env*.065; return [v*.6,v];});
+        }
+      }
+    }else if(style==="deepdub"){
+      for(let b=1.5;b<chart.duration;b+=4){
+        const rN=syn.root+12+syn.scale[Math.floor(b/4)%syn.scale.length];
+        for(let e=0;e<3;e++){
+          const amp=.1*Math.pow(.52,e);
+          add(b+e*.75,beatS/sr*1.4,(t)=>{const env=Math.exp(-t*2.4); const v=(Math.sin(2*Math.PI*midiHz(rN)*t)+.5*Math.sin(2*Math.PI*midiHz(rN+3)*t))*env*amp; return e%2?[v*.45,v]:[v,v*.45];});
+        }
+      }
+    }else if(style==="organic"){
+      for(let b=0;b<chart.duration;b++){
+        add(b+.75,.07,(t)=>{const env=Math.exp(-t*42); const v=Math.sin(2*Math.PI*(520-t*200)*t)*env*.085; return [v,v*.75];});
+        add(b+.25,.05,(t)=>{const env=Math.exp(-t*60); const n=(rnd()*2-1)*env*.05; return [n*.7,n];});
+      }
+    }else if(style==="tribal"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        for(const [off,f0] of [[.25,165],[.75,220],[1.5,140],[2.75,250]]){
+          add(b+off,.14,(t)=>{const env=Math.exp(-t*20); const v=Math.sin(2*Math.PI*(f0*Math.exp(-t*4))*t)*env*.14; return [v*(off>1?1:.7),v*(off>1?.7:1)];});
+        }
+      }
+    }else if(style==="synthwave"){
+      for(let b=0;b<chart.duration;b+=2){
+        const rN=syn.root+12+syn.scale[Math.floor(b/2)%syn.scale.length];
+        const f=midiHz(rN);
+        add(b,beatS/sr*1.7,(t)=>{
+          const env=Math.min(1,t*24)*Math.exp(-t*1.8);
+          const l=(((f*1.004*t)%1)*2-1)+(((f*2*t)%1)*2-1)*.4;
+          const r=(((f*.996*t)%1)*2-1)+(((f*2.003*t)%1)*2-1)*.4;
+          return [l*env*.065,r*env*.065];
+        });
+      }
+    }else if(style==="mingroove"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(st%5===0){
+          const f=midiHz(syn.root+24+syn.scale[st%syn.scale.length]);
+          add(b,.09,(t)=>{const env=Math.exp(-t*28); const v=Math.sin(2*Math.PI*f*t+2.2*Math.sin(2*Math.PI*f*2*t))*env*.095; return [v*.75,v];});
+        }
+      }
+    }else if(style==="hardhouse"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        const f=midiHz(syn.root+12);
+        add(b+.5,.2,(t)=>{const env=Math.exp(-t*14); const v=Math.sin(2*Math.PI*f*t+3.2*Math.exp(-t*24)*Math.sin(2*Math.PI*f*2*t))*env*.18; return [v,v];});
+      }
+    }else if(style==="euphoric"){
+      for(let st=0;st<chart.duration*2;st++){
+        const b=st/2; if(b<rec.intro)continue;
+        const f=midiHz(syn.root+24+arpPat[st%16]);
+        add(b,.22,(t)=>{
+          const env=Math.min(1,t*80)*Math.exp(-t*7);
+          let v=0; for(let d=-2;d<=2;d++)v+=(((f*(1+d*.007)*t)%1)*2-1);
+          v=(v/5)*env*(b>=rec.drop?.12:.075);
+          return [v*(st%2?.7:1),v*(st%2?1:.7)];
+        });
+      }
+    }else if(style==="darktech"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        add(b+.5,.18,(t)=>{const env=Math.exp(-t*12); const v=Math.tanh(Math.sin(2*Math.PI*56*t)*2.2)*env*.15; return [v,v];});
+        if(b%4===2) add(b+.75,.14,(t)=>{const env=Math.exp(-t*24); const v=Math.sin(2*Math.PI*690*t+4*Math.sin(2*Math.PI*980*t))*env*.075; return [v*.6,v];});
+      }
+    }else if(style==="acidbreaks"){
+      for(let b=0;b<chart.duration;b++){
+        if(b<rec.intro)continue;
+        add(b+1.5,.14,(t)=>{const env=Math.exp(-t*18); const f=50+85*Math.exp(-t*28); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*1.8)*env*.22; return [v,v];});
+        add(b+2.25,.1,(t)=>{const env=Math.exp(-t*32); const n=(rnd()*2-1)*env*.13; return [n,n*.8];});
+      }
+    }else if(style==="dnbtech"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop)continue;
+        add(b+1.5,.14,(t)=>{const env=Math.exp(-t*22); const n=(rnd()*2-1)*env*.18; return [n*.9,n];});
+        const f=midiHz(syn.root);
+        add(b,beatS/sr*.9,(t)=>{const env=Math.exp(-t*4); const v=Math.tanh((Math.sin(2*Math.PI*f*t)+Math.sin(2*Math.PI*f*1.012*t))*1.5)*env*.15; return [v*.9,v];});
+      }
+    }else if(style==="hardstyle"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        add(b+.35,.22,(t)=>{const env=Math.min(1,t*14)*Math.exp(-t*6); const f=midiHz(syn.root); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*3.2)*env*.19; return [v,v];});
+        if(b>=rec.drop&&b%2===0){
+          const f=midiHz(syn.root+24+syn.scale[b%syn.scale.length]);
+          add(b,.18,(t)=>{const env=Math.exp(-t*10); const v=Math.tanh((((f*(1+.08*Math.sin(2*Math.PI*12*t))*t)%1)*2-1)*2)*env*.1; return [v,v*.85];});
+        }
+      }
+    }else if(style==="psytrance"){
+      for(let st=0;st<chart.duration*4;st++){
+        if(st%4===0)continue;
+        const b=st/4; if(isBreak(b)&&b<rec.drop-4)continue;
+        const f=midiHz(syn.root);
+        add(b,.095,(t)=>{const env=Math.exp(-t*28); const v=Math.tanh((((f*t)%1)*2-1)*1.8)*env*.17; return [v,v];});
+      }
+      for(let b=0;b<chart.duration;b+=4){
+        if(b<rec.intro)continue;
+        add(b+3.5,.18,(t)=>{const env=Math.exp(-t*14); const f=1600*Math.exp(-t*16); const v=Math.sin(2*Math.PI*f*t)*env*.09; return [v*.6,v];});
+      }
+    }else if(style==="schranz"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(isBreak(b)&&b<rec.drop)continue;
+        add(b,.075,(t)=>{const env=Math.exp(-t*38); const n=Math.tanh((rnd()*2-1)*3.5)*env*(st%2?.11:.07); return [n*(st%2?1:.75),n*(st%2?.75:1)];});
+      }
+    }else if(style==="gabber"){
+      for(let b=0;b<chart.duration;b++){
+        if(isBreak(b)&&b<rec.drop-4)continue;
+        add(b,.18,(t)=>{const env=Math.exp(-t*12); const f=52+130*Math.exp(-t*36); const v=Math.tanh(Math.sin(2*Math.PI*f*t)*3.6)*env*.22; return [v,v];});
+        if(b>=rec.drop&&b%4===2){
+          const f=midiHz(syn.root+19);
+          add(b,.28,(t)=>{const env=Math.exp(-t*6); const v=Math.tanh(((((f*(1+.03*t)*t)%1)*2-1)+(((f*.99*t)%1)*2-1))*1.8)*env*.11; return [v*.9,v];});
+        }
+      }
+    }else if(style==="hypercore"){
+      for(let st=0;st<chart.duration*4;st++){
+        const b=st/4; if(isBreak(b)&&b<rec.drop)continue;
+        const f=midiHz(syn.root+24+arpPat[st%16]);
+        add(b,.09,(t)=>{const env=Math.exp(-t*20); const v=Math.tanh((((f*t)%1)*2-1)*1.7)*env*(b>=rec.drop?.13:.08); return [v*(st%2?.7:1),v*(st%2?1:.7)];});
       }
     }
   }

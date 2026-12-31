@@ -64,7 +64,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     let fBar=_("stockFilters");
     let curF=filterByKind[v]||"all";
     let defs=v==="track"
-      ?[["all","ALL ("+K.length+")"],["t1","TIER 1"],["t2","TIER 2"],["t3","TIER 3"],["owned","OWNED"]]
+      ?[["all","ALL ("+K.length+")"],["t1","TIER 1"],["t2","TIER 2"],["t3","TIER 3"],["t4","TIER 4"],["owned","OWNED"]]
       :[["all","ALL ("+K.length+")"],["ready","BUYABLE"],["owned","OWNED"],["locked","LOCKED"]];
     if(fBar){
       fBar.replaceChildren(...defs.map(([id,lbl])=>{
@@ -83,6 +83,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
         if(curF==="t1")return($.tier||1)===1;
         if(curF==="t2")return $.tier===2;
         if(curF==="t3")return $.tier===3;
+        if(curF==="t4")return $.tier===4;
         if(curF==="owned")return t.owns($.id);
       }else{
         if(curF==="ready")return st==="ready";
@@ -112,7 +113,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
 
     let nodes=[];
     if(v==="track"&&curF==="all"){
-      const tierMeta=[[1,"TIER 1 · BASEMENT SESSIONS"],[2,"TIER 2 · UNDERGROUND (1.3×–2.0× CR)"],[3,"TIER 3 · OVERDRIVE (2.1×–3.0× CR)"]];
+      const tierMeta=[[1,"TIER 1 · BASEMENT & CHILL (1.0×–1.4× CR)"],[2,"TIER 2 · UNDERGROUND CLUB (1.3×–2.3× CR)"],[3,"TIER 3 · OVERDRIVE (2.1×–3.0× CR)"],[4,"TIER 4 · APEX EXTREME (2.5×–3.5× CR)"]];
       for(const [tr,heading] of tierMeta){
         let grp=list.filter($=>($.tier||1)===tr);
         if(!grp.length)continue;
@@ -429,7 +430,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     let M=T[P][0];
     t.owns(M)?i(M):r(M)
   };
-  let C=[["LOWLINE","DEMO",l],["10 TRACKS","SUBSHIFT",()=>r()],["DJ SETS","IN STORE",()=>h("shop")]],E=0;
+  let C=[["LOWLINE","DEMO",l],[Mt.length+" TRACKS","SUBSHIFT",()=>r()],["DJ SETS","IN STORE",()=>h("shop")]],E=0;
   function A(M){
     E=(E+M+C.length)%C.length;
     let[V,J,N]=C[E];
@@ -499,6 +500,16 @@ function Vs(t,e,n){
     }
     // Geometric emblem ring
     let sides=3+((idx-10)%6);
+    if((track.tier||2)>=4){
+      d.save();d.translate(176,176);d.rotate((idx-30)*.39);
+      d.strokeStyle="#ffffffcc";d.lineWidth=1.8;
+      for(let k=0;k<12;k++){
+        let ang=k*Math.PI/6;
+        d.beginPath();d.moveTo(Math.cos(ang)*72,Math.sin(ang)*72);d.lineTo(Math.cos(ang)*146,Math.sin(ang)*146);d.stroke();
+      }
+      d.beginPath();d.arc(0,0,136,0,Math.PI*2);d.strokeStyle=col;d.lineWidth=2.6;d.stroke();
+      d.restore();
+    }
     if((track.tier||2)>=3){
       // Tier 3: extra orbit rings and a counter-rotated star so covers stay distinct from tier 2.
       d.save();d.translate(176,176);d.rotate(-(idx-20)*.47);
@@ -531,7 +542,7 @@ function Vs(t,e,n){
     d.fillStyle="#09070d";d.font="900 16px system-ui,sans-serif";d.textAlign="center";
     d.fillText(track.title,176,144);
     d.fillStyle="#fff";d.font="700 11px system-ui,sans-serif";
-    d.fillText("TIER "+(track.tier||2)+" · "+track.bpm+" BPM",176,222);
+    d.fillText(((track.tier||1)===1?"CHILL":track.tier>=4?"APEX T4":"TIER "+(track.tier||2))+" · "+track.bpm+" BPM",176,222);
     d.restore();
   }
   a.forEach((r,l)=>{if(l>=10)drawSynthDisc(r,Mt[l],l);});
