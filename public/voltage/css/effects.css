@@ -565,3 +565,53 @@
 .storeBonusTag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;background:rgba(255,210,122,.14);border:1px solid rgba(255,210,122,.45);color:#ffd57a;font:700 10.5px/1.3 var(--mono,monospace);letter-spacing:.08em;margin-left:6px}
 .vx-style-line{display:block;margin-top:3px;font:700 11px/1.3 var(--mono,monospace);letter-spacing:.08em;color:#d68bff}
 .vx-mult-line{display:block;margin-top:3px;font:700 10.5px/1.3 var(--mono,monospace);letter-spacing:.08em;color:#ffd57a;opacity:.92}
+
+/* Start over button under SAVE PROFILE, and its confirmation dialog. */
+#artistPanel .startOver {
+  margin-top: 0.7em;
+  background: linear-gradient(155deg, #3a1216e6, #1a0608f0 70%, #120305f2), var(--grit);
+  border: 1px solid #ff8a78;
+  color: #ffe8e0;
+  box-shadow:
+    inset 0 0 1.1em #ff412b55,
+    inset 0 -3px 4px #670004a8,
+    0 0.18em 1em #f6111130;
+}
+#startOverDialog .startOverCard {
+  width: min(92%, 34em);
+  text-align: center;
+}
+#startOverDialog .startOverWarn {
+  margin: 1em auto 1.2em;
+  max-width: 30em;
+  color: #ffe1d8;
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+#startOverDialog .startOverActions {
+  display: flex;
+  gap: 0.8em;
+  justify-content: center;
+}
+#startOverDialog .startOverActions button {
+  width: 46%;
+  margin-inline: 0;
+}
+#startOverDialog .startOverDanger {
+  background:
+    linear-gradient(159deg, #ff2a18, #d40008 45%, #8e0006 78%, #ff2412), var(--grit), #c40006;
+  border-color: #ffb096;
+  color: #fffdf5;
+}
+
+/* portrait start-over fit: keep the new button fully on a 390x844 screen */
+@media (max-aspect-ratio: 11/10) {
+  #lounge #artistPanel .startOver {
+    margin-top: 0.35em;
+    height: min(11cqw, 6.2cqh);
+    min-height: 40px;
+  }
+  #lounge[data-tab='artist'] #artistPanel {
+    gap: 1.6cqh;
+  }
+}

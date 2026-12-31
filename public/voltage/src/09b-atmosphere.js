@@ -495,45 +495,71 @@ class PyroShow {
     this.canvas.width=pw;this.canvas.height=ph;
   }
   flameColumn(c,x,baseY,height,width,t,seed,intensity){
-    const layers=7;
-    for(let i=0;i<layers;i++){
-      const f=i/layers;
-      const sway=Math.sin(t*13+seed*3.1+f*5.2)*width*(.14+.26*f);
-      const y=baseY-height*f;
-      const rx=width*(1.05-f*.68)*(.86+.22*Math.sin(t*19+i*2.1+seed));
-      const ry=height*(.28-f*.12);
-      const g=c.createRadialGradient(x+sway,y,0,x+sway,y,Math.max(2,rx*1.4));
-      if(f<.28){
-        g.addColorStop(0,'rgba(255,252,224,'+(intensity*.95).toFixed(3)+')');
-        g.addColorStop(.45,'rgba(255,172,46,'+(intensity*.85).toFixed(3)+')');
-        g.addColorStop(1,'rgba(255,48,8,0)');
-      }else if(f<.68){
-        g.addColorStop(0,'rgba(255,198,64,'+(intensity*.85).toFixed(3)+')');
-        g.addColorStop(.5,'rgba(255,82,16,'+(intensity*.68).toFixed(3)+')');
-        g.addColorStop(1,'rgba(180,14,4,0)');
-      }else{
-        g.addColorStop(0,'rgba(255,104,24,'+(intensity*.62).toFixed(3)+')');
-        g.addColorStop(.55,'rgba(210,24,8,'+(intensity*.38).toFixed(3)+')');
-        g.addColorStop(1,'rgba(120,6,2,0)');
+    // Flame jet: narrow licking tongues with a ragged, wavering edge,
+    // deep red outer flame, orange body, yellow-white core, rising embers.
+    const flick=.88+.12*Math.sin(t*13+seed*2.3)*Math.sin(t*7.1+seed);
+    const H0=height*1.55*flick;
+    const W=width*.46;
+    const tongue=(ox,hs,ws,lean,alpha,kind)=>{
+      const steps=22;
+      const left=[],right=[];
+      const hh=H0*hs;
+      for(let i=0;i<=steps;i++){
+        const f=i/steps;
+        const sway=Math.sin(t*7.6-f*6.2+seed*2.7+ox*3)*.6+Math.sin(t*4.1-f*11.3+seed*1.3)*.4;
+        const cx=x+ox*W+lean*W*f*f+sway*W*(.05+1.55*f*f);
+        // narrow nozzle, belly in the lower third, long ragged taper to a point
+        const belly=Math.sin(Math.min(1,.12+f*.9)*Math.PI*.78);
+        const taper=Math.pow(1-f,.72);
+        const rag=1-(.22+.28*f)*(.5+.5*Math.sin(t*9.4-f*16+seed*3.1+ox*5))*(.4+.6*f);
+        const half=W*ws*Math.max(.02,belly*taper*1.55)*rag+.15;
+        left.push([cx-half,baseY-hh*f]);
+        right.push([cx+half,baseY-hh*f]);
       }
-      c.save();
-      c.translate(x+sway,y);
-      c.scale(1,Math.max(.5,ry/Math.max(1,rx)));
+      c.beginPath();
+      c.moveTo(left[0][0],baseY+W*.15);
+      for(const p of left)c.lineTo(p[0],p[1]);
+      for(let i=right.length-1;i>=0;i--)c.lineTo(right[i][0],right[i][1]);
+      c.closePath();
+      const g=c.createLinearGradient(0,baseY,0,baseY-hh);
+      if(kind===2){
+        g.addColorStop(0,'rgba(255,255,240,'+(alpha*intensity).toFixed(3)+')');
+        g.addColorStop(.5,'rgba(255,226,110,'+(alpha*intensity*.9).toFixed(3)+')');
+        g.addColorStop(1,'rgba(255,150,30,0)');
+      }else if(kind===1){
+        g.addColorStop(0,'rgba(255,214,90,'+(alpha*intensity).toFixed(3)+')');
+        g.addColorStop(.45,'rgba(255,118,18,'+(alpha*intensity*.9).toFixed(3)+')');
+        g.addColorStop(.82,'rgba(220,40,4,'+(alpha*intensity*.45).toFixed(3)+')');
+        g.addColorStop(1,'rgba(140,12,2,0)');
+      }else{
+        g.addColorStop(0,'rgba(255,96,20,'+(alpha*intensity*.8).toFixed(3)+')');
+        g.addColorStop(.5,'rgba(206,30,4,'+(alpha*intensity*.62).toFixed(3)+')');
+        g.addColorStop(.86,'rgba(120,8,2,'+(alpha*intensity*.28).toFixed(3)+')');
+        g.addColorStop(1,'rgba(60,3,1,0)');
+      }
       c.fillStyle=g;
-      c.fillRect(-rx*1.5,-rx*1.5,rx*3,rx*3);
-      c.restore();
-    }
-    // Chunky PS2 ember pixels rising above the column
-    for(let e=0;e<6;e++){
-      const life=((t*1.9+seed*.7+e*.17)%1);
-      const ex=x+Math.sin(t*7+e*4.3+seed)*width*(.5+life*.9);
-      const ey=baseY-height*(.35+life*.95);
-      c.fillStyle=life<.45?'#fff3b0':'#ff7820';
+      c.fill();
+    };
+    c.save();
+    // detached licking tips that break away from the main body
+    const tipShift=Math.sin(t*5.3+seed)*W*.9;
+    tongue(-.7,.62,.55,-1.35,.8,0);
+    tongue(.72,.68,.55,1.4,.8,0);
+    tongue(.15*Math.sin(t*3.7+seed),1,1,.25*Math.sin(t*2.9+seed),.95,0);
+    tongue(-.05,.84,.72,-.2,.95,1);
+    tongue(.08+.1*Math.sin(t*6+seed),.7,.5,.35,.9,1);
+    tongue(tipShift/W*.15,.46,.48,tipShift/Math.max(.001,W)*.2,1,2);
+    for(let e=0;e<8;e++){
+      const life=((t*1.5+seed*.7+e*.125)%1);
+      const ex=x+Math.sin(t*4.2+e*4.3+seed)*W*(.4+life*1.8);
+      const ey=baseY-H0*(.7+life*.55);
+      c.fillStyle=life<.35?'#fff1a8':'#ff7a22';
       c.globalAlpha=R((1-life)*intensity*.9);
-      const sz=life<.4?2.5:1.6;
+      const sz=life<.35?2:1.2;
       c.fillRect(ex,ey,sz,sz);
     }
     c.globalAlpha=1;
+    c.restore();
   }
   draw(p,show,q,reduce,flashes=1){
     const c=this.ctx;
@@ -561,15 +587,16 @@ class PyroShow {
           const wave=.74+.26*Math.sin(animT*(6.2+i*.8)+i*2.1);
           const intensity=R(crowdFire*scale*(.74+.26*wave));
           if(intensity<.1)continue;
-          const fh=h*(p.tall?.24:.26)*scale*(.62+.52*intensity+.24*bassKick);
-          const fw=w*(p.tall?.062:.040)*scale*(.85+.22*wave);
+          const fh=h*(p.tall?.20:.22)*scale*(.62+.52*intensity+.24*bassKick);
+          const fw=w*(p.tall?.070:.046)*scale*(.85+.22*wave);
           // Warm fire glow illuminating nearby crowd silhouettes
-          const ug=c.createRadialGradient(fx,fy-fh*.22,0,fx,fy-fh*.22,fw*2.6);
-          ug.addColorStop(0,'rgba(255,162,48,'+(intensity*.48).toFixed(3)+')');
-          ug.addColorStop(.5,'rgba(255,64,14,'+(intensity*.24).toFixed(3)+')');
+          const gr=fw*5.2;
+          const ug=c.createRadialGradient(fx,fy-fh*.05,0,fx,fy-fh*.05,gr);
+          ug.addColorStop(0,'rgba(255,150,46,'+(intensity*.42).toFixed(3)+')');
+          ug.addColorStop(.45,'rgba(255,78,16,'+(intensity*.22).toFixed(3)+')');
           ug.addColorStop(1,'rgba(180,14,4,0)');
           c.fillStyle=ug;
-          c.fillRect(fx-fw*2.6,fy-fh*.22-fw*2.6,fw*5.2,fw*5.2);
+          c.fillRect(fx-gr,fy-fh*.18-gr,gr*2,gr*2);
           this.flameColumn(c,fx,fy,fh,fw,animT,i*2.37+7.1,intensity*.95);
         }
       }
