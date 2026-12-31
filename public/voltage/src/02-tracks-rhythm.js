@@ -86,7 +86,7 @@ function as(t,e){
 }
 var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t)<=e*.65?2:Math.abs(t)<=e?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.callback=n,this.window={Easy:.20,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
+    this.set=e,this.callback=n,this.window=({Easy:.20,Normal:.14,Hard:.10}[e.difficulty]??.14)*(1+(typeof H!=="undefined"?(H.difficultyAssist||0)*.2:0)),this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);

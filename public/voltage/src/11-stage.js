@@ -181,13 +181,24 @@ function Ua(t,e,n,s,a,o,i){
   let xBL=e.at(l0,sBot),yBL=e.y(sBot,l0);
   t.beginPath();
   t.moveTo(xTL,yTL);t.lineTo(xTR,yTR);t.lineTo(xBR,yBR);t.lineTo(xBL,yBL);t.closePath();
-  // Soft red under-tile glow on the highway
-  if(fl>0){
+  const nGlow=typeof H!=="undefined"?(H.fxNoteGlow??100)/100:1;
+  const hc=!!(typeof H!=="undefined"&&H.highContrastNotes);
+  const cb=typeof H!=="undefined"?(H.colorblind||"none"):"none";
+  const cbPals={
+    deuteranopia:["#2aa7ff","#ffb82e","#d45dff","#fff266"],
+    protanopia:["#28b8ff","#ffd23f","#9b7cff","#ffffff"],
+    tritanopia:["#ff3b5c","#2ce6e6","#ff9b38","#f2f6ff"],
+    lane:["#ff3828","#28d2ff","#42f584","#ffd43b"]
+  };
+  const laneTint=cb!=="none"&&cbPals[cb]?cbPals[cb][n.side%4]:null;
+  // Soft under-tile glow on the highway (scaled by Note Edge Glow slider)
+  if(fl>0&&nGlow>.01){
     t.save();
-    t.shadowColor=o?"#ff9068":"#ff1410";
-    t.shadowBlur=Ft(6,d*(o?1.35:1.05))*(.45+.55*fl);
-    t.strokeStyle=o?"#ff8e66cc":"#ff1812cc";
-    t.lineWidth=Ft(2.2,d*.22);
+    t.shadowColor=laneTint||(o?"#ff9068":"#ff1410");
+    t.shadowBlur=Ft(4,d*(o?1.35:1.05))*(.45+.55*fl)*nGlow;
+    t.strokeStyle=laneTint||(o?"#ff8e66cc":"#ff1812cc");
+    t.lineWidth=Ft(1.8,d*.22)*Math.min(1.8,.5+nGlow*.65);
+    t.globalAlpha=R(nGlow);
     t.stroke();
     t.restore();
   }
@@ -210,14 +221,18 @@ function Ua(t,e,n,s,a,o,i){
   t.fillStyle=sheen;
   t.fillRect(Math.min(xTL,xBL)-2,Math.min(yTL,yTR)-2,Math.max(xTR,xBR)-Math.min(xTL,xBL)+4,Math.max(yBL,yBR)-Math.min(yTL,yTR)+4);
   t.restore();
-  // Crisp neon red outer border + hot white-pink inner rim
+  // Crisp neon outer border + hot inner rim (scaled by Note Edge Glow, High Contrast & Colorblind palette)
   t.lineJoin="round";
-  t.strokeStyle=o?"#ff9878":"#ff241a";
-  t.lineWidth=Ft(1.8,d*.19);
+  t.strokeStyle=hc?"#ffffff":(laneTint||(o?"#ff9878":"#ff241a"));
+  t.lineWidth=Ft(1.6,d*(hc?.25:.19))*(.55+.55*nGlow);
+  t.globalAlpha=R(hc?1:(.35+.65*Math.min(1.4,nGlow)));
   t.stroke();
-  t.strokeStyle=o?"#fff7e8":"#ffd8cc";
-  t.lineWidth=Ft(.9,d*.085);
-  t.stroke();
+  if(nGlow>.12||hc){
+    t.strokeStyle=hc?"#ffe875":(o?"#fff7e8":"#ffd8cc");
+    t.lineWidth=Ft(.85,d*(hc?.12:.085))*(.45+.65*nGlow);
+    t.globalAlpha=R(hc?1:nGlow*.92);
+    t.stroke();
+  }
   t.restore()
 }
 function Za(t,e,n,s,a,o){
@@ -241,6 +256,15 @@ function Ja(t,e,n){
 function Va(t,e,n,s,a,o,i,r,l,c,depress=null){
   let{at:f,padHeight:d}=e,u=e.padWidth/z;
   // Draw sleek glossy pads with live physical depress
+  if(typeof H!=="undefined"&&H.showHitWindow){
+    t.save();
+    t.globalCompositeOperation="lighter";
+    let gTop=e.y(.92,2),gBot=e.y(1.03,2),pTop=e.y(.965,2),pBot=e.y(1.015,2);
+    let xL=e.at(0,1),xR=e.at(z,1);
+    t.fillStyle="rgba(120,235,255,0.10)";t.fillRect(xL,gTop,xR-xL,gBot-gTop);
+    t.fillStyle="rgba(255,230,138,0.18)";t.fillRect(xL,pTop,xR-xL,pBot-pTop);
+    t.restore();
+  }
   for(let p=0;p<z;p++)Ws(t,e,p,r,0,depress?depress[p]:0);
   if(n){
     let p=n.set.beat*(e.tall?3.85:4.15)/(H?.noteSpeed||1),S=b=>{
@@ -421,6 +445,7 @@ class HitFX{
     }
   }
   popup(side,quality,pts,p,reduce){
+    if(typeof H!=="undefined"&&H.hudPopups===false)return;
     if(!p||side<0||side>=z)return;
     let o=null;
     for(let k=0;k<this.popups.length;k++){
@@ -461,8 +486,9 @@ class HitFX{
       let rx=r.rx+pw*(r.q===3?.75:r.q>=1?.52:.38)*u;
       let ry=r.ry+ph*(r.q===3?.55:r.q>=1?.38:.28)*u;
       t.globalAlpha=inv*inv*(r.q===3?.92:.68);
-      let flM=H?(.45+.55*(H.flashes/100)):1;
-      t.globalAlpha*=flM;
+      let flM=H?(.45+.55*(H.flashes/100))*((H.fxHitEffects??100)/100):1;
+      if(flM<=.01)continue;
+      t.globalAlpha*=R(flM);
       t.strokeStyle=r.fx&&r.fx!=="default"?r.col:(r.q===3?"#fff4d6":r.q===2?"#ff9878":r.col);
       t.lineWidth=Ft(1.4,ph*(r.fx==="electric"?.046:.038)*inv);
       if(r.fx==="electric"){
@@ -529,6 +555,8 @@ class HitFX{
     }
     if(reduce)return;
     // 2. Rotating shatter shards (chunkier pixel blocks when pixelLook is active)
+    let hitMul=typeof H!=="undefined"?(H.fxHitEffects??100)/100:1;
+    if(hitMul<=.01)return;
     let pxAmt=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:55)/100));
     let pxMode=pxAmt>=.15,pxStep=Math.max(2,Math.round(2+pxAmt*3.5));
     t.save();
@@ -625,7 +653,9 @@ class StageFX{
     let beatPulse=Math.pow(Math.max(0,Math.cos(show.b*U0)),2);
     let motion=reduce?.18:1;
 
-    // --- 4. Occasional crowd phone camera flashes (respects Light flashes Off, < 3/sec) ---
+    // --- 4. Occasional crowd phone camera flashes (respects Light flashes Off & fxCameraFlashes) ---
+    let camMul=typeof H!=="undefined"?(H.fxCameraFlashes??100)/100:1;
+    flashesOpt=(flashesOpt??1)*camMul;
     if(flashesOpt>0){
       this.flashTimer-=dt*(1+.45*show.heat);
       if(this.flashTimer<=0){
@@ -934,7 +964,8 @@ var On=class{
     let{width:s,height:a}=e,o=matchMedia("(max-aspect-ratio:11/10)").matches;
     this.p=Ys(s,a,n.top-e.top,n.width,n.height,o);
     let px=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:this.pixelLook??55)/100));
-    let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)));
+    let rScale=typeof H!=="undefined"?Math.max(.5,Math.min(1,(H.resScale??100)/100)):1;
+    let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)))*rScale;
     let fieldScale=px>0?Pt(i,Ft(.46,1-px*.44)):i;
     let ps2Rig=Pt(this.low?.48:.72,620/s)*(1-px*.46);
     let ps2Back=Pt(this.low?.54:.76,720/s)*(1-px*.44);
