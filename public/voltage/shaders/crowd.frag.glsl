@@ -8,6 +8,7 @@ uniform vec3 light;
 uniform vec4 rimLight;
 uniform vec4 sweep;
 uniform vec2 size;
+uniform float pyroHeat;
 out vec4 color;
 float bayer4(ivec2 p){
  int i=(p.x&3)+((p.y&3)<<2);
@@ -49,7 +50,10 @@ void main(){
  float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;
  edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);
  edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);
- vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge;
+ // Warm upward firelight from crowd flame jets & spark fountains.
+ float fireUp=max(0.,dot(n,normalize(vec3(sin(V.x*.05)*0.4,-.45,.8))))*pyroHeat;
+ vec3 fireCol=vec3(1.,.48,.12)*fireUp*(.55+.55*rim)+vec3(1.,.74,.32)*pyroHeat*rim*.42;
+ vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge+fireCol;
  // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.
  float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));
  vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;

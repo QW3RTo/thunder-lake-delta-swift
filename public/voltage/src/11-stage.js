@@ -203,6 +203,7 @@ var On=class{
     this.atmosphere=new Atmosphere(rt("atmosphere"));
     this.reflections=new Reflections(rt("reflect"));
     this.grain=new FilmGrain(rt("grain"));
+    this.pyro=new PyroShow(rt("pyro"));
     this.rig=rt("rig").getContext("2d"),this.back=rt("lights").getContext("2d"),this.field=rt("field").getContext("2d"),this.static=document.createElement("canvas").getContext("2d"),this.fallback=rt("dance").getContext("2d"),this.edge=rt("edge").getContext("2d"),this.bpm=126,this.sheets=[],this.tiles=[js(!1),js(!0)],this.reset();
     try{
       this.crowd=new Nn(rt("fans"))
@@ -231,6 +232,7 @@ var On=class{
     let ps2Rig=Pt(this.low?.48:.72,620/s),ps2Back=Pt(this.low?.54:.76,720/s);
     Je(this.rig,s,a*.62,ps2Rig),Je(this.back,s,a,ps2Back),Je(this.field,s,a,i),Je(this.static,s,a,i),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
     this.grain.resize(s,a,o);
+    this.pyro.resize(s,a,o,this.low);
     let r=rt("fans");
     r.width=o?380:640,r.height=o?192:220,Je(this.fallback,o?380:640,o?192:220),this.reset()
   }
@@ -266,7 +268,8 @@ var On=class{
       hs(this.rig,this.p,u,this.low,gpu,this.level);
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
-      this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
+      this.pyro.draw(this.p,u,this.level,o);
+      this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),rt("pyro"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
       if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;
       this.lastLight=e;
     }

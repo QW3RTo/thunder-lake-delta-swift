@@ -6936,6 +6936,7 @@ input[role='switch'] {
 #atmosphere,
 #fans,
 #dance,
+#pyro,
 #lights,
 #reflect,
 #grain {
@@ -6943,9 +6944,23 @@ input[role='switch'] {
   image-rendering: crisp-edges;
 }
 
-#rig,
-#atmosphere {
+#rig {
   height: 62%;
+}
+#atmosphere {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+#pyro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 #photo,

@@ -2060,11 +2060,73 @@ class LightingDirector {
     this.jet=age>=0&&age<6?age:final>=0&&final<5?final:b-returnBeat;
     this.pressure=age>=0&&age<6?.79+.21*this.perfect:final>=0&&final<5?1:.33;
     this.burst=flash*Math.max(show.impact,final>=0?R(1-final/2)**2:0,age>=0?R(1-age/1.6)**2*.67:0);
-    const velocity=(.24+.38*this.power+.24*this.bass+build*1.6+.38*this.perfect)*(show.track==='drift'?.77:1);
+    const reduced=typeof H!=='undefined'&&H.reduce;
+    const velScale=reduced?.45:1;
+    const velocity=(.24+.38*this.power+.24*this.bass+build*1.6+.38*this.perfect)*(show.track==='drift'?.77:1)*velScale;
     this.spin=seek?b*.48+this.seed:this.spin+dt*velocity;
     this.pan=Math.sin(this.spin*.64+this.melody*.58);
     this.spot=.21+.15*this.pan;
-    this.reflection=this.power*(.17+.28*this.kick+.14*this.clap)+.48*this.burst;
+
+    // Programmed real-club laser patterns varied by section & 8-beat bar index.
+    const bar8=Math.max(0,Math.floor(b/8))+Math.max(0,this.seed);
+    this.laserPattern=this.phase==='drop'||this.phase==='final'?3:
+      this.phase==='breakdown'?1:this.phase==='build'?2:(bar8%4);
+    this.ledMode=this.phase==='drop'?3:this.phase==='build'?1:this.phase==='breakdown'?2:(bar8%3);
+
+    // Occasional eye glare: when a sweeping laser crosses the camera eye-line (~once per 8 beats, <0.3 Hz).
+    const mod8=((b%8)+8)%8;
+    const glareWin=(this.phase==='groove'||this.phase==='drop'||this.phase==='final')&&mod8>=.15&&mod8<=1.08;
+    const glareEnv=glareWin?Math.sin(((mod8-.15)/.93)*Math.PI)**1.55:0;
+    const glareGate=flash*(reduced?.35:1)*(.45+.55*this.power);
+    this.glare=R(glareEnv*glareGate*(this.phase==='drop'||this.phase==='final'?1.05:.78));
+    this.glareX=.5+.23*Math.sin(this.spin*.95+bar8*1.3);
+    this.glareY=.34+.08*Math.cos(this.spin*.72+bar8*.9);
+
+    // Safe low-frequency strobes (max 1 pulse per 2 beats -> ~1.06 Hz at 128 BPM, well under 3 Hz).
+    const mod2=((b%2)+2)%2;
+    const strobeEnv=mod2<.18?Math.pow(1-mod2/.18,2.2):0;
+    const strobeGate=(this.phase==='drop'||this.phase==='final'?1:build>.55?.75:0)*flash*(reduced?.25:1);
+    this.strobe=R(strobeEnv*strobeGate);
+
+    // Warm tungsten audience blinders on drops, builds, and finales.
+    this.blinder=R((dropLevel*.88+climax*.95+build*.55+.25*this.burst)*flash*(reduced?.45:1));
+
+    // Authentic underground flickering neon (steady when flashes=0 or reduced motion).
+    const flick=Math.sin(b*19.3+this.seed)*Math.sin(b*7.1+1.4)*Math.sin(b*3.7);
+    this.neonFlicker=flash<=.01||reduced?.82:R(.74+.26*(flick>-.35?1:.25));
+
+    // Twinkle / sparkle lights & beat-synced par washes.
+    this.twinkle=R((this.phase==='breakdown'?.95:this.phase==='final'?.88:.42+.45*this.power)*(reduced?.45:1));
+    this.parWash=R((.28+.48*this.power+.32*this.bass+.24*this.kick)*(.65+.35*flash));
+
+    // Crowd pyro & flame effects: flame jets, flame bursts, CO2 cryo jets, spark fountains.
+    const comboPulse=game.combo>=24&&(((b%4)+4)%4)<1.6?Math.sin((((b%4)+4)%4)/1.6*Math.PI):0;
+    const retAge=b-returnBeat;
+    const retPulse=retAge>=0&&retAge<2.2?Math.sin((retAge/2.2)*Math.PI):0;
+    this.pyroType=(Math.max(0,Math.floor(b/4))+Math.max(0,this.seed))%4;
+    const dropFire=age>=0&&age<7.5?ve(age*2.8)*ve((7.5-age)/1.4):0;
+    const finalFire=climax*.95;
+    this.pyro=R(Math.max(dropFire,finalFire,comboPulse*.78,retPulse*.72)*(reduced?.55:1));
+    this.cryo=R((this.jet>=0&&this.jet<4.5?Math.sin(Math.min(1,this.jet/4.5)*Math.PI)*this.pressure:0)+(this.pyroType===2?this.pyro*.85:0));
+    this.sparks=R(Math.max(this.pyroType===3?this.pyro:0,dropFire*.75,finalFire*.92,comboPulse*.65)*(reduced?.5:1));
+    this.pyroHeat=R(this.pyro*.78+this.sparks*.42+this.blinder*.22);
+
+    // Optional deterministic capture hook (used only by automated screenshot tests).
+    const ov=typeof globalThis!=='undefined'&&globalThis.__voltageFxOverride;
+    if(ov){
+      if(ov.glare!=null){this.glare=R(ov.glare);this.glareX=ov.glareX??.52;this.glareY=ov.glareY??.36;}
+      if(ov.laserPattern!=null)this.laserPattern=ov.laserPattern;
+      if(ov.pyro!=null)this.pyro=R(ov.pyro);
+      if(ov.pyroType!=null)this.pyroType=ov.pyroType;
+      if(ov.sparks!=null)this.sparks=R(ov.sparks);
+      if(ov.cryo!=null)this.cryo=R(ov.cryo);
+      if(ov.strobe!=null)this.strobe=R(ov.strobe);
+      if(ov.blinder!=null)this.blinder=R(ov.blinder);
+      if(ov.power!=null)this.power=R(ov.power);
+      this.pyroHeat=R(this.pyro*.85+this.sparks*.45+this.blinder*.25);
+    }
+
+    this.reflection=this.power*(.17+.28*this.kick+.14*this.clap)+.48*this.burst+.28*this.pyroHeat+.22*this.glare;
     // Keep the older room, decks and crowd on the same envelope.
     show.heat=.25*show.heat+.75*this.power;
     show.bass*=flash;show.keys*=flash;
@@ -2080,22 +2142,83 @@ class LightingDirector {
 
 function panelLights(ctx,w,h,show,q){
   const d=show.director,step=Math.min(w,h)*.012;
+  // 1. Beat-synced par-can wall washes (left & right pillars/walls)
+  for(let side=-1;side<=1;side+=2){
+    const wx=w*(.5+side*.41),wy=h*(.26+.04*Math.sin(show.b*.78+side));
+    const washPulse=d.parWash*(.65+.35*Math.sin(show.b*1.57+side*1.57));
+    if(washPulse>.05)U(ctx,ft.red,wx,wy,w*.18,h*.22,washPulse*.46);
+  }
+  // 2. Flickering underground neon accent tubes along side columns & arch
+  const nf=d.neonFlicker;
+  ctx.save();
+  ctx.globalAlpha=R((.32+.45*d.power)*nf);
+  ctx.strokeStyle='#ff3c26';
+  ctx.lineWidth=Math.max(1.2,step*.26);
+  for(let side=-1;side<=1;side+=2){
+    const nx=w*(.5+side*.435);
+    ctx.beginPath();
+    ctx.moveTo(nx,h*.11);ctx.lineTo(nx-side*w*.022,h*.44);
+    ctx.stroke();
+    if(q>0)U(ctx,ft.red,nx,h*.27,step*4.5,h*.18,nf*d.power*.32);
+  }
+  ctx.restore();
+
+  // 3. LED pixel chases / wave patterns along top truss & side strips (4 section modes)
   for(let side=-1;side<=1;side+=2){
     for(let i=0;i<14;i++){
-      const v=i/13,x=w*(.5+side*(.04+v*.31)),y=h*(.194+.049*v*v);
-      const chase=(.5+.5*Math.cos(v*6.28-show.b*1.57+side*d.pan))**4;
-      ctx.globalAlpha=R(d.power*(.25+.49*chase+.33*d.hat+.37*d.clap));
-      ctx.fillStyle=chase>.76?'#ffdbc4':'#ff2a13';
-      ctx.fillRect(x-step*.36,y,step*.72,step*(.32+chase*.76));
-      if(chase>.6&&q>0)U(ctx,ft.red,x,y,step*4,step*3,d.power*.35);
+      const v=i/13,x=w*(.5+side*(.04+v*.33)),y=h*(.188+.052*v*v);
+      let chase=0;
+      if(d.ledMode===0)chase=(.5+.5*Math.cos(v*6.28-show.b*2.1+side*d.pan))**4;
+      else if(d.ledMode===1)chase=(.5+.5*Math.sin((1-v)*9.42-show.b*3.14))**3;
+      else if(d.ledMode===2)chase=((Math.floor(v*6+show.b*2)+Math.max(0,side))%2)?1:.12;
+      else chase=(.5+.5*Math.cos(v*12.56-show.b*4.2))**2*(.5+.5*d.strobe+.5*d.kick);
+      ctx.globalAlpha=R(d.power*(.28+.54*chase+.32*d.hat+.34*d.clap));
+      ctx.fillStyle=chase>.74?'#ffe6cf':'#ff2d16';
+      ctx.fillRect(x-step*.38,y,step*.76,step*(.34+chase*.85));
+      if(chase>.62&&q>0)U(ctx,ft.red,x,y,step*4.4,step*3.2,d.power*.38);
     }
   }
-  for(let i=0;i<q*22;i++){
+
+  // 4. Warm tungsten audience blinder pods (4-cell banks on upper truss)
+  if(d.blinder>.04){
+    for(let side=-1;side<=1;side+=2){
+      for(let k=0;k<2;k++){
+        const bx=w*(.5+side*(.16+k*.14)),by=h*(.165+k*.032);
+        U(ctx,ft.warm,bx,by,step*6.5,step*4.5,d.blinder*.75);
+        U(ctx,ft.red,bx,by,step*13,step*9,d.blinder*.48);
+        ctx.globalAlpha=R(d.blinder*.95);
+        ctx.fillStyle='#fff6df';
+        ctx.fillRect(bx-step*.55,by-step*.35,step*1.1,step*.7);
+      }
+    }
+  }
+
+  // 5. Safe low-frequency truss strobes (< 2.5 Hz)
+  if(d.strobe>.04){
+    for(let side=-1;side<=1;side+=2){
+      const sx=w*(.5+side*.26),sy=h*.14;
+      U(ctx,ft.warm,sx,sy,step*12,step*7,d.strobe*.85);
+      ctx.globalAlpha=R(d.strobe);
+      ctx.fillStyle='#ffffff';
+      ctx.fillRect(sx-step*.7,sy-step*.3,step*1.4,step*.6);
+    }
+  }
+
+  // 6. Sparkle / twinkle lights & floating club dust
+  const sparkCount=Math.max(12,q*28);
+  for(let i=0;i<sparkCount;i++){
     const [x,y,z]=ft.dust[i%ft.dust.length],v=(y+show.time*(.019+.026*z)+1)%1;
-    ctx.globalAlpha=R(Math.sin(v*Math.PI)*(.16+.48*d.hat+.22*d.power));
-    ctx.fillStyle='#ffbaa1';
-    const size=.5+z*step*.23;
-    ctx.fillRect(w*x+h*.013*Math.sin(5*y+show.time*.67),h*(.36-.26*v),size,size);
+    const tw=(.5+.5*Math.sin(show.time*(4.5+z*7.5)+i*2.3))**6;
+    const alpha=R(Math.sin(v*Math.PI)*(.14+.42*d.hat+.2*d.power+tw*d.twinkle*.85));
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=tw>.65?'#fff6e6':'#ffbaa1';
+    const px=w*x+h*.013*Math.sin(5*y+show.time*.67),py=h*(.46-.36*v);
+    const sz=.6+z*step*.24+(tw>.7?step*.28:0);
+    ctx.fillRect(px,py,sz,sz);
+    if(tw>.78&&q>=1){
+      ctx.fillRect(px-sz*1.4,py+sz*.25,sz*3.8,Math.max(.8,sz*.45));
+      ctx.fillRect(px+sz*.25,py-sz*1.4,Math.max(.8,sz*.45),sz*3.8);
+    }
   }
 }
 
@@ -2150,7 +2273,7 @@ class Atmosphere {
         uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
         gl_Position=vec4(uv*2.-1.,0.,1.);
       }`,"#version 300 es\nprecision highp float;\nuniform sampler2D clouds;\nuniform vec4 flow; // seconds, aspect, detail, haze\nuniform vec3 jet; // beat age, pressure, second bank\nin vec2 uv;\nout vec4 density;\nfloat plume(vec2 p,float age,float side,float noise){\n float rise=.79-p.y;\n float head=.53*(1.-exp(-age*1.85));\n float spread=.016+.13*max(0.,rise)+.011*age;\n float dx=abs(p.x)-side+.055*rise+spread*(noise-.5)*1.8;\n float column=1.-smoothstep(.06,1.3,abs(dx)/spread);\n return column*smoothstep(-.01,.07,rise)*(1.-smoothstep(head-.07,head+.13,rise))\n   *smoothstep(-.12,.06,rise-max(0.,age-1.6)*.17)*(1.-smoothstep(2.,5.,age));\n}\nvoid main(){\n float t=flow.x;\n vec2 p=vec2(uv.x-.5,1.-uv.y);\n vec2 q=p*vec2(flow.y,1.);\n vec2 curl=texture(clouds,q*.43+vec2(t*.012,-t*.008)).rg-.5;\n vec2 adv=q+curl*.32;\n float farFog=texture(clouds,adv*.66-vec2(t*.016,0.)).r;\n float nearFog=texture(clouds,adv*1.25+vec2(t*.029,t*.014)).g;\n float f=mix(farFog,nearFog,.43);\n if(flow.z>=2.)f+=.24*(texture(clouds,adv*2.7+t*.021).r-.5);\n float steam=0.;\n if(jet.x>=0.&&jet.x<5.){\n   vec2 drift=q+vec2(.02*t,jet.x*.125);\n   float eddy=texture(clouds,drift*1.45+curl*.34).g;\n   float fine=texture(clouds,drift*3.1+eddy*.14).r;\n   steam=plume(p,jet.x,.316,eddy)+jet.z*plume(p,max(0.,jet.x-.63),.18,fine);\n   float detail=flow.z>=2.?texture(clouds,drift*6.8+curl*.52).g:.5;\n   steam*=jet.y*smoothstep(.22,.71,.55*eddy+.32*fine+.13*detail);\n }\n density=vec4(smoothstep(.12,.85,f)*flow.w,steam,nearFog,1.);\n}\n",'flow jet');
-      this.beams=program("#version 300 es\nlayout(location=0) in vec4 ends;\nlayout(location=1) in vec4 profile; // radii in pixels, type, strength\nlayout(location=2) in vec4 tint;\nuniform vec2 size;\nout vec2 uv;\nout vec2 local;\nflat out vec4 paint;\nflat out float mode;\nvoid main(){\n float along=float(gl_VertexID/2);\n float edge=float(gl_VertexID%2)*2.-1.;\n vec2 axis=(ends.zw-ends.xy)*size;\n vec2 normal=vec2(-axis.y,axis.x)/max(.001,length(axis));\n float width=mix(profile.x,profile.y,along);\n vec2 xy=mix(ends.xy,ends.zw,along)+normal*edge*width/size;\n uv=vec2(xy.x,1.-xy.y);\n local=vec2(along,edge*width);\n paint=vec4(tint.rgb*profile.w,tint.a);\n mode=profile.z;\n gl_Position=vec4(uv*2.-1.,0.,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform sampler2D haze;\nuniform vec4 pulse; // room, kick, sub, transient\nuniform vec2 size;\nin vec2 uv;\nin vec2 local;\nflat in vec4 paint;\nflat in float mode;\nout vec4 color;\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\nvoid main(){\n vec3 fog=texture(haze,uv).rgb;\n float x=local.x, d=abs(local.y);\n float mask=smoothstep(.05,.24,uv.y)*(1.-smoothstep(.92,1.,uv.y));\n // Protect the score and accuracy area on shallow landscape stages.\n float wide=smoothstep(2.,3.5,size.x/size.y);\n float corner=smoothstep(.22,.43,abs(uv.x-.5));\n mask*=1.-wide*(.55+.35*corner)*smoothstep(.64,.88,uv.y);\n vec3 rgb;\n if(mode<.5){\n   float glow=1.-smoothstep(.04,.62,abs(uv.y-.35));\n   float sides=smoothstep(.07,.46,abs(uv.x-.5));\n   rgb=vec3(.86,.095,.055)*(.16+.7*glow)*fog.r*(.30+.48*pulse.x+.24*pulse.z);\n   rgb+=vec3(1.,.55,.46)*fog.g*(.55+.22*pulse.y+.24*pulse.w);\n   rgb+=vec3(.64,.032,.01)*sides*glow*(.09+.3*pulse.y);\n }else{\n   float width=max(.1,paint.a);\n   float air=.36+1.3*fog.r+1.15*fog.g;\n   float fade=1.-smoothstep(.68,1.,x);\n   if(mode<1.5){\n     float r=d/(width*(.72+.65*x));\n     float core=1.-smoothstep(.04,1.28,r);\n     float halo=1./(1.+r*r*.24);\n     // Chunky PS2 bloom halation around beam cores.\n     float bloom=exp(-r*.34)*.22;\n     rgb=(paint.rgb*(.66*core+halo*.64+bloom)*air+\n       paint.rgb*vec3(.42,2.15,2.75)*core)*fade;\n   }else if(mode<2.5){\n     float r=d/(2.+width*x);\n     float cone=(1.-smoothstep(.50,1.,r))*.52+.54*exp(-2.6*r*r);\n     rgb=paint.rgb*cone*air*fade*(.24+.78/(1.+7.5*x));\n   }else{\n     float r=length(vec2((x-.5)*2.,d/width));\n     rgb=paint.rgb*(exp(-r*3.4)*1.12+.95*exp(-r*20.))*(1.+fog.r);\n   }\n }\n vec3 outCol=rgb*mask;\n // Ordered PS2 dithering on visible light (keep pure black zero for additive blend).\n float lum=max(outCol.r,max(outCol.g,outCol.b));\n if(lum>.012){\n   float b=bayer4(ivec2(gl_FragCoord.xy));\n   outCol=max(vec3(0.),floor(outCol*26.+b+.5)/26.);\n }\n color=vec4(outCol,1.);\n}\n",'size pulse');
+      this.beams=program("#version 300 es\nlayout(location=0) in vec4 ends;\nlayout(location=1) in vec4 profile; // radii in pixels, type, strength\nlayout(location=2) in vec4 tint;\nuniform vec2 size;\nout vec2 uv;\nout vec2 local;\nflat out vec4 paint;\nflat out float mode;\nvoid main(){\n float along=float(gl_VertexID/2);\n float edge=float(gl_VertexID%2)*2.-1.;\n vec2 axis=(ends.zw-ends.xy)*size;\n vec2 normal=vec2(-axis.y,axis.x)/max(.001,length(axis));\n float width=mix(profile.x,profile.y,along);\n vec2 xy=mix(ends.xy,ends.zw,along)+normal*edge*width/size;\n uv=vec2(xy.x,1.-xy.y);\n local=vec2(along,edge*width);\n paint=vec4(tint.rgb*profile.w,tint.a);\n mode=profile.z;\n gl_Position=vec4(uv*2.-1.,0.,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform sampler2D haze;\nuniform vec4 pulse; // room, kick, sub, transient\nuniform vec2 size;\nin vec2 uv;\nin vec2 local;\nflat in vec4 paint;\nflat in float mode;\nout vec4 color;\n\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\n\nvoid main(){\n // Sample fog/haze from upper stage space; extend smoothly into lower club air.\n vec2 fuv=vec2(uv.x,clamp((uv.y-.28)/.72,.02,.98));\n vec3 fog=texture(haze,fuv).rgb;\n float x=local.x, d=abs(local.y);\n // Softly protect top HUD score bar and bottom pad edge while allowing full-club sweeps.\n float mask=smoothstep(.04,.16,uv.y)*(1.-smoothstep(.93,1.,uv.y));\n float wide=smoothstep(1.9,3.4,size.x/size.y);\n float corner=smoothstep(.24,.45,abs(uv.x-.5));\n mask*=1.-wide*(.45+.35*corner)*smoothstep(.76,.94,uv.y);\n\n vec3 rgb=vec3(0.);\n if(mode<.5){\n   // Ambient volumetric club haze + CO2 cryo plume scatter\n   float stageBand=smoothstep(.22,.46,uv.y)*(1.-smoothstep(.88,1.,uv.y));\n   float glow=1.-smoothstep(.04,.58,abs(uv.y-.62));\n   float sides=smoothstep(.08,.46,abs(uv.x-.5));\n   rgb=vec3(.86,.095,.055)*(.14+.62*glow)*fog.r*(.28+.46*pulse.x+.24*pulse.z)*stageBand;\n   rgb+=vec3(.92,.96,1.)*fog.g*(.52+.22*pulse.y+.24*pulse.w)*stageBand;\n   rgb+=vec3(.62,.03,.01)*sides*glow*(.08+.26*pulse.y)*stageBand;\n }else if(mode<1.5){\n   // Real-club sharp laser beam with visible smoke/haze scattering along the beam.\n   float width=max(.15,paint.a);\n   float beamR=d/(width*(.48+.72*x));\n   float razor=exp(-beamR*beamR*3.4);\n   float body=1.-smoothstep(.05,1.15,beamR);\n   float halo=1./(1.+beamR*beamR*.38);\n   // Visible haze/smoke pockets dancing along the laser shaft.\n   float smokeSpeck=.52+.95*fog.r+1.1*fog.g+.45*fog.b;\n   float shaftFade=(1.-smoothstep(.74,1.,x))*smoothstep(0.,.03,x);\n   vec3 hotCore=vec3(1.,.96,.92)*razor*1.15;\n   vec3 satBeam=paint.rgb*(.78*body+.46*halo+.16*exp(-beamR*.32))*smokeSpeck;\n   rgb=(satBeam+hotCore*(.42+.58*smokeSpeck))*shaftFade;\n }else if(mode<2.5){\n   // Moving-head volumetric spotlight cone cutting through club haze.\n   float width=max(.1,paint.a);\n   float r=d/(2.2+width*x);\n   float cone=(1.-smoothstep(.46,1.,r))*.54+.56*exp(-2.8*r*r);\n   float air=.34+1.35*fog.r+1.1*fog.g;\n   float fade=1.-smoothstep(.72,1.,x);\n   rgb=paint.rgb*cone*air*fade*(.24+.76/(1.+6.5*x));\n }else if(mode<3.5){\n   // Fixture emitter lens / strobe point source.\n   float width=max(.1,paint.a);\n   float r=length(vec2((x-.5)*2.,d/width));\n   rgb=paint.rgb*(exp(-r*3.2)*1.15+1.05*exp(-r*20.))*(1.+fog.r*.9);\n }else{\n   // Mode 4: Eye Glare \u2014 camera-facing laser lens flare, anamorphic streak & soft wash-out.\n   float width=max(.1,paint.a);\n   vec2 p=vec2((x-.5)*2.,local.y/width);\n   float r=length(p);\n   float hot=exp(-r*r*42.)*1.28;\n   float bloom=exp(-r*3.8)*.46+exp(-r*1.35)*.17;\n   // Sleek horizontal anamorphic streak (classic club camera / PS2 lens flare).\n   float anamorphic=exp(-abs(p.y)*24.)*exp(-abs(p.x)*1.35)*1.12;\n   // Crisp 6-point star diffraction rays.\n   float ang=atan(p.y,p.x);\n   float star=pow(max(0.,cos(ang*3.)),10.)*exp(-r*3.2)*.52;\n   // Mild momentary wash-out halo that stays gentle over the lower note highway.\n   float laneProtect=smoothstep(.16,.44,uv.y);\n   vec3 flareCol=paint.rgb*(bloom+anamorphic*.85+star)+vec3(1.,.97,.93)*(hot+anamorphic*.45);\n   rgb=flareCol*(.42+.58*laneProtect);\n   mask=1.;\n }\n\n vec3 outCol=rgb*mask;\n float lum=max(outCol.r,max(outCol.g,outCol.b));\n if(lum>.012){\n   float b=bayer4(ivec2(gl_FragCoord.xy));\n   outCol=max(vec3(0.),floor(outCol*26.+b+.5)/26.);\n }\n color=vec4(outCol,1.);\n}\n",'size pulse');
       this.buffer=g.createBuffer();
       g.bindBuffer(g.ARRAY_BUFFER,this.buffer);
       g.bufferData(g.ARRAY_BUFFER,this.data.byteLength,g.DYNAMIC_DRAW);
@@ -2177,6 +2300,7 @@ class Atmosphere {
   }
   add(x,y,z,w,r,s,type,power,green,blue,width){
     const a=this.data;
+    if(this.count*12+12>a.length)return;
     let i=this.count++*12;
     a[i++]=x;a[i++]=y;a[i++]=z;a[i++]=w;
     a[i++]=r;a[i++]=s;a[i++]=type;a[i++]=power;
@@ -2187,59 +2311,100 @@ class Atmosphere {
   }
   plot(show,d,q){
     const {sin,cos}=Math, {spin,power,pan,perfect,chain,burst,finale}=d;
-    const h=this.height,w=this.width,unit=Math.max(.78,Math.min(w,h)/420);
+    const pat=d.laserPattern??0, glare=d.glare??0;
+    const h=this.height,w=this.width,unit=Math.max(.75,Math.min(w,h)/420);
     this.count=0;
+    // Ambient volumetric fog bed
     this.add(0,.5,1,.5,h/2,h/2,0,1,0,0,1);
     const cold=show.track==='spectrum'||show.track==='tunnel';
-    const cross=show.track==='cross'?1:.45+.4*sin(spin*.53);
-    const energy=(power*(.88+.24*d.kick)+.35*burst)*(w>h*2?.77:1);
-    // Perfect: sweep outwards, lock into a helix, then release on the second bar.
+    const energy=(power*(.92+.26*d.kick)+.4*burst+.22*(d.strobe??0))*(w>h*2?.82:1);
     const lock=perfect*ve((show.age-1.5)/1.5)*ve((7-show.age)/2);
-    const rotation=spin+lock*Math.sin(show.age*Math.PI/2)*1.25;
+    const rotation=spin+lock*sin(show.age*Math.PI/2)*1.25;
+
+    // 1. Moving-head volumetric spotlights sweeping across the whole club (ceiling -> crowd -> booth)
+    const spotPairs=Math.min(3,lightLevels[q][3]);
     for(let side=-1;side<=1;side+=2){
-      for(let j=0;j<lightLevels[q][3];j++){
-        const sx=.5+side*(.118+.083*j),sy=.196+j*.039;
-        const aim=j===0?side*d.spot:side*(.28*cos(spin*.7+j*1.7)+.09*pan);
+      for(let j=0;j<spotPairs;j++){
+        const sx=.5+side*(.12+.105*j),sy=.095+j*.026;
+        const sweepX=j===0?side*(.18+.28*sin(spin*.72+j)):side*(.34*cos(spin*.85+j*1.9)+.16*pan);
+        const reachY=.72+.16*sin(spin*.55+j*1.3);
         const white=j===0||j===2;
-        const intensity=energy*(.61+.28*cos(spin+j)+.28*d.clap);
-        const radius=h*(.077+.039*d.melody);
-        this.add(sx,sy,.5+aim,.89,2,radius+2,2,intensity,white?.82:.095,white?.74:.042,radius);
-        this.lamp(sx,sy,26*unit,intensity*1.8,.72,.56);
+        const intensity=energy*(.58+.3*cos(spin+j)+.32*d.clap+.28*(d.blinder??0));
+        const radius=h*(.052+.028*d.melody);
+        this.add(sx,sy,.5+sweepX,reachY,2,radius+2,2,intensity,white?.82:.095,white?.74:.042,radius);
+        this.lamp(sx,sy,20*unit,intensity*1.65,.76,.62);
       }
+    }
+
+    // 2. Programmed Real-Club Laser Emitters (rear ring + high trusses + side walls)
+    const perBank=Math.min(7,Math.max(3,Math.round(lightLevels[q][2]*.72)));
+    for(let side=-1;side<=1;side+=2){
       for(let bank=0;bank<3;bank++){
-        const rear=bank===0, ceiling=bank===2;
-        const gain=rear?1:ceiling?(.48*chain+.38*finale+.52*perfect):R((power-.24)*1.6);
-        if(gain<.01)continue;
-        const sx=.5+side*(rear?.123:ceiling?.31:.402),sy=rear?.675:ceiling?.24:.495;
-        const count=rear?lightLevels[q][2]:Math.ceil(lightLevels[q][2]*.62);
-        const phase=rotation+bank*1.74;
+        const rear=bank===0, sideWall=bank===1, ceiling=bank===2;
+        const gain=rear?1:sideWall?R((power-.16)*1.55):(.45+.38*chain+.38*finale+.48*perfect);
+        if(gain<.04)continue;
+        const sx=.5+side*(rear?.115:ceiling?.285:.455);
+        const sy=rear?.365:ceiling?.115:.305;
+        const count=rear?perBank:Math.max(3,Math.ceil(perBank*.68));
+        const phase=rotation*(pat===3?1.55:1)+bank*1.68;
         for(let j=0;j<count;j++){
-          const v=j/(count-1),angle=phase+v*6.283;
-          // Project a rotating ring towards the lens. Opposite trusses scan through it.
-          const twist=R(.28+.26*sin(phase*.42)+perfect*.72+finale*.34);
-          const z=1-.29*cos(angle)*twist;
-          const fan=(v-.5)*(.62+.23*burst+.11*d.bass);
-          const sweep=.11*sin(phase+v*2.3)+.075*d.melody;
-          let dx=rear?.56+.17*sin(angle)*twist:ceiling?-.42+.23*cos(angle):-.69-.24*cross;
-          let dy=rear?-.45+fan+sweep:ceiling?.38+fan*.53:.04+fan+.17*cos(phase);
-          dx+=perfect*.24*sin(show.age*Math.PI*.5+v*2);
-          const x=sx+side*dx/z,y=sy+(dy+.16*twist*sin(angle))/z;
+          const v=count>1?j/(count-1):.5;
+          const angle=phase+v*6.283;
+          let tx,ty;
+          if(pat===0){
+            // Pattern 0: Wide Horizontal Liquid-Sky Fan sweeping over the crowd & toward viewer
+            const fanX=(v-.5)*1.45+sin(phase*.65)*.28;
+            const sheetY=.48+.36*sin(phase*.52+bank*.8)+.08*sin(v*6.28+phase);
+            tx=.5+side*fanX*(rear?.72:.92);
+            ty=rear?sheetY:.18+v*.72+.16*sin(phase);
+          }else if(pat===1){
+            // Pattern 1: Rotating 3D Laser Tunnel / Cone projecting toward the lens
+            const rad=(rear?.46:.56)+.14*sin(phase*.7);
+            const rot=angle+side*.5;
+            tx=.5+cos(rot)*rad*(sideWall?1.15:1);
+            ty=.44+sin(rot)*rad*.78;
+          }else if(pat===2){
+            // Pattern 2: Crisscross / X-Chase across the entire club (walls, ceiling & crowd)
+            const sweep=sin(phase*1.15+v*2.1);
+            tx=.5-side*(.22+.62*v)+sweep*.18;
+            ty=.12+.78*(1-v)+.16*cos(phase*.9+v*3);
+          }else{
+            // Pattern 3: Drop Full-Club Scan — fast sweeping beams across ceiling, crowd & booth
+            const fast=phase*1.35+v*3.14;
+            tx=.5+side*(.08+.86*sin(fast*.62+bank));
+            ty=.14+.80*(.5+.5*cos(fast*.58+v*2.2));
+          }
           const hot=(.5+.5*cos(angle*2+phase))**3;
-          const pale=(ceiling||perfect>.1||cold)&&j%4===0;
-          const core=unit*(.78+.51*hot+.23*burst);
-          const intensity=gain*energy*(.39+.54*hot+.17*d.bass);
-          this.add(sx,sy,x,y,core*7,core*11,1,intensity,pale?.63:.072,pale?(cold?.84:.47):.032,core);
+          const cyanTint=(cold||ceiling)&&j%3===0;
+          const whiteAccent=(pat===3||perfect>.2)&&j%4===0;
+          const core=unit*(.62+.42*hot+.2*burst);
+          const intensity=gain*energy*(.46+.54*hot+.2*d.bass);
+          const gr=whiteAccent?.86:cyanTint?.62:.085;
+          const bl=whiteAccent?.82:cyanTint?.92:.035;
+          this.add(sx,sy,tx,ty,core*5.8,core*9.8,1,intensity,gr,bl,core);
         }
-        this.lamp(sx,sy,49*unit,energy*gain*1.35,.17,.055);
-        this.lamp(sx,sy,13*unit,energy*gain*2,.88,.71);
+        this.lamp(sx,sy,30*unit,energy*gain*1.35,.22,.08);
+        this.lamp(sx,sy,10*unit,energy*gain*2.1,.92,.78);
       }
+    }
+
+    // 3. Occasional Eye Glare: a laser sweeps directly into the camera eye-line!
+    if(glare>.02){
+      const gx=d.glareX??.5,gy=d.glareY??.35;
+      const esx=gx<.5?.21:.79,esy=.115;
+      // Camera-bound laser shaft connecting emitter -> eye-line hot spot
+      this.add(esx,esy,gx,gy,unit*3.5,unit*11,1,glare*1.55,.88,.76,unit*1.25);
+      // Mode 4: Anamorphic eye-glare flare + bloom bleed + mild wash-out
+      const fr=Math.min(w,h)*(.24+.20*glare);
+      const fw=Math.min(.96,(fr*3.1)/Math.max(1,w));
+      this.add(gx-fw*.5,gy,gx+fw*.5,gy,fr,fr,4,glare*.98,.38,.24,fr);
     }
   }
   draw(p,show,q){
     const g=this.gl,d=show.director;
     if(!g)return false;
-    const [cap,scale]=lightLevels[q],ratio=Math.min(1,cap/p.w,480/(p.h*.62));
-    const w=Math.max(1,Math.round(p.w*ratio)),h=Math.max(1,Math.round(p.h*.62*ratio));
+    const [cap,scale]=lightLevels[q],ratio=Math.min(1,cap/p.w,520/p.h);
+    const w=Math.max(1,Math.round(p.w*ratio)),h=Math.max(1,Math.round(p.h*ratio));
     if(w!==this.width||h!==this.height||q!==this.level){
       this.canvas.width=this.width=w;this.canvas.height=this.height=h;this.level=q;
       this.fw=Math.max(1,Math.round(w*scale));this.fh=Math.max(1,Math.round(h*scale));
@@ -2271,7 +2436,6 @@ class Atmosphere {
     return true;
   }
 }
-
 
 class Reflections {
   constructor(canvas){
@@ -2319,7 +2483,7 @@ class Reflections {
       console.warn('Reflect',e.message);this.gl=null;
     }
   }
-  draw(p,show,rig,atmo,fans,glow,q,reduce,flashes){
+  draw(p,show,rig,atmo,fans,pyro,glow,q,reduce,flashes){
     const g=this.gl;
     if(!g||!show)return false;
     const caps=[260,340,420,520];
@@ -2335,13 +2499,17 @@ class Reflections {
     if(rig&&rig.width&&rig.height)c.drawImage(rig,0,0,256,128);
     if(atmo&&!atmo.hidden&&atmo.width&&atmo.height){
       c.globalCompositeOperation='lighter';
-      c.drawImage(atmo,0,0,256,128);
+      c.drawImage(atmo,0,0,atmo.width,atmo.height*.66,0,0,256,128);
     }
     if(fans&&!fans.hidden&&fans.width&&fans.height){
       c.globalCompositeOperation='source-over';
       c.globalAlpha=.85;
       c.drawImage(fans,0,46,256,82);
       c.globalAlpha=1;
+    }
+    if(pyro&&!pyro.hidden&&pyro.width&&pyro.height){
+      c.globalCompositeOperation='lighter';
+      c.drawImage(pyro,0,0,pyro.width,pyro.height*.66,0,0,256,128);
     }
     g.viewport(0,0,w,h);
     g.useProgram(this.prog.id);
@@ -2411,7 +2579,153 @@ class FilmGrain {
   }
 }
 
-var xa="#version 300 es\nlayout(location=0) in vec3 p;\nlayout(location=1) in vec3 normal;\nlayout(location=2) in vec3 x;\nlayout(location=3) in vec3 y;\nlayout(location=4) in vec3 z;\nlayout(location=5) in vec4 pos;\nuniform vec2 size;\nuniform vec2 surge;\nuniform float snap;\nout vec3 N;\nout vec3 V;\nout float kind;\nout float trail;\nvoid main(){\n vec3 m=pos.xyz+x*p.x+y*p.y+z*p.z;\n float lens=1000./(1000.-m.z);\n V=m;\n kind=pos.w;\n vec2 view=m.xy-vec2(size.x*.5,0.);\n // The first row moves past the lens faster than the dancers behind it.\n view.x+=surge.x*(m.z+28.)*.09;\n view*=lens;\n // Roll the projection off near the top edge of the fisheye in portrait.\n float cap=size.y*.78;\n float over=max(0.,view.y-cap);\n view.y=min(view.y,cap)+over/(1.+over/(size.y*.57));\n vec4 clip=vec4(view*2./size+vec2(0.,-1.),-m.z/230.,1.);\n // Subtle PS2-era subpixel vertex snapping when motion is enabled.\n if(snap>.5){\n  vec2 grid=vec2(210.,120.);\n  clip.xy=floor(clip.xy*grid+.5)/grid;\n }\n gl_Position=clip;\n float radius=abs(view.x)/size.x*.44+clamp((72.-m.z)*.006,0.,.66);\n trail=surge.y>0.?1.-smoothstep(.02,.23,abs(radius-surge.y)):0.;\n N=normalize(mat3(x/dot(x,x),y/dot(y,y),z/dot(z,z))*normal);\n}\n",La="#version 300 es\nprecision highp float;\nin vec3 N;\nin vec3 V;\nin float kind;\nin float trail;\nuniform vec3 light;\nuniform vec4 rimLight;\nuniform vec4 sweep;\nuniform vec2 size;\nout vec4 color;\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\nvec3 quantPS2(vec3 c, ivec2 px){\n float d=bayer4(px);\n return floor(clamp(c,0.,1.)*28.+d+.5)/28.;\n}\nvoid main(){\n vec3 n=normalize(N);\n float h=sin(V.x*.022+light.z)*.5+.5;\n vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));\n float rim=pow(1.-clamp(n.z,0.,1.),1.85);\n float back=pow(max(0.,dot(n,src)),1.3);\n float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));\n vec3 lightCol=vec3(1.,.12,.05)+vec3(.32,.50,.44)*light.y;\n float wash=max(.42,light.x)+.85*light.y+.32*h;\n float brightness=.2+.8*kind;\n float red=(.018+rim*.26+back*.98+side*side*.35)*wash*brightness;\n // Moving rim of reflected stage light across the crowd silhouettes.\n vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);\n // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.\n float lx=V.x/size.x-.5;\n float inBeam=1.-smoothstep(.012,.105,abs(abs(lx)-(.235+sweep.x*.19)));\n vec3 halfVec=normalize(vec3(.74*sweep.x,.95,.28));\n float glossy=pow(max(0.,dot(n,halfVec)),9.)*(.3+.7*kind);\n float intensity=(.38+.62*inBeam)*(sweep.y*.28+sweep.z*.92+.4*sweep.w);\n edge+=vec3(1.,.11,.055)*rim*intensity*.46\n      +vec3(1.,.70,.56)*glossy*intensity*1.2;\n float pool=1.-smoothstep(.015,.125,abs(abs(lx)-rimLight.x));\n float depth=smoothstep(-30.,45.,V.z);\n float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;\n edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);\n edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);\n vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge;\n // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.\n float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));\n vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;\n col=mix(col,fogCol,clamp(farFog,0.,.55));\n color=vec4(quantPS2(col,ivec2(gl_FragCoord.xy)),1.);\n}\n",Ca={head:[[0,.16,.22,.07],[.09,.255,.305,.066],[.26,.315,.38,.045],[.55,.366,.408,0],[.77,.341,.405,-.015],[.9,.252,.324,-.022],[1,.048,.045,0]],body:[[-2,.87,.49],[0,.86,.46],[.55,.868,.5],[.7,1,.534],[.85,.918,.441],[.945,.61,.364],[1,.27,.25]],oval:[[0,.04,.04],[.09,.57,.57],[.28,.884,.884],[.5,1,1],[.72,.884,.884],[.91,.56,.56],[1,.03,.03]],arm:[[0,.51,.51],[.072,.95,.95],[.29,1,1],[.59,.879,.877],[.89,.7,.711],[1,.57,.57]],palm:[[0,.77,.71],[.31,.96,.93],[.8,1,1],[1,.83,.8]],hat:[[0,.96,.94],[.13,1,1],[.61,.91,.98],[.82,.73,.77],[1,.2,.26]]};
+
+class PyroShow {
+  constructor(canvas){
+    this.canvas=canvas;
+    this.ctx=canvas?.getContext('2d');
+    this.w=0;this.h=0;
+  }
+  resize(w,h,tall,low){
+    if(!this.ctx)return;
+    const scale=low?.32:.42;
+    const pw=Math.max(180,Math.round(Math.min(tall?280:460,w*scale)));
+    const ph=Math.max(160,Math.round(pw*(h/Math.max(1,w))));
+    if(pw===this.w&&ph===this.h)return;
+    this.w=pw;this.h=ph;
+    this.canvas.width=pw;this.canvas.height=ph;
+  }
+  flameColumn(c,x,baseY,height,width,t,seed,intensity){
+    const layers=7;
+    for(let i=0;i<layers;i++){
+      const f=i/layers;
+      const sway=Math.sin(t*13+seed*3.1+f*5.2)*width*(.14+.26*f);
+      const y=baseY-height*f;
+      const rx=width*(1.05-f*.68)*(.86+.22*Math.sin(t*19+i*2.1+seed));
+      const ry=height*(.28-f*.12);
+      const g=c.createRadialGradient(x+sway,y,0,x+sway,y,Math.max(2,rx*1.4));
+      if(f<.28){
+        g.addColorStop(0,'rgba(255,252,224,'+(intensity*.95).toFixed(3)+')');
+        g.addColorStop(.45,'rgba(255,172,46,'+(intensity*.85).toFixed(3)+')');
+        g.addColorStop(1,'rgba(255,48,8,0)');
+      }else if(f<.68){
+        g.addColorStop(0,'rgba(255,198,64,'+(intensity*.85).toFixed(3)+')');
+        g.addColorStop(.5,'rgba(255,82,16,'+(intensity*.68).toFixed(3)+')');
+        g.addColorStop(1,'rgba(180,14,4,0)');
+      }else{
+        g.addColorStop(0,'rgba(255,104,24,'+(intensity*.62).toFixed(3)+')');
+        g.addColorStop(.55,'rgba(210,24,8,'+(intensity*.38).toFixed(3)+')');
+        g.addColorStop(1,'rgba(120,6,2,0)');
+      }
+      c.save();
+      c.translate(x+sway,y);
+      c.scale(1,Math.max(.5,ry/Math.max(1,rx)));
+      c.fillStyle=g;
+      c.fillRect(-rx*1.5,-rx*1.5,rx*3,rx*3);
+      c.restore();
+    }
+    // Chunky PS2 ember pixels rising above the column
+    for(let e=0;e<6;e++){
+      const life=((t*1.9+seed*.7+e*.17)%1);
+      const ex=x+Math.sin(t*7+e*4.3+seed)*width*(.5+life*.9);
+      const ey=baseY-height*(.35+life*.95);
+      c.fillStyle=life<.45?'#fff3b0':'#ff7820';
+      c.globalAlpha=R((1-life)*intensity*.9);
+      const sz=life<.4?2.5:1.6;
+      c.fillRect(ex,ey,sz,sz);
+    }
+    c.globalAlpha=1;
+  }
+  draw(p,show,q,reduce){
+    const c=this.ctx;
+    if(!c||!this.w||!this.h)return;
+    c.clearRect(0,0,this.w,this.h);
+    if(!show||!show.director)return;
+    const d=show.director,t=show.time,w=this.w,h=this.h;
+    const baseY=h*(p.tall?.605:.585);
+    c.save();
+    c.globalCompositeOperation='lighter';
+
+    // 1. Stage Flame Jets / Tall Pyro Columns & Flame Bursts
+    if(d.pyro>.04){
+      const isBurst=d.pyroType===1;
+      const nozzles=p.tall?[.12,.33,.67,.88]:(q>=2?[.08,.22,.37,.63,.78,.92]:[.14,.34,.66,.86]);
+      for(let i=0;i<nozzles.length;i++){
+        const nx=w*nozzles[i];
+        const side=Math.abs(nozzles[i]-.5)>.3;
+        const pulse=.75+.25*Math.sin(t*9+i*1.7);
+        const colH=h*(isBurst?(.18+.12*pulse):(.29+.17*pulse))*d.pyro*(side?1.15:.92);
+        const colW=w*(isBurst?.046:.026)*(.85+.22*d.pyro);
+        this.flameColumn(c,nx,baseY,colH,colW,reduce?t*.35:t,i+1,d.pyro*(isBurst?.95:.88));
+        // Warm glow pool on the crowd behind the booth
+        const glow=c.createRadialGradient(nx,baseY,0,nx,baseY,colW*3.2);
+        glow.addColorStop(0,'rgba(255,140,34,'+(d.pyro*.42).toFixed(3)+')');
+        glow.addColorStop(1,'rgba(255,30,0,0)');
+        c.fillStyle=glow;
+        c.fillRect(nx-colW*3.2,baseY-colW*3.2,colW*6.4,colW*6.4);
+      }
+    }
+
+    // 2. CO2 Cryo Jets (high-pressure cool white-cyan steam plumes)
+    if(d.cryo>.05&&q>=1){
+      const jets=p.tall?[.24,.76]:[.18,.42,.58,.82];
+      for(let i=0;i<jets.length;i++){
+        const jx=w*jets[i];
+        const jh=h*(.22+.14*d.cryo);
+        const jw=w*.038;
+        for(let k=0;k<6;k++){
+          const f=k/6;
+          const drift=Math.sin(t*11+i*2.4+f*4)*jw*(.25+f*.8);
+          const cy=baseY-jh*f;
+          const r=jw*(.55+f*1.35);
+          const g=c.createRadialGradient(jx+drift,cy,0,jx+drift,cy,r);
+          g.addColorStop(0,'rgba(218,244,255,'+(d.cryo*(.42-f*.28)).toFixed(3)+')');
+          g.addColorStop(.55,'rgba(145,212,255,'+(d.cryo*(.24-f*.18)).toFixed(3)+')');
+          g.addColorStop(1,'rgba(110,180,255,0)');
+          c.fillStyle=g;
+          c.fillRect(jx+drift-r,cy-r,r*2,r*2);
+        }
+      }
+    }
+
+    // 3. Spark Fountains / Cold Pyro Gerbs (cascading golden-white ballistic sparks)
+    if(d.sparks>.05){
+      const fountains=p.tall?[.18,.82]:[.15,.35,.65,.85];
+      const perFountain=q>=3?22:q>=2?16:q>=1?10:6;
+      const animT=reduce?t*.35:t;
+      for(let f=0;f<fountains.length;f++){
+        const fx=w*fountains[f];
+        // Bright nozzle core
+        const ng=c.createRadialGradient(fx,baseY,0,fx,baseY,w*.045);
+        ng.addColorStop(0,'rgba(255,248,210,'+(d.sparks*.75).toFixed(3)+')');
+        ng.addColorStop(1,'rgba(255,160,40,0)');
+        c.fillStyle=ng;
+        c.fillRect(fx-w*.045,baseY-w*.045,w*.09,w*.09);
+        for(let i=0;i<perFountain;i++){
+          const seed=f*37+i*13.7;
+          const life=(animT*(1.15+(i%5)*.18)+seed*.13)%1;
+          const spread=(Math.sin(seed*9.3)*w*.075);
+          const vx=spread;
+          const vy=-h*(.26+(i%4)*.055)*d.sparks;
+          const grav=h*.46;
+          const sx=fx+vx*life;
+          const sy=baseY+vy*life+.5*grav*life*life;
+          const px=fx+vx*Math.max(0,life-.045);
+          const py=baseY+vy*Math.max(0,life-.045)+.5*grav*Math.max(0,life-.045)**2;
+          c.strokeStyle=life<.4?'#fff9d6':'#ffb444';
+          c.globalAlpha=R((1-life)*d.sparks*.95);
+          c.lineWidth=life<.35?1.8:1.1;
+          c.beginPath();c.moveTo(px,py);c.lineTo(sx,sy);c.stroke();
+        }
+      }
+      c.globalAlpha=1;
+    }
+
+    c.restore();
+  }
+}
+
+var xa="#version 300 es\nlayout(location=0) in vec3 p;\nlayout(location=1) in vec3 normal;\nlayout(location=2) in vec3 x;\nlayout(location=3) in vec3 y;\nlayout(location=4) in vec3 z;\nlayout(location=5) in vec4 pos;\nuniform vec2 size;\nuniform vec2 surge;\nuniform float snap;\nout vec3 N;\nout vec3 V;\nout float kind;\nout float trail;\nvoid main(){\n vec3 m=pos.xyz+x*p.x+y*p.y+z*p.z;\n float lens=1000./(1000.-m.z);\n V=m;\n kind=pos.w;\n vec2 view=m.xy-vec2(size.x*.5,0.);\n // The first row moves past the lens faster than the dancers behind it.\n view.x+=surge.x*(m.z+28.)*.09;\n view*=lens;\n // Roll the projection off near the top edge of the fisheye in portrait.\n float cap=size.y*.78;\n float over=max(0.,view.y-cap);\n view.y=min(view.y,cap)+over/(1.+over/(size.y*.57));\n vec4 clip=vec4(view*2./size+vec2(0.,-1.),-m.z/230.,1.);\n // Subtle PS2-era subpixel vertex snapping when motion is enabled.\n if(snap>.5){\n  vec2 grid=vec2(210.,120.);\n  clip.xy=floor(clip.xy*grid+.5)/grid;\n }\n gl_Position=clip;\n float radius=abs(view.x)/size.x*.44+clamp((72.-m.z)*.006,0.,.66);\n trail=surge.y>0.?1.-smoothstep(.02,.23,abs(radius-surge.y)):0.;\n N=normalize(mat3(x/dot(x,x),y/dot(y,y),z/dot(z,z))*normal);\n}\n",La="#version 300 es\nprecision highp float;\nin vec3 N;\nin vec3 V;\nin float kind;\nin float trail;\nuniform vec3 light;\nuniform vec4 rimLight;\nuniform vec4 sweep;\nuniform vec2 size;\nuniform float pyroHeat;\nout vec4 color;\nfloat bayer4(ivec2 p){\n int i=(p.x&3)+((p.y&3)<<2);\n const float m[16]=float[16](\n  0.,8.,2.,10.,\n  12.,4.,14.,6.,\n  3.,11.,1.,9.,\n  15.,7.,13.,5.\n );\n return (m[i]+.5)/16.-.5;\n}\nvec3 quantPS2(vec3 c, ivec2 px){\n float d=bayer4(px);\n return floor(clamp(c,0.,1.)*28.+d+.5)/28.;\n}\nvoid main(){\n vec3 n=normalize(N);\n float h=sin(V.x*.022+light.z)*.5+.5;\n vec3 src=normalize(vec3(.7-h*1.4,.51,-1.));\n float rim=pow(1.-clamp(n.z,0.,1.),1.85);\n float back=pow(max(0.,dot(n,src)),1.3);\n float side=max(0.,dot(n,normalize(vec3(sin(V.x*.023-light.z)*.97,.41,-.27))));\n vec3 lightCol=vec3(1.,.12,.05)+vec3(.32,.50,.44)*light.y;\n float wash=max(.42,light.x)+.85*light.y+.32*h;\n float brightness=.2+.8*kind;\n float red=(.018+rim*.26+back*.98+side*side*.35)*wash*brightness;\n // Moving rim of reflected stage light across the crowd silhouettes.\n vec3 edge=vec3(1.,.18,.1)*trail*(.58*rim+.42*back);\n // Moving spots grazing shoulders & raised hands with stronger PS2 glossy rim.\n float lx=V.x/size.x-.5;\n float inBeam=1.-smoothstep(.012,.105,abs(abs(lx)-(.235+sweep.x*.19)));\n vec3 halfVec=normalize(vec3(.74*sweep.x,.95,.28));\n float glossy=pow(max(0.,dot(n,halfVec)),9.)*(.3+.7*kind);\n float intensity=(.38+.62*inBeam)*(sweep.y*.28+sweep.z*.92+.4*sweep.w);\n edge+=vec3(1.,.11,.055)*rim*intensity*.46\n      +vec3(1.,.70,.56)*glossy*intensity*1.2;\n float pool=1.-smoothstep(.015,.125,abs(abs(lx)-rimLight.x));\n float depth=smoothstep(-30.,45.,V.z);\n float response=rimLight.y*(.26+.34*rimLight.w)+rimLight.z;\n edge+=vec3(1.,.15,.07)*response*(.36*rim+.33*back)*(1.-.36*depth);\n edge+=vec3(1.,.82,.68)*pool*response*(.34*rim+.32*glossy+.22*back);\n // Warm upward firelight from crowd flame jets & spark fountains.\n float fireUp=max(0.,dot(n,normalize(vec3(sin(V.x*.05)*0.4,-.45,.8))))*pyroHeat;\n vec3 fireCol=vec3(1.,.48,.12)*fireUp*(.55+.55*rim)+vec3(1.,.74,.32)*pyroHeat*rim*.42;\n vec3 col=vec3(.026,.009,.013)+red*lightCol+vec3(.022,.006,.002)*kind+edge+fireCol;\n // PS2 hardware-style depth fog: back rows fade into smoky crimson club haze.\n float farFog=(1.-depth)*(.26+.2*clamp(light.x,0.,1.));\n vec3 fogCol=vec3(.13,.022,.024)*(.55+.65*light.x)+vec3(.06,.02,.015)*rimLight.y;\n col=mix(col,fogCol,clamp(farFog,0.,.55));\n color=vec4(quantPS2(col,ivec2(gl_FragCoord.xy)),1.);\n}\n",Ca={head:[[0,.16,.22,.07],[.09,.255,.305,.066],[.26,.315,.38,.045],[.55,.366,.408,0],[.77,.341,.405,-.015],[.9,.252,.324,-.022],[1,.048,.045,0]],body:[[-2,.87,.49],[0,.86,.46],[.55,.868,.5],[.7,1,.534],[.85,.918,.441],[.945,.61,.364],[1,.27,.25]],oval:[[0,.04,.04],[.09,.57,.57],[.28,.884,.884],[.5,1,1],[.72,.884,.884],[.91,.56,.56],[1,.03,.03]],arm:[[0,.51,.51],[.072,.95,.95],[.29,1,1],[.59,.879,.877],[.89,.7,.711],[1,.57,.57]],palm:[[0,.77,.71],[.31,.96,.93],[.8,1,1],[1,.83,.8]],hat:[[0,.96,.94],[.13,1,1],[.61,.91,.98],[.82,.73,.77],[1,.2,.26]]};
 function Ta(t,e=12){
   let n=[],s=[];
   return t.forEach(([a,o,i,r=0],l)=>{
@@ -2453,7 +2767,7 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     this.gl=n;
     let s=n.createProgram();
     if(n.attachShader(s,Ns(n,n.VERTEX_SHADER,xa)),n.attachShader(s,Ns(n,n.FRAGMENT_SHADER,La)),n.linkProgram(s),!n.getProgramParameter(s,n.LINK_STATUS))throw Error(n.getProgramInfoLog(s));
-    n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),this.snap=n.getUniformLocation(s,"snap"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
+    n.useProgram(s),this.size=n.getUniformLocation(s,"size"),this.rim=n.getUniformLocation(s,"rimLight"),this.light=n.getUniformLocation(s,"light"),this.sweep=n.getUniformLocation(s,"sweep"),this.surge=n.getUniformLocation(s,"surge"),this.snap=n.getUniformLocation(s,"snap"),this.pyroHeat=n.getUniformLocation(s,"pyroHeat"),n.enable(n.DEPTH_TEST),this.mesh=Object.fromEntries(Object.entries(Ca).map(([i,r])=>[i,Ka(n,r)]));
     let a=127,o=()=>(a=Math.imul(a,1664525)+1013904223>>>0)/4294967296;
     this.people=[];
     for(let i=0;i<3;i++)for(let r=0;r<26;r++){
@@ -2499,7 +2813,7 @@ var xt=(t,e=0,n=0,s=0)=>[t[0]+e,t[1]+n,t[2]+s],Nn=class{
     let l=r.width,c=r.height;
     i.viewport(0,0,l,c);
     let f=l/c>2.05,d=f?1040:370;
-    i.uniform2f(this.size,d,f?168:132),i.uniform1f(this.snap,o&&!H.reduce?1:0),i.uniform2f(this.surge,o?.sway??0,o?.wave??0);
+    i.uniform2f(this.size,d,f?168:132),i.uniform1f(this.snap,o&&!H.reduce?1:0),i.uniform1f(this.pyroHeat,o?.director?.pyroHeat??0),i.uniform2f(this.surge,o?.sway??0,o?.wave??0);
     let u=o?.audio;
     const dmx=o?.director;
     i.uniform4f(this.rim,dmx?.spot??0,dmx?.power??0,dmx?.reflection??0,dmx?.skill??0);
@@ -2717,6 +3031,7 @@ var On=class{
     this.atmosphere=new Atmosphere(rt("atmosphere"));
     this.reflections=new Reflections(rt("reflect"));
     this.grain=new FilmGrain(rt("grain"));
+    this.pyro=new PyroShow(rt("pyro"));
     this.rig=rt("rig").getContext("2d"),this.back=rt("lights").getContext("2d"),this.field=rt("field").getContext("2d"),this.static=document.createElement("canvas").getContext("2d"),this.fallback=rt("dance").getContext("2d"),this.edge=rt("edge").getContext("2d"),this.bpm=126,this.sheets=[],this.tiles=[js(!1),js(!0)],this.reset();
     try{
       this.crowd=new Nn(rt("fans"))
@@ -2745,6 +3060,7 @@ var On=class{
     let ps2Rig=Pt(this.low?.48:.72,620/s),ps2Back=Pt(this.low?.54:.76,720/s);
     Je(this.rig,s,a*.62,ps2Rig),Je(this.back,s,a,ps2Back),Je(this.field,s,a,i),Je(this.static,s,a,i),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
     this.grain.resize(s,a,o);
+    this.pyro.resize(s,a,o,this.low);
     let r=rt("fans");
     r.width=o?380:640,r.height=o?192:220,Je(this.fallback,o?380:640,o?192:220),this.reset()
   }
@@ -2780,7 +3096,8 @@ var On=class{
       hs(this.rig,this.p,u,this.low,gpu,this.level);
       this.back.clearRect(0,0,c,f);
       Ts(this.back,this.p,d,u,this.low,this.disc,this.deck);
-      this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
+      this.pyro.draw(this.p,u,this.level,o);
+      this.gpuReflect=!!u&&!this.canvasOnly&&this.reflections.draw(this.p,u,this.rig.canvas,this.atmosphere.canvas,rt("fans"),rt("pyro"),this.glow.map(y=>R(1-(e-y)/244)**2),this.level,o,H.flashes/100);
       if(this.reflections.canvas)this.reflections.canvas.hidden=!this.gpuReflect;
       this.lastLight=e;
     }
