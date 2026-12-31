@@ -249,6 +249,12 @@ var Un=class{
       let r=Ut[o].find(l=>l.id===n[i]&&this.owns(l.id));
       this[i]=(r??Ut[o][0]).id
     }
+    let trophies=n.trophies&&typeof n.trophies=="object"&&!Array.isArray(n.trophies)?n.trophies:{};
+    this.trophies={};
+    for(let mode of Mt.map(l=>l.id))if(trophies[mode]&&typeof trophies[mode]=="object"){
+      this.trophies[mode]={};
+      for(let difficulty of["Easy","Normal","Hard"])if(trophies[mode][difficulty]===true)this.trophies[mode][difficulty]=true
+    }
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -275,10 +281,15 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a}){
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
     if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[]};
+    let newTrophy=!1;
+    if(d==="Easy"||d==="Normal"||d==="Hard"){
+      this.trophies[e]??={};
+      if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
+    }
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null

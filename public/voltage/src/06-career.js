@@ -18,6 +18,15 @@ function ys(t,e){
   let n=ne("crate").children,s=0;
   for(let a of Zn){
     let o=n[a.index],i=Zt(t,a),r=i==="owned";
+    let rack=o.querySelector(".trackTrophies");
+    if(rack){
+      rack.hidden=!r;
+      rack.setAttribute("aria-label",`${a.title} trophies`);
+      for(let difficulty of["Easy","Normal","Hard"]){
+        let trophy=rack.querySelector(`[data-difficulty="${difficulty}"]`);
+        if(trophy)trophy.classList.toggle("earned",!!t.trophies?.[a.id]?.[difficulty])
+      }
+    }
     if(r&&s++,o.dataset.access!==i&&(o.dataset.access=i,!r&&!o.querySelector(".crateSeal")&&Wo(o,a),o.setAttribute("aria-description",r?"Owned":`Requires ${se(a.fame)} fame and ${se(a.credits)} credits. Preview available.`)),a.id!==e)continue;
     ne("practice").hidden=ne("go").hidden=!r;
     let l=ne("buyTrack");

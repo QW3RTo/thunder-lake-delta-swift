@@ -173,14 +173,16 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     !document.hidden&&t.canClaim===Q("alertDot").hidden&&Z()
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
-  },finish(M,V){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best});
+  },finish(M,V,J0){
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0});
+    s();
     Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
       tt("nextUnlock",J.newItems.length?"NEW IN STORE  \xB7  "+N.name.toUpperCase()+(X>0?"  +"+X:"")+"  \u203A":"NEXT TRACK  \xB7  "+y(N)),Q("nextUnlock").onclick=()=>h("shop",N)
     }
+    return J
   }}
 }
 var Js="assets/textures/disc-atlas.webp";
@@ -191,7 +193,7 @@ function Vs(t,e,n){
   }
   let a=Mt.map((r,l)=>{
     let c=document.createElement("button");
-    c.className="album",c.setAttribute("aria-label",r.title),c.onclick=()=>n(l),c.innerHTML='<span class="jewel" aria-hidden="true"><i class="tray"></i><i class="hinge"></i><i class="hub"></i><i class="lid"></i></span><span class="caption"><small>'+String(l+1).padStart(2,"0")+"</small>"+r.title+"</span>";
+    c.className="album",c.setAttribute("aria-label",r.title),c.onclick=()=>n(l),c.innerHTML=`<span class="jewel" aria-hidden="true"><i class="tray"></i><i class="hinge"></i><i class="hub"></i><i class="lid"></i></span><span class="caption"><small>${String(l+1).padStart(2,"0")}</small>${r.title}</span><span class="trackTrophies" aria-label="Track trophies" hidden><i data-difficulty="Easy" title="Easy trophy"></i><i data-difficulty="Normal" title="Normal trophy"></i><i data-difficulty="Hard" title="Hard trophy"></i></span>`;
     let f=s();
     return c.firstChild.children[0].after(f),t.append(c),f
   }),o=s();

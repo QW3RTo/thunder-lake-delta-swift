@@ -1095,6 +1095,12 @@ var Un=class{
       let r=Ut[o].find(l=>l.id===n[i]&&this.owns(l.id));
       this[i]=(r??Ut[o][0]).id
     }
+    let trophies=n.trophies&&typeof n.trophies=="object"&&!Array.isArray(n.trophies)?n.trophies:{};
+    this.trophies={};
+    for(let mode of Mt.map(l=>l.id))if(trophies[mode]&&typeof trophies[mode]=="object"){
+      this.trophies[mode]={};
+      for(let difficulty of["Easy","Normal","Hard"])if(trophies[mode][difficulty]===true)this.trophies[mode][difficulty]=true
+    }
     let a=Array.isArray(n.runs)?n.runs:[];
     this.runs=Is(a.filter(o=>Ss.has(o?.mode)&&ue(o.score)&&An(o.name)).map(({mode:o,name:i,score:r,precision:l,best:c,date:f})=>({mode:o,name:An(i),score:r,precision:Pn(l),best:ue(c),date:ue(f)})))
   }
@@ -1121,10 +1127,15 @@ var Un=class{
     let n=An(e);
     return n?(this.refresh(),this.name=n,this.#e(),!0):!1
   }
-  finish({mode:e,score:n,precision:s,best:a}){
+  finish({mode:e,score:n,precision:s,best:a,difficulty:d="Normal"}){
     if(this.refresh(),!Ss.has(e)||!this.owns(e)||!ue(n)||Pn(s)<wt/100)return{credits:0,gems:0,fame:0,newItems:[]};
+    let newTrophy=!1;
+    if(d==="Easy"||d==="Normal"||d==="Hard"){
+      this.trophies[e]??={};
+      if(!this.trophies[e][d]){this.trophies[e][d]=!0,newTrophy=!0}
+    }
     let o=Math.ceil(n/1e3),i=Pn(s)>=.9?1:0,r=o+(this.runs.some(c=>c.mode===e)?0:35),l=Rn.filter(c=>!this.owns(c.id)&&c.fame>this.fame&&c.fame<=this.fame+o);
-    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l}
+    return this.fame+=o,this.credits+=r,this.gems+=i,this.runs.push({mode:e,name:this.name,score:n,precision:Pn(s),best:ue(a),date:Date.now()}),this.runs=Is(this.runs),this.#e(),{credits:r,gems:i,fame:o,newItems:l,newTrophy}
   }
   claim(){
     return this.refresh(),this.canClaim?(this.claimed=$s(),this.credits+=Ae.credits,this.gems+=Ae.gems,this.#e(),{...Ae}):null
@@ -1169,6 +1180,15 @@ function ys(t,e){
   let n=ne("crate").children,s=0;
   for(let a of Zn){
     let o=n[a.index],i=Zt(t,a),r=i==="owned";
+    let rack=o.querySelector(".trackTrophies");
+    if(rack){
+      rack.hidden=!r;
+      rack.setAttribute("aria-label",`${a.title} trophies`);
+      for(let difficulty of["Easy","Normal","Hard"]){
+        let trophy=rack.querySelector(`[data-difficulty="${difficulty}"]`);
+        if(trophy)trophy.classList.toggle("earned",!!t.trophies?.[a.id]?.[difficulty])
+      }
+    }
     if(r&&s++,o.dataset.access!==i&&(o.dataset.access=i,!r&&!o.querySelector(".crateSeal")&&Wo(o,a),o.setAttribute("aria-description",r?"Owned":`Requires ${se(a.fame)} fame and ${se(a.credits)} credits. Preview available.`)),a.id!==e)continue;
     ne("practice").hidden=ne("go").hidden=!r;
     let l=ne("buyTrack");
@@ -1861,14 +1881,16 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     !document.hidden&&t.canClaim===Q("alertDot").hidden&&Z()
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
-  },finish(M,V){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best});
+  },finish(M,V,J0){
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0});
+    s();
     Q("earned").hidden=!J.fame,tt("earned","+"+J.fame+" FAME  \xB7  +"+J.credits+" CREDITS"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;
       tt("nextUnlock",J.newItems.length?"NEW IN STORE  \xB7  "+N.name.toUpperCase()+(X>0?"  +"+X:"")+"  \u203A":"NEXT TRACK  \xB7  "+y(N)),Q("nextUnlock").onclick=()=>h("shop",N)
     }
+    return J
   }}
 }
 var Js="assets/textures/disc-atlas.webp";
@@ -1879,7 +1901,7 @@ function Vs(t,e,n){
   }
   let a=Mt.map((r,l)=>{
     let c=document.createElement("button");
-    c.className="album",c.setAttribute("aria-label",r.title),c.onclick=()=>n(l),c.innerHTML='<span class="jewel" aria-hidden="true"><i class="tray"></i><i class="hinge"></i><i class="hub"></i><i class="lid"></i></span><span class="caption"><small>'+String(l+1).padStart(2,"0")+"</small>"+r.title+"</span>";
+    c.className="album",c.setAttribute("aria-label",r.title),c.onclick=()=>n(l),c.innerHTML=`<span class="jewel" aria-hidden="true"><i class="tray"></i><i class="hinge"></i><i class="hub"></i><i class="lid"></i></span><span class="caption"><small>${String(l+1).padStart(2,"0")}</small>${r.title}</span><span class="trackTrophies" aria-label="Track trophies" hidden><i data-difficulty="Easy" title="Easy trophy"></i><i data-difficulty="Normal" title="Normal trophy"></i><i data-difficulty="Hard" title="Hard trophy"></i></span>`;
     let f=s();
     return c.firstChild.children[0].after(f),t.append(c),f
   }),o=s();
@@ -2895,7 +2917,9 @@ function Ga(){
     i.append(In[o],r),r.textContent=t.counts[o],I("breakdown").append(i)
   }
   let a=t.extras?t.extras+(t.extras===1?" extra tap.":" extra taps."):t.oneTake?"Every hit was perfect!":t.dropped===3?"Perfect Drop! You nailed both cues.":t.dropped?"You hit the drop! Aim for perfect timing.":"Release KEYS and hit KICK at the same time.";
-  F(I("endtip"),a),gn.finish(n?"practice":Xt,t),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
+  let award=gn.finish(n?"practice":Xt,t,H.difficulty);
+  if(award?.newTrophy)a+=" "+H.difficulty+" trophy earned!";
+  F(I("endtip"),a),I("trainAgain").hidden=!n,I("replay").innerHTML=n?'<svg class="icon"><use href="#play"/></svg>START SET':'<svg class="icon"><use href="#retryIcon"/></svg>PLAY AGAIN',F(I("endHome"),"MAIN MENU"),St(),kt("result")
 }
 function ja(t){
   if(gt)return"";
