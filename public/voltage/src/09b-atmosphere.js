@@ -535,7 +535,7 @@ class PyroShow {
     }
     c.globalAlpha=1;
   }
-  draw(p,show,q,reduce){
+  draw(p,show,q,reduce,flashes=1){
     const c=this.ctx;
     if(!c||!this.w||!this.h)return;
     c.clearRect(0,0,this.w,this.h);
@@ -544,6 +544,36 @@ class PyroShow {
     const baseY=h*(p.tall?.605:.585);
     c.save();
     c.globalCompositeOperation='lighter';
+
+    // 0. Crowd Flames — vivid flickering flame pillars rising among the crowd silhouettes
+    {
+      const bassKick=flashes>0?Math.max(show.kick||0,show.bass||0,d.kick||0)*flashes:0;
+      const crowdFire=R(Math.max(d.pyro*1.05,d.power*.72+show.heat*.38+bassKick*.42,.34)*(reduce?.45:1));
+      if(crowdFire>.12){
+        const pockets=p.tall
+          ?[[.21,.465,1.0],[.31,.485,.82],[.69,.485,.82],[.79,.465,1.0]]
+          :(q>=2?[[.18,.46,1.0],[.29,.48,.84],[.38,.495,.68],[.62,.495,.68],[.71,.48,.84],[.82,.46,1.0]]
+                :[[.20,.46,.95],[.32,.485,.78],[.68,.485,.78],[.80,.46,.95]]);
+        const animT=reduce?t*.38:t;
+        for(let i=0;i<pockets.length;i++){
+          const[px,py,scale]=pockets[i];
+          const fx=w*px,fy=h*py;
+          const wave=.74+.26*Math.sin(animT*(6.2+i*.8)+i*2.1);
+          const intensity=R(crowdFire*scale*(.74+.26*wave));
+          if(intensity<.1)continue;
+          const fh=h*(p.tall?.24:.26)*scale*(.62+.52*intensity+.24*bassKick);
+          const fw=w*(p.tall?.062:.040)*scale*(.85+.22*wave);
+          // Warm fire glow illuminating nearby crowd silhouettes
+          const ug=c.createRadialGradient(fx,fy-fh*.22,0,fx,fy-fh*.22,fw*2.6);
+          ug.addColorStop(0,'rgba(255,162,48,'+(intensity*.48).toFixed(3)+')');
+          ug.addColorStop(.5,'rgba(255,64,14,'+(intensity*.24).toFixed(3)+')');
+          ug.addColorStop(1,'rgba(180,14,4,0)');
+          c.fillStyle=ug;
+          c.fillRect(fx-fw*2.6,fy-fh*.22-fw*2.6,fw*5.2,fw*5.2);
+          this.flameColumn(c,fx,fy,fh,fw,animT,i*2.37+7.1,intensity*.95);
+        }
+      }
+    }
 
     // 1. Stage Flame Jets / Tall Pyro Columns & Flame Bursts
     if(d.pyro>.04){

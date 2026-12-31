@@ -414,43 +414,80 @@ function ln(t,e,n){
   for(let[s,a]of e)t.fillStyle=s[n],t.fill(a)
 }
 var Hs=new WeakMap;
-function va(t,e,n,s,a,o=.65){
+function va(t,e,n,s,a,o=.65,ant=null){
   let timeGap=s-t.time,{outer:i,inner:r,home:l}=t,c=Math.max(e[i],e[r],n[i]||n[r]?1:0);
-  t.velocity??=0,t.time??=s,t.lastPressure??=.65;
-  if((a||timeGap<0||timeGap>450)&&(t.at=t.to=l,t.velocity=0,t.pressed=-1/0),c>0&&!a){
+  t.velocity??=0,t.time??=s,t.lastPressure??=.65,t.strikePos??=0,t.strikeVel??=0,t.lift??=0,t.wasDown??=false;
+  let antO=ant?ant[i]||0:0,antI=ant?ant[r]||0:0,antMax=Math.max(antO,antI);
+  if((a||timeGap<0||timeGap>450)&&(t.at=t.to=l,t.velocity=0,t.strikePos=0,t.strikeVel=0,t.lift=0,t.pressed=-1/0,t.wasDown=false),c>0&&!a){
     let d=n[r]===n[i]?e[r]>e[i]:n[r];
-    t.to=d?1.47:.58,t.pressed=s,t.lastPressure=o
-  }else s-t.pressed>460&&(t.to=l);
+    t.to=d?1.47:.58,t.pressed=s,t.lastPressure=o;
+    if(!t.wasDown){
+      // Snappy strike impulse downward on fresh pad press
+      t.strikeVel=Math.max(t.strikeVel,9.5+o*5.5);
+      t.wasDown=true;
+    }
+  }else{
+    t.wasDown=false;
+    if(!a&&antMax>.08){
+      // Anticipation: glide early toward the upcoming note's lane and lift slightly before striking
+      t.to=antI>antO?1.44:.61;
+    }else if(s-t.pressed>360){
+      t.to=l;
+    }
+  }
   let dt=Math.min(.034,Math.max(.008,(s-t.time)/1000||.016));
   if(a){
-    t.at=t.to=l,t.velocity=0
+    t.at=t.to=l,t.velocity=0,t.strikePos=c>0?1:0,t.strikeVel=0,t.lift=0;
   }else{
     let pressure=Math.min(1,Math.max(.25,o));
-    let springTarget=t.to+(t.to>l?.08*(pressure-.65):0);
-    let force=(springTarget-t.at)*82-t.velocity*(14-pressure*2);
+    let springTarget=t.to+(t.to>l?.09*(pressure-.65):0);
+    let stiffness=c>0?120:antMax>.08?92:74;
+    let damping=c>0?13.5:11.5;
+    let force=(springTarget-t.at)*stiffness-t.velocity*damping;
     t.velocity+=force*dt;t.at+=t.velocity*dt;
+    // Vertical strike + elastic follow-through spring
+    let sTarget=c>0?Math.min(1.15,c*1.25+.15):0;
+    let sForce=(sTarget-t.strikePos)*145-t.strikeVel*14;
+    t.strikeVel+=sForce*dt;t.strikePos+=t.strikeVel*dt;
+    if(t.strikePos<-.45){t.strikePos=-.45;t.strikeVel=0;}
+    if(t.strikePos>1.35){t.strikePos=1.35;t.strikeVel=0;}
+    let liftTarget=c>0?0:antMax*.85;
+    t.lift+=(liftTarget-t.lift)*Math.min(1,dt*14);
   }
   t.time=s;
-  return a?0:Math.min(1,c*1.8)
+  return a?(c>0?1:0):Math.min(1.25,Math.max(-.35,t.strikePos))
 }
-function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
+function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null,ant=null){
   let l=Hs.get(e);
   l||(l=[{outer:0,inner:1,home:1.48,time:-1/0},{outer:3,inner:2,home:.69,time:-1/0}],Hs.set(e,l));
   let c=e.padWidth/4,f=e.h-e.padTop-e.padHeight*.77,d=Math.min(c/134,f/112),u=Math.min(d,f/(r==="bare"?173:186));
   for(let p of l){
-    let S=va(p,n,s,a,o,p===l[0]?pressure?.[p.outer]??.65:pressure?.[p.outer]??.65),b=p.outer===0?1:-1,m=Math.abs(p.at-p.to)*.17,y=e.padTop+e.padHeight*(.92+m-S*.21-.075*(1.49-p.at)),x=(p.at-1.49)*.53;
-    t.save(),t.translate(e.w/2+b*c*(p.at-2),y),t.scale(b*d,u),t.rotate(x);
-    let k=0,T=0;
+    let activeLane=(s[p.inner]||n[p.inner]>n[p.outer])?p.inner:p.outer;
+    let S=va(p,n,s,a,o,pressure?.[activeLane]??.65,ant),b=p.outer===0?1:-1;
+    let k=0,T=0,grooveY=0,grooveX=0,grooveRot=0;
     if(i&&!o){
       k=b===1?Math.max(i.kick,i.bass):Math.max(i.clap,i.keys);
       let{high:P,pulse:L,pan:h,punch:g}=i.audio,v=.5+.5*b*h;
-      T=i.director.reflection*(.55+.45*v)+i.impact+.28*i.jump+.24*i.clap+.08*i.sway*b*i.heat,T+=.28*P*v+.16*L+.12*g,t.rotate(g*b*Math.sin(i.time*50)*.037)
+      T=i.director.reflection*(.55+.45*v)+i.impact+.28*i.jump+.24*i.clap+.08*i.sway*b*i.heat;
+      T+=.28*P*v+.16*L+.12*g;
+      // Expressive idle groove & beat bounce synced to track beat + kick/clap
+      let beatPhase=i.b*Math.PI+(b>0?0:.35);
+      let beatBob=Math.pow(Math.abs(Math.sin(beatPhase)),1.6);
+      let energy=.45+.55*i.heat;
+      grooveY=(beatBob*.085+k*.095+g*.05)*energy;
+      grooveX=Math.sin(i.b*Math.PI*.5+b*.8)*.045*energy;
+      grooveRot=(Math.sin(i.b*Math.PI+b*.5)*.055+k*b*.045+g*b*Math.sin(i.time*42)*.032)*energy;
     }
+    let m=Math.abs(p.at-p.to)*.19;
+    let liftOff=(p.lift||0)*.14;
+    let reach=Math.max(0,S)*.24-Math.min(0,S)*.14;
+    let y=e.padTop+e.padHeight*(.93+m-reach-liftOff+grooveY-.075*(1.49-p.at));
+    let x=(p.at-1.49)*.54+grooveRot-S*.065+liftOff*.18;
+    t.save(),t.translate(e.w/2+b*c*(p.at-2+grooveX),y),t.scale(b*d,u),t.rotate(x);
     let w=o?0:a/1e3+b*.4;
     if(i&&!o&&i.director.power>.2&&i.director.quality>=2){
-      // Soft contact shadow falls away from the panning truss, below the strike line.
       t.save();
-      t.translate(-b*i.director.pan*11,17+S*9);
+      t.translate(-b*i.director.pan*11,17+Math.max(0,S)*10);
       t.scale(1,1.7);
       const shade=t.createRadialGradient(0,0,9,0,0,63);
       shade.addColorStop(0,"#090204aa");shade.addColorStop(1,"#07000300");
@@ -458,16 +495,22 @@ function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
       t.fillStyle=shade;t.fillRect(-63,-63,126,126);
       t.restore();
     }
-    Ps(t,r,w,b,S,T,k),t.restore()
+    Ps(t,r,w,b,Math.max(0,Math.min(1,S)),T,k,p.lift||0,grooveY),t.restore()
   }
 }
-function Ps(t,e,n,s,a,o,i){
+function Ps(t,e,n,s,a,o,i,lift=0,groove=0){
   Es??=ya();
   let v={chromeclaws:"chain",violet:"pulse",circuit:"pulse",void:"chain",laser:"ink",crown:"rolexgold"}[e]??e;
   let{sleeve:r,hand:l,indexFinger:c,thumb:f,cuff:d}=Es,u=Math.min(15,Math.round(15*Math.max(0,o+.54*i))),p=Math.min(15,u+Math.round(6*i));
   ln(t,r,u),ln(t,l,u);
   let S=Math.min(1,Math.max(0,u/15+a*.26));
-  an(t,v,"hand",n,S),t.save(),t.translate(-55,48),t.rotate((a-1)*.115),t.translate(55,-48),ln(t,c,p),an(t,v,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.68+")",t.fill(c[3][1])),t.restore(),t.save(),t.translate(-50,105),t.rotate(a*.12+(s<0?.38:0)),t.translate(50,-105),ln(t,f,p),an(t,v,"thumb",n,S),t.restore(),ln(t,d,u);
+  an(t,v,"hand",n,S);
+  // Expressive index finger: lifts on anticipation, punches down on strike, bobs on beat
+  let idxRot=(a-1)*.16-lift*.14+groove*.28;
+  t.save(),t.translate(-55,48),t.rotate(idxRot),t.translate(55,-48),ln(t,c,p),an(t,v,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.72+")",t.fill(c[3][1])),t.restore();
+  // Thumb spreads dynamically with strike and beat groove
+  let thRot=a*.16+lift*.08-groove*.18+(s<0?.38:0);
+  t.save(),t.translate(-50,105),t.rotate(thRot),t.translate(50,-105),ln(t,f,p),an(t,v,"thumb",n,S),t.restore(),ln(t,d,u);
   let b=v==="rolexgold"&&s<0?"gilt":v;
   if(an(t,b,"wrist",n,S),o||i){
     let m=Math.min(1,o*.74+.35*i);

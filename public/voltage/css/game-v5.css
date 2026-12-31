@@ -774,25 +774,34 @@ input[role='switch']:checked:before {
 }
 #hands kbd {
   font:
-    normal 1.52em/1 Score,
+    normal 1.05em/1 BarlowB,
     sans-serif;
+  opacity: 0.36;
+  letter-spacing: 0.08em;
+  transition: opacity 0.09s ease;
+}
+#hands button.pressed kbd,
+#hands button.hold kbd {
+  opacity: 0.85;
 }
 #hands span {
   font:
-    normal min(2.98cqh, 1.9cqw)/1 Score,
+    normal min(2.1cqh, 1.45cqw)/1 Score,
     sans-serif;
   color: #ffefe8;
+  opacity: 0.78;
   transform: skewX(-5deg);
+}
+#hands span:empty {
+  display: none;
 }
 #hands[inert] button {
   pointer-events: none;
 }
 @media (pointer: coarse) {
-  #hands kbd {
-    display: none;
-  }
+  #hands kbd,
   #hands span {
-    font-size: min(4.5cqh, 3cqw);
+    display: none;
   }
 }
 
