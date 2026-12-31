@@ -12,6 +12,8 @@ for marker, name in [
     ("__FOG__", "fog.frag.glsl"),
     ("__BEAMVERT__", "beam.vert.glsl"),
     ("__BEAMFRAG__", "beam.frag.glsl"),
+    ("__LASERFRAG__", "laser.frag.glsl"),
+    ("__BEAMVERT_LASER__", "beam.vert.glsl"),
     ("__REFLECTFRAG__", "reflect.frag.glsl"),
 ]:
     assert source.count(marker) == 1, marker
