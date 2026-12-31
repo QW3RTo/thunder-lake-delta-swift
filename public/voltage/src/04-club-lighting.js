@@ -224,7 +224,142 @@ function hs(t,e,n,s,gpu=false,level=1){
   let r=a/2,l=(i?.294:.312)*o,c=i?R(.2226*o,.3*a,.49*a):R(.7111*o,.29*a,.52*a),f=c*(i?.321:.207),d=o*(i?.072:.138),u=o*(i?.44:.49);
   t.save(),Lo(t,a,o,r,l,f,d,n);
   let p=t.createLinearGradient(0,u-o*.02,0,rh);
-  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.02,a,rh-u+o*.02),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s)),t.restore()
+  p.addColorStop(0,"#08020400"),p.addColorStop(1,"#080204"),t.fillStyle=p,t.fillRect(0,u-o*.02,a,rh-u+o*.02),t.globalCompositeOperation="lighter",Co(t,a,o,c,i,n,s),To(t,r,l,f,d,n,s),gpu?panelLights(t,a,o,n,level):(Ko(t,a,o,r,f,u,n,s),Eo(t,a,o,r,f,u,n,s)),t.restore();
+  drawCrowdBackdrop(t,a,o,i,n,s,level)
+}
+// Crowd atmosphere overhaul: drifting smoke and coloured laser fans in the background
+// above and behind the crowd, plus many small flickering coloured lights far back in the crowd.
+function drawCrowdBackdrop(t,a,o,tall,show,low,level){
+  const d=show.director||{};
+  const time=show.time||0;
+  const reduce=!!(typeof H!=='undefined'&&H.reduce);
+  const flashes=typeof H!=='undefined'?(H.flashes??100)/100:1;
+  const mt=reduce?time*.35:time;
+  const rh=o*.62;
+  const horizon=o*(tall?.50:.47);
+  const top=o*(tall?.10:.06);
+  t.save();
+  t.beginPath();t.rect(0,0,a,rh);t.clip();
+
+  // 1. Smoke banks: soft drifting puffs layered behind the crowd line.
+  t.globalCompositeOperation="lighter";
+  const puffs=low?7:level>=2?14:10;
+  const haze=.55+.45*(d.fog??.4);
+  for(let i=0;i<puffs;i++){
+    const seed=i*12.9898;
+    const base=(i+.5)/puffs;
+    const drift=((base+mt*(.006+(i%3)*.0025))%1.2)-.1;
+    const px=drift*a;
+    const py=top+(horizon-top)*(.25+.6*(.5+.5*Math.sin(seed*1.7)))+Math.sin(mt*.23+seed)*o*.015;
+    const rx=a*(.10+.07*(.5+.5*Math.sin(seed*2.3)))*(tall?1.25:1);
+    const ry=o*(.06+.04*(.5+.5*Math.cos(seed*1.1)));
+    const tint=i%4===0?[255,70,90]:i%4===1?[150,90,190]:i%4===2?[90,120,200]:[230,120,80];
+    const alpha=(.24+.12*(.5+.5*Math.sin(mt*.7+seed)))*haze;
+    t.save();
+    t.translate(px,py);t.scale(1,ry/rx);
+    const g=t.createRadialGradient(0,0,0,0,0,rx);
+    g.addColorStop(0,'rgba('+tint[0]+','+tint[1]+','+tint[2]+','+alpha.toFixed(3)+')');
+    g.addColorStop(.55,'rgba('+tint[0]+','+tint[1]+','+tint[2]+','+(alpha*.45).toFixed(3)+')');
+    g.addColorStop(1,'rgba('+tint[0]+','+tint[1]+','+tint[2]+',0)');
+    t.fillStyle=g;
+    t.beginPath();t.arc(0,0,rx,0,Math.PI*2);t.fill();
+    t.restore();
+  }
+
+
+  // Layered smoke wisps drifting across the background above the crowd.
+  const wisps=low?3:5;
+  for(let i=0;i<wisps;i++){
+    const seed=i*5.17+2.3;
+    const y=top+(horizon-top)*(.18+i*.16)+Math.sin(mt*.31+seed)*o*.012;
+    const drift=((mt*(.012+(i%2)*.006)+i*.37)%1.4)-.2;
+    t.save();
+    t.globalAlpha=1;
+    for(let k=0;k<6;k++){
+      const px=((drift+k*.19)%1.4-.2)*a;
+      const py=y+Math.sin(k*1.7+seed+mt*.4)*o*.018;
+      const rx=a*(.13+.04*Math.sin(k+seed))*(tall?1.2:1);
+      const ry=o*(.028+.012*(k%3));
+      const tint=i%2? [170,150,190] : [210,120,120];
+      const alpha=(.10+.05*(.5+.5*Math.sin(mt*.5+k+seed)))*haze;
+      t.save();
+      t.translate(px,py);t.scale(1,ry/rx);
+      const g=t.createRadialGradient(0,0,0,0,0,rx);
+      g.addColorStop(0,'rgba('+tint[0]+','+tint[1]+','+tint[2]+','+alpha.toFixed(3)+')');
+      g.addColorStop(.6,'rgba('+tint[0]+','+tint[1]+','+tint[2]+','+(alpha*.4).toFixed(3)+')');
+      g.addColorStop(1,'rgba('+tint[0]+','+tint[1]+','+tint[2]+',0)');
+      t.fillStyle=g;t.beginPath();t.arc(0,0,rx,0,Math.PI*2);t.fill();
+      t.restore();
+    }
+    t.restore();
+  }
+
+  // 2. Background laser fans from fixtures high on both sides, sweeping slowly.
+  const laserCols=[[255,40,70],[40,255,140],[60,170,255],[255,60,220],[170,255,60],[255,170,40]];
+  const beamsPerSide=low?3:level>=2?6:4;
+  const presence=.55+.45*(d.laserPresence??1);
+  const energy=.55+.45*(d.power??.5)+.25*(d.laserFan??0);
+  for(let side=-1;side<=1;side+=2){
+    const sx=a*(.5+side*(tall?.30:.36));
+    const sy=o*(tall?.13:.10);
+    for(let j=0;j<beamsPerSide;j++){
+      const col=laserCols[(j+(side>0?3:0))%laserCols.length];
+      const spread=(j/(beamsPerSide-1)-.5);
+      const sweep=Math.sin(mt*(.45+j*.07)+j*1.3+side)*(.10+.04*j);
+      const ang=Math.PI/2 - side*(.55+spread*.95+sweep);
+      const len=Math.max(a,o)*1.1;
+      const ex=sx+Math.cos(ang)*len, ey=sy+Math.sin(ang)*len;
+      const pulse=.7+.3*Math.sin(mt*2.1+j*2.2+side);
+      const alpha=R(presence*energy*pulse*(flashes<=.01?.45:.85));
+      const grad=t.createLinearGradient(sx,sy,ex,ey);
+      grad.addColorStop(0,'rgba('+col[0]+','+col[1]+','+col[2]+','+alpha.toFixed(3)+')');
+      grad.addColorStop(.6,'rgba('+col[0]+','+col[1]+','+col[2]+','+(alpha*.55).toFixed(3)+')');
+      grad.addColorStop(1,'rgba('+col[0]+','+col[1]+','+col[2]+',0)');
+      t.strokeStyle=grad;
+      t.lineWidth=Math.max(2.5,a*.006);
+      t.globalAlpha=.35;
+      t.beginPath();t.moveTo(sx,sy);t.lineTo(ex,ey);t.stroke();
+      t.globalAlpha=1;
+      t.lineWidth=Math.max(1,a*.0016);
+      t.beginPath();t.moveTo(sx,sy);t.lineTo(ex,ey);t.stroke();
+    }
+    const eg=t.createRadialGradient(sx,sy,0,sx,sy,a*.03);
+    eg.addColorStop(0,'rgba(255,230,230,'+(presence*.7).toFixed(3)+')');
+    eg.addColorStop(1,'rgba(255,80,80,0)');
+    t.fillStyle=eg;t.fillRect(sx-a*.03,sy-a*.03,a*.06,a*.06);
+  }
+
+  // 3. Distant flickering lights far back in the crowd.
+  const palette=[[255,46,140],[38,216,255],[140,255,64],[255,184,46],[140,90,255],[50,115,255],[255,80,60],[80,255,210]];
+  const cols=low?24:level>=2?52:38;
+  const rows=low?2:3;
+  const crowdTop=o*(tall?.36:.315);
+  const crowdBand=o*(tall?.07:.075);
+  for(let r=0;r<rows;r++){
+    for(let i=0;i<cols;i++){
+      const seed=i*7.31+r*3.17;
+      const fx=((i+.5)/cols+(r%2)*.5/cols)+Math.sin(seed)*.006;
+      if(fx<0||fx>1)continue;
+      const lx=fx*a;
+      const ly=crowdTop+crowdBand*(r/(rows-1||1))+Math.sin(seed*2.1)*o*.006;
+      const ph=mt*(2.2+(i%5)*.7)+seed*1.9;
+      let fl=.5+.5*Math.sin(ph)*Math.sin(ph*.37+seed);
+      fl=fl*fl;
+      if(flashes<=.01)fl=.45; else fl=.15+.85*fl*(.4+.6*flashes);
+      const col=palette[(i*3+r*5)%palette.length];
+      const depth=1-r*.22;
+      const rad=Math.max(2.2,a*(tall?.012:.0065))*(1-r*.15);
+      const glow=t.createRadialGradient(lx,ly,0,lx,ly,rad*3.2);
+      glow.addColorStop(0,'rgba('+col[0]+','+col[1]+','+col[2]+','+(fl*.42*depth).toFixed(3)+')');
+      glow.addColorStop(.4,'rgba('+col[0]+','+col[1]+','+col[2]+','+(fl*.14*depth).toFixed(3)+')');
+      glow.addColorStop(1,'rgba('+col[0]+','+col[1]+','+col[2]+',0)');
+      t.fillStyle=glow;
+      t.fillRect(lx-rad*3.2,ly-rad*3.2,rad*6.4,rad*6.4);
+      t.fillStyle='rgba('+Math.min(255,col[0]+90)+','+Math.min(255,col[1]+90)+','+Math.min(255,col[2]+90)+','+(fl*.85*depth).toFixed(3)+')';
+      t.beginPath();t.arc(lx,ly,rad*.42,0,Math.PI*2);t.fill();
+    }
+  }
+  t.restore();
 }
 var{PI:ee,sin:It,cos:Ie,min:De,max:Oe}=Math;
 function Tn(t,e,n,s,a){
