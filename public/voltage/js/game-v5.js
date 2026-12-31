@@ -1054,7 +1054,46 @@ function gs(){
 var Ae={credits:100,gems:2},v0=10,Go={lowline:[0,0],ivory:[60,60],afterhours:[150,90],bongo:[260,110],sidewinder:[390,140],shutter:[550,170],blackice:[740,200],redline:[950,240],nightbus:[1190,280],overdrive:[1500,350]},Zn=Mt.map(({id:t,title:e,genre:n,bpm:s},a)=>{
   let[o,i]=Go[t];
   return{id:t,name:e,kind:"track",fame:o,credits:i,index:a,info:n+" \xB7 "+s+" BPM",color:"#ff392d"}
-}),we=[...Zn].sort((t,e)=>t.fame-e.fame),jo=[["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],["chrome","Polar Chrome","#5af5ff",100,110,"Brushed silver and ice-blue LEDs"],["venom","Acid Venom","#bcff26",330,180,"Hazard stripes and acid green trim"],["plasma","Plasma","#fc5bff",700,260,"Ultraviolet lights and holographic metal"],["lux","Gold Standard","#ffd25c",1250,400,"Polished gold and engraved detailing"]].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck"})),_o=[["bare","Original","#ff3427",0,0,"Bare hands and striped sleeves"],["chain","Chain Link","#c8e7ff",60,55,"Silver bracelets and rings"],["ink","Flash Ink","#ff5746",200,100,"Lightning ink and studded bands"],["pulse","Pulse","#27efff",490,170,"Light-up cuffs and electric blue accents"],["rolexgold","Midnight Gold","#ffd15e",1050,320,"Gold watch, bracelet and rings"]].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand"})),k0=[["red","Voltage Red","#ff221c",0,0],["cyan","Ice Cyan","#18e7ff",80,70],["purple","Ultraviolet","#b369ff",280,120],["gold","Liquid Gold","#ffbf38",640,200]].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects"})),Ut={deck:jo,hand:_o,light:k0,track:we},Rn=Object.values(Ut).flat(),wn={deck:"deck",hand:"hand",light:"equipped"};
+}),we=[...Zn].sort((t,e)=>t.fame-e.fame),
+jo=[
+["classic","Warehouse","#ff291e",0,0,"Smoked steel and red LED rings"],
+["chrome","Polar Chrome","#5af5ff",100,110,"Brushed silver and ice-blue LEDs"],
+["venom","Acid Venom","#bcff26",330,180,"Hazard stripes and acid green trim"],
+["plasma","Plasma","#fc5bff",700,260,"Ultraviolet lights and holographic metal"],
+["lux","Gold Standard","#ffd25c",1250,400,"Polished gold and engraved detailing"],
+["nightshift","Night Shift","#7f8cff",1750,620,"Midnight blue panels and indigo LEDs"],
+["infrared","Infrared","#ff4a71",2400,780,"Crimson glass and deep red scanner lights"],
+["toxic","Toxic Lab","#48ffc0",3200,980,"Mint coolant glow and lab-grade plating"],
+["hologram","Hologram","#d8b6ff",4200,1250,"Prismatic glass and shifting holographic trim"],
+["titanium","Titanium Pro","#b9c8d6",5600,1550,"Aerospace alloy with precision white LEDs"],
+["hellfire","Hellfire","#ff7200",7200,1900,"Forged steel with molten orange reactor core"]
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"deck"})),
+_o=[
+["bare","Original","#ff3427",0,0,"Bare hands and striped sleeves"],
+["chain","Chain Link","#c8e7ff",60,55,"Silver bracelets and rings"],
+["ink","Flash Ink","#ff5746",200,100,"Lightning ink and studded bands"],
+["pulse","Pulse","#27efff",490,170,"Light-up cuffs and electric blue accents"],
+["rolexgold","Midnight Gold","#ffd15e",1050,320,"Gold watch, bracelet and rings"],
+["chromeclaws","Chrome Claws","#f4fbff",1550,420,"Mirror-finish knuckle guards"],
+["violet","Violet Cuffs","#ba74ff",2200,560,"Soft neon cuffs with violet pulse lights"],
+["circuit","Circuit Hands","#45ffca",3000,700,"Glowing circuit traces across the sleeves"],
+["void","Void Gloves","#7b86a8",3900,860,"Black tactical gloves with white signal marks"],
+["laser","Laser Gauntlets","#ff3de0",5100,1100,"Rose-laser gauntlets and reinforced wrists"],
+["crown","Crowd Crown","#fff2a6",6800,1400,"Gold performance cuffs for elite DJs"]
+].map(([t,e,n,s,a,o])=>({id:t,name:e,color:n,fame:s,credits:a,info:o,kind:"hand"})),
+k0=[
+["red","Voltage Red","#ff221c",0,0],
+["cyan","Ice Cyan","#18e7ff",80,70],
+["purple","Ultraviolet","#b369ff",280,120],
+["gold","Liquid Gold","#ffbf38",640,200],
+["pink","Neon Rose","#ff5ab7",1180,320],
+["green","Laser Lime","#79ff65",1900,430],
+["amber","Amber Flare","#ff9d27",2700,560],
+["white","Starlight","#f5f7ff",3600,690],
+["blue","Signal Blue","#3f7cff",4700,830],
+["prism","Prism Rift","#d8a8ff",6100,1050]
+].map(([t,e,n,s,a])=>({id:t,name:e,color:n,fame:s,credits:a,kind:"light",info:"Glowing pad rims and hit effects"})),
+Ut={deck:jo,hand:_o,light:k0,track:we},Rn=Object.values(Ut).flat(),wn={deck:"deck",hand:"hand",light:"equipped"};
 function Zt(t,e){
   if(t.owns(e.id)){
     let n=wn[e.kind];
@@ -1184,7 +1223,19 @@ function ys(t,e){
   }
   ne("crateCount").textContent=s+"/"+Zn.length,ne("crateFame").textContent=se(t.fame),ne("crateCredits").textContent=se(t.credits)
 }
-var{PI:ye,sin:oe,cos:he}=Math,ze=ye*2,zo={classic:["#ff221c","#ff5337","#260408","#973327","#ffd6bd","#542018"],chrome:["#5af5ff","#00a2ff","#092433","#66869d","#fbffff","#9db9ca"],venom:["#bcff26","#e3ff40","#151911","#63735a","#f7ffe2","#293029"],lux:["#ffd25c","#ff9221","#3f1707","#b26b27","#ffefac","#d99942"],plasma:["#fc5bff","#603fff","#200e42","#5528a8","#ffc2ff","#582379"]},B0=Object.fromEntries(Object.entries(zo).map(([t,[e,n,s,a,o,i]])=>[t,{id:t,led:e,tint:n,dark:s,mid:a,light:o,face:i}]));
+var{PI:ye,sin:oe,cos:he}=Math,ze=ye*2,zo={
+classic:["#ff221c","#ff5337","#260408","#973327","#ffd6bd","#542018"],
+chrome:["#5af5ff","#00a2ff","#092433","#66869d","#fbffff","#9db9ca"],
+venom:["#bcff26","#e3ff40","#151911","#63735a","#f7ffe2","#293029"],
+lux:["#ffd25c","#ff9221","#3f1707","#b26b27","#ffefac","#d99942"],
+plasma:["#fc5bff","#603fff","#200e42","#5528a8","#ffc2ff","#582379"],
+nightshift:["#7f8cff","#4d63ff","#090d28","#313b78","#dde2ff","#8e96d1"],
+infrared:["#ff4a71","#ff1748","#270510","#71182e","#ffd0da","#d06a82"],
+toxic:["#48ffc0","#00d5a1","#082019","#286954","#d5fff1","#75bba5"],
+hologram:["#d8b6ff","#8e6cff","#150b26","#50327f","#f2e8ff","#b08bd2"],
+titanium:["#b9c8d6","#e8f3f8","#11151a","#59616a","#f7fbff","#94a2ad"],
+hellfire:["#ff7200","#ff2600","#260704","#7a2b10","#ffe1bd","#df7840"]
+},B0=Object.fromEntries(Object.entries(zo).map(([t,[e,n,s,a,o,i]])=>[t,{id:t,led:e,tint:n,dark:s,mid:a,light:o,face:i}]));
 
 function x0(t){
   return Object.hasOwn(B0,t)?B0[t]:B0.classic
@@ -1655,13 +1706,14 @@ function Rs(t,e,n,s,a,o,i=null,r="bare",pressure=null){
 }
 function Ps(t,e,n,s,a,o,i,grip=0){
   Es??=ya();
+  let v={chromeclaws:"chain",violet:"pulse",circuit:"pulse",void:"chain",laser:"ink",crown:"rolexgold"}[e]??e;
   let{sleeve:r,hand:l,indexFinger:c,thumb:f,cuff:d}=Es,u=Math.min(15,Math.round(15*Math.max(0,o+.54*i))),p=Math.min(15,u+Math.round(6*i));
   ln(t,r,u)
   studioFingers(t,n,a,o,grip)
   ln(t,l,u);
   let S=Math.min(1,Math.max(0,u/15+a*.26));
-  an(t,e,"hand",n,S),t.save(),t.translate(-55,48),t.rotate((a-1)*.115+grip*.13),t.translate(55,-48),ln(t,c,p),an(t,e,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.68+")",t.fill(c[3][1])),t.restore(),t.save(),t.translate(-50,105),t.rotate(-grip*.54+a*.12+(s<0?.38:0)),t.translate(50,-105),ln(t,f,p),an(t,e,"thumb",n,S),t.restore(),ln(t,d,u);
-  let b=e==="rolexgold"&&s<0?"gilt":e;
+  an(t,v,"hand",n,S),t.save(),t.translate(-55,48),t.rotate((a-1)*.115+grip*.13),t.translate(55,-48),ln(t,c,p),an(t,v,"index",n,S),a>.01&&(t.fillStyle="rgba(255,215,185,"+a*.68+")",t.fill(c[3][1])),t.restore(),t.save(),t.translate(-50,105),t.rotate(-grip*.54+a*.12+(s<0?.38:0)),t.translate(50,-105),ln(t,f,p),an(t,v,"thumb",n,S),t.restore(),ln(t,d,u);
+  let b=v==="rolexgold"&&s<0?"gilt":v;
   if(an(t,b,"wrist",n,S),o||i){
     let m=Math.min(1,o*.74+.35*i);
     t.globalCompositeOperation="lighter",t.globalAlpha=m*.78,t.strokeStyle="#ffb486",t.lineWidth=1.5,t.beginPath(),t.moveTo(-145,75),t.lineTo(-121,49),t.lineTo(-104,46),t.lineTo(-96,36),t.lineTo(-82,34),t.lineTo(-73,26),t.lineTo(-54,25),t.moveTo(-175,101),t.lineTo(-151,94),t.stroke(),t.globalAlpha=m*.36,t.fillStyle="#ff9473";
