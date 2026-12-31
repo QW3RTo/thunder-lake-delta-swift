@@ -191,6 +191,7 @@
          <button data-category="light"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>PAD LIGHTS</button>
          <button data-category="cosmetics"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2z"/><path d="M19 15l1 2.6L22.6 18.6 20 19.6 19 22.2l-1-2.6-2.6-1 2.6-1z"/></svg>STYLE FX</button>
          <button data-category="booth"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="7" cy="12.5" r="3"/><circle cx="17" cy="12.5" r="3"/><path d="M11 10h2M11 13h2M11 16h2"/></svg>DJ BOOTH</button>
+<button data-category="boosters"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>BOOSTERS</button>
        </nav>
        <div id="shelf">
          <div id="display">
@@ -238,6 +239,21 @@
           <div class="cosmSection">
             <div class="cosmHead"><b>HAND FX</b><span>AURA &amp; EFFECTS ON DJ HANDS</span></div>
             <div id="handFxGrid" class="cosmGrid"></div>
+          </div>
+        </div>
+        <div id="boostersShop" hidden>
+          <div id="boostersSummary">
+            <div><small>ACTIVE BOOSTS</small><b id="boostActiveNow">0 READY</b></div>
+            <div><small>UPGRADES</small><b id="boostPermNow">0 / 25</b></div>
+            <div><small>DAILY STREAK</small><b id="boostStreakNow">0 DAYS</b></div>
+          </div>
+          <div class="cosmSection">
+            <div class="cosmHead"><b>CONSUMABLE BOOSTERS</b><span>AUTO-ACTIVATE ON YOUR NEXT SET</span></div>
+            <div id="consumableGrid" class="boostGrid"></div>
+          </div>
+          <div class="cosmSection">
+            <div class="cosmHead"><b>PERMANENT MONEY UPGRADES</b><span>STACK FOREVER WITH BOOTH &amp; STYLE</span></div>
+            <div id="permBoostGrid" class="permBoostGrid"></div>
           </div>
         </div>
      </div>
@@ -415,6 +431,7 @@
   <div id="hitCall" hidden aria-hidden="true"><b></b><span>PERFECT</span></div>
   <div id="surface" aria-label="Play with four pads"></div>
   <div id="hud">
+   <div id="hudBoosters" aria-label="Active boosters" hidden></div>
    <div id="progress"><div id="done"></div><i></i></div>
    <div id="score">000 000</div>
    <button id="pause" class="circle" aria-label="Pause"><svg class="icon"><use href="#pausePic"/></svg></button>
@@ -622,7 +639,7 @@
     <div id="breakdown"></div>
    </div>
    <div class="receipt">
-    <div id="endtip"></div><div id="earned" hidden></div><div id="boothEarned" hidden></div><div id="styleEarned" hidden></div>
+    <div id="endtip"></div><div id="earned" hidden></div><div id="boothEarned" hidden></div><div id="styleEarned" hidden></div><div id="boosterEarned" hidden></div>
     <div id="trophyAward" class="trophyAward" hidden>
       <span>TRACK TROPHIES</span>
       <div class="trackTrophies" aria-label="Track trophies">

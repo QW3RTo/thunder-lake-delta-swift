@@ -47,6 +47,11 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="cosmetics"));
       return
     }
+    if(boostOpen){
+      renderBoosters();
+      for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category==="boosters"));
+      return
+    }
     let v=o.kind;
     l.dataset.kind=v,_("preview").dataset.kind=v;
     let K=Ut[v];
@@ -58,7 +63,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       sbChip.hidden=false;
     }
     _("stockCount").textContent=K.filter($=>t.owns($.id)).length+" / "+K.length+" OWNED";
-    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):$.dataset.category==="cosmetics"?[...tapFxList,...handFxList].some(C=>!t.ownsCosmetic(tapFxList.includes(C)?"tap":"hand",C.id)&&t.level>=(C.level||1)&&(C.gems>0?t.gems>=C.gems:t.credits>=C.credits)):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
+    for(let $ of f)$.setAttribute("aria-pressed",String($.dataset.category===v)),$.classList.toggle("available",($.dataset.category==="booth"?boothParts.some(C=>{let A=boothLevel(t.booth,C.id),Z=boothUpgradeCost(C.id,A);return Z!=null&&t.credits>=Z}):$.dataset.category==="cosmetics"?[...tapFxList,...handFxList].some(C=>!t.ownsCosmetic(tapFxList.includes(C)?"tap":"hand",C.id)&&t.level>=(C.level||1)&&(C.gems>0?t.gems>=C.gems:t.credits>=C.credits)):$.dataset.category==="boosters"?(consumableBoosters.some(C=>boosterCount(t.boosters,C.id)<C.max&&t.credits>=C.credits)||permBoosters.some(C=>{let lv=permLevel(t.permUpgrades,C.id),co=permUpgradeCost(C.id,lv);return co!=null&&t.credits>=co;})):(Ut[$.dataset.category]||[]).some(C=>Zt(t,C)==="ready")));
 
     // Filter pills per category
     let fBar=_("stockFilters");
@@ -146,22 +151,85 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     k(g[(g.indexOf(o)+h+g.length)%g.length],h),w()
   }
   _("prevProduct").onclick=()=>P(-1),_("nextProduct").onclick=()=>P(1),xe(_("preview"),P);
-  let boothOpen=false,cosmOpen=false,cosmPreviewCanvases=[];
+  let boothOpen=false,cosmOpen=false,boostOpen=false,cosmPreviewCanvases=[];
+  function syncShopPanels(){
+    _("shelf").hidden=boothOpen||cosmOpen||boostOpen;
+    _("boothShop").hidden=!boothOpen;
+    _("cosmeticsShop").hidden=!cosmOpen;
+    let bs=_("boostersShop");if(bs)bs.hidden=!boostOpen;
+  }
   function boothView(h){
     boothOpen=h;
-    if(h)cosmOpen=false;
-    _("shelf").hidden=h||cosmOpen;
-    _("boothShop").hidden=!h;
-    _("cosmeticsShop").hidden=!cosmOpen;
+    if(h){cosmOpen=false;boostOpen=false;}
+    syncShopPanels();
     if(h)renderBooth();
   }
   function cosmeticsView(h){
     cosmOpen=h;
-    if(h)boothOpen=false;
-    _("shelf").hidden=h||boothOpen;
-    _("boothShop").hidden=!boothOpen;
-    _("cosmeticsShop").hidden=!h;
+    if(h){boothOpen=false;boostOpen=false;}
+    syncShopPanels();
     if(h)renderCosmetics();
+  }
+  function boostersView(h){
+    boostOpen=h;
+    if(h){boothOpen=false;cosmOpen=false;}
+    syncShopPanels();
+    if(h)renderBoosters();
+  }
+  function renderBoosters(){
+    _("shopCredits").textContent=jt(t.credits);
+    _("shopFame").textContent=jt(t.fame);
+    let totalCharges=consumableBoosters.reduce((acc,x)=>acc+boosterCount(t.boosters,x.id),0);
+    let totalPerm=permBoosters.reduce((acc,x)=>acc+permLevel(t.permUpgrades,x.id),0);
+    let activeEl=_("boostActiveNow"),permEl=_("boostPermNow"),streakEl=_("boostStreakNow");
+    if(activeEl)activeEl.textContent=totalCharges+" READY";
+    if(permEl)permEl.textContent=totalPerm+" / "+(permBoosters.length*permMaxLevel);
+    if(streakEl)streakEl.textContent=(t.dailyStreak||0)+" DAY"+((t.dailyStreak||0)===1?"":"S");
+
+    let cGrid=_("consumableGrid");
+    if(cGrid){
+      cGrid.replaceChildren(...consumableBoosters.map(item=>{
+        let cnt=boosterCount(t.boosters,item.id),atMax=cnt>=item.max,canBuy=!atMax&&t.credits>=item.credits;
+        let card=document.createElement("article");
+        card.className="boostCard"+(cnt>0?" active":"");
+        card.dataset.booster=item.id;
+        card.style.setProperty("--tone",item.color);
+        let badge=cnt>0?"×"+cnt+" ACTIVE":(item.charges>1?item.charges+" SETS":"1 SET");
+        let btnLbl=atMax?"MAX STACK":canBuy?"BUY · "+jt(item.credits)+" CR":jt(item.credits-t.credits)+" MORE CR";
+        card.innerHTML='<div class="boostTop"><span class="boostShort">'+item.short+'</span><em class="boostBadge">'+badge+'</em></div><b>'+item.name+'</b><small>'+item.info+'</small><button type="button" class="boostBuy"'+(canBuy?"":" disabled")+'>'+btnLbl+'</button>';
+        card.querySelector(".boostBuy").onclick=()=>{
+          if(t.buyBooster(item.id)){
+            s();
+            renderBoosters();
+            cGrid.querySelector('[data-booster="'+item.id+'"] .boostBuy')?.focus({preventScroll:true});
+          }
+        };
+        return card;
+      }));
+    }
+
+    let pGrid=_("permBoostGrid");
+    if(pGrid){
+      pGrid.replaceChildren(...permBoosters.map(item=>{
+        let lvl=permLevel(t.permUpgrades,item.id),cost=permUpgradeCost(item.id,lvl);
+        let canBuy=cost!=null&&t.credits>=cost;
+        let card=document.createElement("article");
+        card.className="permBoostCard"+(lvl>0?" active":"");
+        card.dataset.perm=item.id;
+        card.style.setProperty("--tone",item.color);
+        let pips=Array.from({length:permMaxLevel},(_,idx)=>'<i class="'+(idx<lvl?"on":"")+'"></i>').join("");
+        let btnLbl=cost==null?"MAX LEVEL":canBuy?"UPGRADE · "+jt(cost)+" CR":jt(cost-t.credits)+" MORE CR";
+        card.innerHTML='<div class="permBoostText"><div class="permHead"><b>'+item.name+'</b><span class="permLvl">LVL '+lvl+' / '+permMaxLevel+'</span></div><span class="boothPips" aria-hidden="true">'+pips+'</span><span class="permBonus">'+item.perLevel+'</span><small>'+item.info+'</small></div><button type="button" class="boothBuy"'+(!canBuy?" disabled":"")+'>'+btnLbl+'</button>';
+        card.querySelector(".boothBuy").onclick=()=>{
+          if(t.upgradePermBooster(item.id)){
+            s();
+            renderBoosters();
+            pGrid.querySelector('[data-perm="'+item.id+'"] .boothBuy')?.focus({preventScroll:true});
+          }
+        };
+        return card;
+      }));
+    }
   }
   function drawCosmPreview(cv,kind,item,tm){
     let ctx=cv.getContext("2d"),W=cv.width,H0=cv.height;
@@ -313,7 +381,7 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
     h.replaceChildren(...B);
   }
   function L(h,g=h?.kind??o?.kind??"deck",v=1){
-    boothView(false);cosmeticsView(false);
+    boothView(false);cosmeticsView(false);boostersView(false);
     let K=Ut[g];
     o=h??d[g]??K.find(B=>Zt(t,B)==="ready")??K.find(B=>!t.owns(B.id))??K.find(B=>Zt(t,B)==="equipped")??K[0],T(v),l.scrollTop=0,w()
   }
@@ -330,7 +398,13 @@ function Us({profile:t,library:e,discs:n,sync:s,bought:a}){
       b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
       return
     }
-    boothView(false);cosmeticsView(false);
+    if(h.dataset.category==="boosters"){
+      boostersView(true);
+      for(let v of f)v.setAttribute("aria-pressed",String(v===h));
+      b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380);
+      return
+    }
+    boothView(false);cosmeticsView(false);boostersView(false);
     let g=f.findIndex(v=>v.dataset.category===o.kind);
     h.dataset.category!==o.kind&&(L(null,h.dataset.category,f.indexOf(h)>g?1:-1),b(h.querySelector(".icon"),[{transform:"scale(.64)"},{transform:"scale(1.24)",offset:.42},{transform:"none"}],380))
   };
@@ -392,7 +466,7 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
   },Q("menuPlay").onclick=()=>i(n()),Q("menuSettings").onclick=c,Q("openLibrary").onclick=()=>r(),Q("openStore").onclick=Q("rewardStore").onclick=()=>h("shop"),Q("openRanks").onclick=()=>h("board"),Q("dailyButton").onclick=Q("storeDaily").onclick=Q("creditButton").onclick=Q("gemButton").onclick=()=>h("daily");
   function K(M=!1){
     let V=t.canClaim;
-    Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),tt("dailyCredits","+"+Ae.credits),tt("dailyGems","+"+Ae.gems),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
+    Q("dailyPanel").dataset.claimed=String(!V),Q("dailyPanel").classList.toggle("justClaimed",M),(()=>{let dr=dailyBonusFor(t);tt("dailyCredits","+"+Rt(dr.credits));tt("dailyGems","+"+dr.gems);})(),Q("claim").hidden=!V,Q("tradeGems").hidden=!t.gems,tt("tradeGems","TRADE "+Rt(t.gems)+(t.gems===1?" GEM":" GEMS")+" FOR "+Rt(t.gems*v0)+" CREDITS"),Q("rewardStore").className=V?"link":"primary",tt("dailyStatus",V?"Collect your bonus once a day.":(M?"Rewards collected! ":"Already collected. ")+"Come back tomorrow."),tt("panelTag",V?"READY TO CLAIM":"CLAIMED TODAY")
   }
   Q("claim").onclick=()=>{
     let M=t.claim();
@@ -451,10 +525,10 @@ function Zs({profile:t,discs:e,playable:n,refreshLibrary:s,bought:a,show:o,start
     !document.hidden&&t.canClaim===Q("alertDot").hidden&&Z()
   },3e4),L(),{close:v,sync:L,frame(M,V){
     w==="shop"&&S.frame(M,V)
-  },finish(M,V,J0){
-    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake});
+  },activeBoosters(){return t.activeHudBoosters()},hasShield(){return boosterCount(t.boosters,"combo_shield")>0},finish(M,V,J0){
+    let J=t.finish({mode:M,score:V.score,precision:V.precision,best:V.best,difficulty:J0,perfectHits:V.counts?.[3]??0,fullCombo:!!V.oneTake,shieldsUsed:V.shieldsUsed||0});
     s();
-    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
+    (()=>{let boothLine=Q("boothEarned");if(boothLine){boothLine.hidden=!J.boothBonus;boothLine.textContent=J.boothBonus?"BOOTH BONUS +"+J.boothBonus+"%  →  +"+J.boothCredits+" CREDITS":""}let styleLine=Q("styleEarned");if(styleLine){styleLine.hidden=!J.styleBonus;styleLine.textContent=J.styleBonus?"STYLE BONUS +"+J.styleBonus+"%  →  +"+J.styleCredits+" CREDITS":""}let boostLine=Q("boosterEarned");if(boostLine){let hasB=(J.boosterCredits||0)>0||J.xpBoosted||J.shieldUsed;boostLine.hidden=!hasB;boostLine.textContent=hasB?"BOOSTER +"+Rt(J.boosterCredits||0)+" CR"+(J.boosterLines?.length?"  ·  "+J.boosterLines.join(" · "):"")+(J.xpBoosted?"  ·  2× XP":""):""}})(),Q("earned").hidden=!J.fame,tt("earned","+"+J.credits+" CREDITS  \xB7  +"+J.xp+" XP  \xB7  +"+J.fame+" FAME"+(J.gems?"  \xB7  +1 GEM":""));
     let N=J.newItems.find(X=>X.kind==="track")??J.newItems[0]??m();
     if(Q("nextUnlock").hidden=!N||!J.fame,N&&J.fame){
       let X=J.newItems.length-1;

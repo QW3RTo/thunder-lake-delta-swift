@@ -63,6 +63,9 @@
     const boothCredits = Math.round(award.boothCredits || 0);
     const styleBonus = Math.round(award.styleBonus || 0);
     const styleCredits = Math.round(award.styleCredits || 0);
+    const boosterCredits = Math.max(0, Number(award.boosterCredits) || 0);
+    const boosterLines = Array.isArray(award.boosterLines) ? award.boosterLines : [];
+    const xpBoosted = !!award.xpBoosted;
     const trackMult = Number(award.trackMult || 1);
     const diffMult = Number(award.diffMult || 1);
     const gemsFinal = Math.round(award.gems || 0);
@@ -111,11 +114,15 @@
             (styleBonus > 0
               ? '<span class="vx-style-line">STYLE BONUS +' + styleBonus + '% → +' + fmt(styleCredits) + ' CR</span>'
               : '') +
+            (boosterCredits > 0
+              ? '<span class="vx-booster-line">BOOSTER +' + fmt(boosterCredits) + ' CR' + (boosterLines.length ? ' · ' + boosterLines.slice(0, 2).join(' · ') : '') + '</span>'
+              : '') +
             (gemsFinal > 0 ? '<span class="vx-gem-badge">+' + gemsFinal + ' GEM</span>' : '') +
           '</div>' +
           '<div class="vx-card xp">' +
             '<span class="vx-card-label">XP GAINED</span>' +
             '<strong class="vx-card-val" data-vx="xp">+0 XP</strong>' +
+            (xpBoosted ? '<span class="vx-booster-line">2× XP OVERDRIVE</span>' : '') +
           '</div>' +
         '</div>' +
         '<div class="vx-pixel-box">' +
