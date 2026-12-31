@@ -1,4 +1,4 @@
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -71,6 +71,9 @@ function r0(){
 }
 function Dt(){
   I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  document.querySelectorAll("[data-difficulty]").forEach(t=>{
+    t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
+  })
 }
 function lo(){
   return H.music&&H.volume>0&&!H.muted&&!be&&!document.hidden&&O!=="game"&&O!=="calibration"&&!Ct&&!bt
@@ -145,7 +148,7 @@ async function d0(t="listen"){
   let e=zt;
   try{
     (H.muted||!H.volume)&&(H.muted=!1,H.volume=H.volume||94,Dt());
-    let n=t==="replay",s=n?t0.set:g0(Nt());
+    let n=t==="replay",s=n?t0.set:g0(Nt(),!1,H.difficulty);
     if(yt?.song?.id!==s.mode&&fe("Loading "+s.record.title+"\u2026",2e4),await c0(s),e!==zt||document.hidden)return;
     I("toast").hidden=!0,ge=t==="showcase",Ct=t==="listen",Ct&&(yt.song.levels??=Bn(yt.song.master),es(yt.song.master));
     let a=s.beat;
@@ -199,7 +202,7 @@ async function qt(t,e=!1,n=!1){
   bt=!0,I("stage").setAttribute("aria-busy","true"),Bt(),St();
   let s=zt;
   try{
-    let a=e?nt.set:g0(t,n);
+    let a=e?nt.set:g0(t,n,H.difficulty);
     if(yt?.song?.id!==a.mode&&fe("Loading "+a.record.title+"\u2026",2e4),await c0(a),s!==zt||document.hidden)return;
     Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),Fe=0);
     let o=nt.set.beat;
@@ -347,7 +350,7 @@ window.addEventListener("keydown",t=>{
         St();
         return
       }
-      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
+      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="tutorial"?kt("home"):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
     }
     (t.code==="Space"||t.code==="Enter")&&!(t.target instanceof HTMLButtonElement)&&!(t.target instanceof HTMLInputElement)&&(t.preventDefault(),O==="calibration"?So(t):O==="home"?qt(Nt()):O==="menu"?I("menuPlay").click():O==="game"?n0():O==="pauseView"?qt(Xt,!0):(O==="result"||O==="gameOver")&&qt(Xt))
   }
@@ -403,9 +406,29 @@ I("sound").onclick=async()=>{
     await c0(),q0(.32)
   }catch{}
 };
-I("go").onclick=()=>qt(Nt());
-I("failPractice").onclick=I("trainAgain").onclick=()=>qt(Nt(),!1,!0);
-I("practice").onclick=()=>qt(Nt(),!1,!0);
+var tutorialPending={practice:!1};
+function startSet(practice=!1){
+  tutorialPending={practice};
+  if(!H.tutorialSeen){kt("tutorial");return}
+  qt(Nt(),!1,practice)
+}
+I("go").onclick=()=>startSet(!1);
+I("failPractice").onclick=I("trainAgain").onclick=()=>startSet(!0);
+I("practice").onclick=()=>startSet(!0);
+I("menuPlay").onclick=()=>uo(Nt());
+I("tutorialStart").onclick=()=>{
+  H.tutorialSeen=!0;s0();
+  qt(Nt(),!1,tutorialPending.practice)
+};
+I("tutorialSkip").onclick=()=>{
+  H.tutorialSeen=!0;s0();kt("home")
+};
+document.querySelectorAll("[data-difficulty]").forEach(t=>{
+  t.onclick=()=>{
+    if(!["Easy","Normal","Hard"].includes(t.dataset.difficulty))return;
+    H.difficulty=t.dataset.difficulty;s0();Dt();
+  }
+});
 I("pause").onclick=n0;
 I("resume").onclick=()=>qt(Xt,!0);
 I("retry").onclick=()=>qt(Xt,!1,nt.set.practice);

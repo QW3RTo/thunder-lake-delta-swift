@@ -16,17 +16,17 @@ function ss(t){
   }),{mode:e,record:t,beat:i,bpm:s,practice:!1,drop:a,notes:r,parts:n,duration:o}
 }
 var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
-function g0(t=Mt[0].id,e=!1){
+function g0(t=Mt[0].id,e=!1,difficulty="Normal"){
   let n=Mt.find(s=>s.id===t);
   if(!n)throw Error("Unknown SUBSHIFT track");
-  return{...ss(n),practice:e}
+  return{...ss(n),practice:e,difficulty:difficulty}
 }
 function as(t,e){
   return e<t.record.intro?"INTRO":e>=t.drop-4&&e<t.drop?"BUILD":t.record.breaks.some(([n,s])=>e>=n&&e<s)?"BREAK":e>=t.drop&&e<t.drop+8?"DROP":"GROOVE"
 }
-var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.090001?2:Math.abs(t)<=.140001?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,Le=.14,qe=class{
+var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t)<=e*.65?2:Math.abs(t)<=e?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.callback=n,this.events=[],this.restart(0)
+    this.set=e,this.callback=n,this.window={Easy:.18,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
@@ -67,13 +67,13 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
     return!this.set.practice&&this.possibleScore*100<wt*this.targetScore
   }
   hit(e,n,s){
-    if(!Number.isInteger(e)||e<0||e>=z||(this.update(n),this.active[e]||n<-Le||n>te(this.set.notes.at(-1))+Le))return;
+    if(!Number.isInteger(e)||e<0||e>=z||(this.update(n),this.active[e]||n<-this.window||n>te(this.set.notes.at(-1))+this.window))return;
     let a=-1;
     for(let l=this.cursor;l<this.set.notes.length;l++){
       let c=this.set.notes[l];
-      if(c.b*this.set.beat-n>Le+1e-6)break;
+      if(c.b*this.set.beat-n>this.window+1e-6)break;
       let f=Math.abs(c.b*this.set.beat-n);
-      if(c.side===e&&!this.grade.has(c.id)&&f<=Le+1e-6){
+      if(c.side===e&&!this.grade.has(c.id)&&f<=this.window+1e-6){
         a=l;
         break
       }
@@ -83,7 +83,7 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
       this.lastPress[e]=n,this.commit({note:null,b:Math.max(0,n/this.set.beat),side:e,n:0,time:n,extra:!0});
       return
     }
-    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i),side:e,b:o.b,delta:i};
+    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i,this.window),side:e,b:o.b,delta:i};
     this.lastPress[e]=n,o.len&&(this.active[e]=r),this.callback("strike",r),o.len||this.commit(r)
   }
   release(e,n,s=!1){
@@ -91,13 +91,13 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
     if(a<0)return;
     let o=this.active[a];
     this.active[a]=null;
-    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i));
+    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i,this.window));
     this.commit({...o,time:n,n:r,delta:Math.abs(i)>Math.abs(o.delta)?i:o.delta,tail:!0})
   }
   update(e){
-    for(let s of this.active)s&&e>te(s.note)+Le+1e-6&&this.release(s.ptr,e,!0);
+    for(let s of this.active)s&&e>te(s.note)+this.window+1e-6&&this.release(s.ptr,e,!0);
     let{notes:n}=this.set;
-    for(;this.cursor<n.length&&e>n[this.cursor].b*this.set.beat+Le+1e-6;){
+    for(;this.cursor<n.length&&e>n[this.cursor].b*this.set.beat+this.window+1e-6;){
       let s=n[this.cursor++];
       this.grade.has(s.id)||this.active[s.side]?.note.id===s.id||this.commit({note:s,b:s.b,n:0,side:s.side,time:e,miss:!0})
     }

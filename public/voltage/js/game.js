@@ -170,17 +170,17 @@ function ss(t){
   }),{mode:e,record:t,beat:i,bpm:s,practice:!1,drop:a,notes:r,parts:n,duration:o}
 }
 var z=4,Ce=60/124,R=(t,e=0,n=1)=>Math.min(n,Math.max(t,e));
-function g0(t=Mt[0].id,e=!1){
+function g0(t=Mt[0].id,e=!1,difficulty="Normal"){
   let n=Mt.find(s=>s.id===t);
   if(!n)throw Error("Unknown SUBSHIFT track");
-  return{...ss(n),practice:e}
+  return{...ss(n),practice:e,difficulty:difficulty}
 }
 function as(t,e){
   return e<t.record.intro?"INTRO":e>=t.drop-4&&e<t.drop?"BUILD":t.record.breaks.some(([n,s])=>e>=n&&e<s)?"BREAK":e>=t.drop&&e<t.drop+8?"DROP":"GROOVE"
 }
-var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.090001?2:Math.abs(t)<=.140001?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,Le=.14,qe=class{
+var te=t=>(t.b+t.len)*(t.beat??Ce),os=(t,e=.14)=>Math.abs(t)<=e*.36?3:Math.abs(t)<=e*.65?2:Math.abs(t)<=e?1:0,In=["MISS","GOOD","GREAT","PERFECT"],$n=[0,400,750,1e3],wt=60,qe=class{
   constructor(e,n=()=>{}){
-    this.set=e,this.callback=n,this.events=[],this.restart(0)
+    this.set=e,this.callback=n,this.window={Easy:.18,Normal:.14,Hard:.10}[e.difficulty]??.14,this.events=[],this.restart(0)
   }
   restart(e){
     let n=this.events.filter(s=>s.b<e-1e-5);
@@ -221,13 +221,13 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
     return!this.set.practice&&this.possibleScore*100<wt*this.targetScore
   }
   hit(e,n,s){
-    if(!Number.isInteger(e)||e<0||e>=z||(this.update(n),this.active[e]||n<-Le||n>te(this.set.notes.at(-1))+Le))return;
+    if(!Number.isInteger(e)||e<0||e>=z||(this.update(n),this.active[e]||n<-this.window||n>te(this.set.notes.at(-1))+this.window))return;
     let a=-1;
     for(let l=this.cursor;l<this.set.notes.length;l++){
       let c=this.set.notes[l];
-      if(c.b*this.set.beat-n>Le+1e-6)break;
+      if(c.b*this.set.beat-n>this.window+1e-6)break;
       let f=Math.abs(c.b*this.set.beat-n);
-      if(c.side===e&&!this.grade.has(c.id)&&f<=Le+1e-6){
+      if(c.side===e&&!this.grade.has(c.id)&&f<=this.window+1e-6){
         a=l;
         break
       }
@@ -237,7 +237,7 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
       this.lastPress[e]=n,this.commit({note:null,b:Math.max(0,n/this.set.beat),side:e,n:0,time:n,extra:!0});
       return
     }
-    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i),side:e,b:o.b,delta:i};
+    let o=this.set.notes[a],i=n-o.b*this.set.beat,r={note:o,time:n,press:n,ptr:s,n:os(i,this.window),side:e,b:o.b,delta:i};
     this.lastPress[e]=n,o.len&&(this.active[e]=r),this.callback("strike",r),o.len||this.commit(r)
   }
   release(e,n,s=!1){
@@ -245,13 +245,13 @@ var te=t=>(t.b+t.len)*(t.beat??Ce),os=t=>Math.abs(t)<=.050001?3:Math.abs(t)<=.09
     if(a<0)return;
     let o=this.active[a];
     this.active[a]=null;
-    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i));
+    let i=n-te(o.note),r=s?0:Math.min(o.n,os(i,this.window));
     this.commit({...o,time:n,n:r,delta:Math.abs(i)>Math.abs(o.delta)?i:o.delta,tail:!0})
   }
   update(e){
-    for(let s of this.active)s&&e>te(s.note)+Le+1e-6&&this.release(s.ptr,e,!0);
+    for(let s of this.active)s&&e>te(s.note)+this.window+1e-6&&this.release(s.ptr,e,!0);
     let{notes:n}=this.set;
-    for(;this.cursor<n.length&&e>n[this.cursor].b*this.set.beat+Le+1e-6;){
+    for(;this.cursor<n.length&&e>n[this.cursor].b*this.set.beat+this.window+1e-6;){
       let s=n[this.cursor++];
       this.grade.has(s.id)||this.active[s.side]?.note.id===s.id||this.commit({note:s,b:s.b,n:0,side:s.side,time:e,miss:!0})
     }
@@ -2530,7 +2530,7 @@ var On=class{
   }
 };
 
-var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
+var I=t=>document.getElementById(t),so="voltage.four.v6",H={volume:94,muted:!1,music:!0,offset:0,reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,lite:!1,graphics:-1,flashes:70,difficulty:"Normal",tutorialSeen:!1,track:Mt[0].id,playable:Mt[0].id,...Object.fromEntries(Mt.map(t=>[t.id,0]))};
 try{
   let t=JSON.parse(localStorage.getItem(so))||JSON.parse(localStorage.getItem("voltage.basement.v4"))||{};
   for(let e of Object.keys(H))typeof t[e]==typeof H[e]&&(H[e]=t[e])
@@ -2603,6 +2603,9 @@ function r0(){
 }
 function Dt(){
   I("sound").querySelector("use").setAttribute("href",H.muted?"#silent":"#speaker"),I("sound").setAttribute("aria-label",H.muted?"Unmute":"Mute"),I("volume").value=H.muted?0:H.volume,I("volume").style.setProperty("--value",I("volume").value+"%"),F(I("volValue"),I("volume").value+"%"),I("offset").value=H.offset,I("offset").style.setProperty("--value",(H.offset+150)/5.5+"%"),F(I("offValue"),(H.offset>0?"+":"")+H.offset+" ms"),I("musicEnabled").checked=H.music,I("reduce").checked=H.reduce,I("lite").value=H.graphics,I("flashes").value=H.flashes,lt.level=H.graphics<0?lt.auto:H.graphics,I("stage").toggleAttribute("data-reduce",H.reduce),I("stage").toggleAttribute("data-lite",H.lite||Be),H.reduce&&e0.stopMotion(),lt.quality(H.lite||Be),Wt&&Wt.level.gain.setTargetAtTime(H.muted?0:H.volume/100,Y.currentTime,.012),Bt(),s0()
+  document.querySelectorAll("[data-difficulty]").forEach(t=>{
+    t.setAttribute("aria-pressed",String(t.dataset.difficulty===H.difficulty))
+  })
 }
 function lo(){
   return H.music&&H.volume>0&&!H.muted&&!be&&!document.hidden&&O!=="game"&&O!=="calibration"&&!Ct&&!bt
@@ -2677,7 +2680,7 @@ async function d0(t="listen"){
   let e=zt;
   try{
     (H.muted||!H.volume)&&(H.muted=!1,H.volume=H.volume||94,Dt());
-    let n=t==="replay",s=n?t0.set:g0(Nt());
+    let n=t==="replay",s=n?t0.set:g0(Nt(),!1,H.difficulty);
     if(yt?.song?.id!==s.mode&&fe("Loading "+s.record.title+"\u2026",2e4),await c0(s),e!==zt||document.hidden)return;
     I("toast").hidden=!0,ge=t==="showcase",Ct=t==="listen",Ct&&(yt.song.levels??=Bn(yt.song.master),es(yt.song.master));
     let a=s.beat;
@@ -2731,7 +2734,7 @@ async function qt(t,e=!1,n=!1){
   bt=!0,I("stage").setAttribute("aria-busy","true"),Bt(),St();
   let s=zt;
   try{
-    let a=e?nt.set:g0(t,n);
+    let a=e?nt.set:g0(t,n,H.difficulty);
     if(yt?.song?.id!==a.mode&&fe("Loading "+a.record.title+"\u2026",2e4),await c0(a),s!==zt||document.hidden)return;
     Xt=t,e?nt.restart(Fe):(nt=new qe(a,Ya),Fe=0);
     let o=nt.set.beat;
@@ -2879,7 +2882,7 @@ window.addEventListener("keydown",t=>{
         St();
         return
       }
-      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
+      O==="game"?n0():O==="pauseView"?qt(Xt,!0):O==="settings"?kt(a0):O==="tutorial"?kt("home"):O==="calibration"?u0():["result","gameOver","home","lounge"].includes(O)&&Y0()
     }
     (t.code==="Space"||t.code==="Enter")&&!(t.target instanceof HTMLButtonElement)&&!(t.target instanceof HTMLInputElement)&&(t.preventDefault(),O==="calibration"?So(t):O==="home"?qt(Nt()):O==="menu"?I("menuPlay").click():O==="game"?n0():O==="pauseView"?qt(Xt,!0):(O==="result"||O==="gameOver")&&qt(Xt))
   }
@@ -2935,9 +2938,29 @@ I("sound").onclick=async()=>{
     await c0(),q0(.32)
   }catch{}
 };
-I("go").onclick=()=>qt(Nt());
-I("failPractice").onclick=I("trainAgain").onclick=()=>qt(Nt(),!1,!0);
-I("practice").onclick=()=>qt(Nt(),!1,!0);
+var tutorialPending={practice:!1};
+function startSet(practice=!1){
+  tutorialPending={practice};
+  if(!H.tutorialSeen){kt("tutorial");return}
+  qt(Nt(),!1,practice)
+}
+I("go").onclick=()=>startSet(!1);
+I("failPractice").onclick=I("trainAgain").onclick=()=>startSet(!0);
+I("practice").onclick=()=>startSet(!0);
+I("menuPlay").onclick=()=>uo(Nt());
+I("tutorialStart").onclick=()=>{
+  H.tutorialSeen=!0;s0();
+  qt(Nt(),!1,tutorialPending.practice)
+};
+I("tutorialSkip").onclick=()=>{
+  H.tutorialSeen=!0;s0();kt("home")
+};
+document.querySelectorAll("[data-difficulty]").forEach(t=>{
+  t.onclick=()=>{
+    if(!["Easy","Normal","Hard"].includes(t.dataset.difficulty))return;
+    H.difficulty=t.dataset.difficulty;s0();Dt();
+  }
+});
 I("pause").onclick=n0;
 I("resume").onclick=()=>qt(Xt,!0);
 I("retry").onclick=()=>qt(Xt,!1,nt.set.practice);
