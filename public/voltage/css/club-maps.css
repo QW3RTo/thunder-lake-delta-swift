@@ -1,0 +1,407 @@
+#clubPicker {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  background: #08090bdc;
+  color: #f3f5f7;
+  font-family: Barlow, "Arial Narrow", sans-serif;
+}
+
+#clubPicker[hidden] {
+  display: none;
+}
+
+.clubPanel {
+  width: min(1120px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(20px, 4vw, 42px);
+  border: 1px solid #ffffff20;
+  background: #0c0e12;
+  box-shadow: 0 24px 80px #000b;
+}
+
+.clubHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.clubEyebrow,
+.clubDistrict,
+.clubLayout,
+.clubCost {
+  font-family: Barlow, "Arial Narrow", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.clubEyebrow,
+.clubHeader p,
+.clubDescription {
+  color: #a7adb7;
+}
+
+.clubHeader h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(30px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: .025em;
+  line-height: .96;
+}
+
+.clubHeader p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.clubClose {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  background: #15181e;
+  color: #f3f5f7;
+  font-size: 28px;
+}
+
+.clubBalances {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0 14px;
+}
+
+.clubBalances span {
+  padding: 8px 12px;
+  border: 1px solid #ffffff1c;
+  background: #12151a;
+  color: #a7adb7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.clubBalances b {
+  margin-right: 5px;
+  color: #f3f5f7;
+  font-variant-numeric: tabular-nums;
+}
+
+.clubGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px;
+}
+
+.clubCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  background: #12151a;
+  color: #f3f5f7;
+  text-align: left;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.clubCard:hover {
+  transform: translateY(-2px);
+}
+
+.clubCard[aria-pressed="true"] {
+  border-color: var(--club-accent);
+  box-shadow: inset 0 0 0 1px var(--club-accent);
+}
+
+.clubCard[data-club="warehouse"] { --club-accent: #fa392f; }
+.clubCard[data-club="skyline"] { --club-accent: #63d8ff; }
+.clubCard[data-club="tidal"] { --club-accent: #87e4c4; }
+
+.clubArt {
+  position: relative;
+  display: block;
+  height: clamp(116px, 18vw, 190px);
+  overflow: hidden;
+  background-color: #12151a;
+}
+
+.clubArt::before,
+.clubArt::after {
+  position: absolute;
+  content: "";
+}
+
+.clubCard[data-club="warehouse"] .clubArt {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12%, #f3453442 12.4% 12.8%, transparent 13.2% 25%),
+    linear-gradient(180deg, #4b1b1b 0%, #171317 80%);
+}
+
+.clubCard[data-club="warehouse"] .clubArt::before {
+  inset: 24% 14% 0;
+  border: 1px solid #f47e6975;
+  border-bottom: 0;
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+
+.clubCard[data-club="skyline"] .clubArt {
+  background:
+    linear-gradient(180deg, #142d3e 0%, #13212d 64%, #1a232b 100%);
+}
+
+.clubCard[data-club="skyline"] .clubArt::before {
+  inset: 8% 0 0;
+  background:
+    linear-gradient(90deg, transparent 16%, #70d9ff57 16.4% 16.8%, transparent 17.2% 39%, #70d9ff47 39.4% 39.8%, transparent 40.2% 67%, #70d9ff57 67.4% 67.8%, transparent 68.2%),
+    linear-gradient(0deg, #70d9ff30 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, #70d9ff30 1px, transparent 1px) 0 0 / 42px 100%;
+  clip-path: polygon(0 55%, 11% 55%, 11% 28%, 25% 28%, 25% 47%, 38% 47%, 38% 12%, 54% 12%, 54% 49%, 66% 49%, 66% 22%, 79% 22%, 79% 41%, 91% 41%, 91% 31%, 100% 31%, 100% 100%, 0 100%);
+}
+
+.clubCard[data-club="skyline"] .clubArt::after {
+  inset: 73% 0 0;
+  background: linear-gradient(180deg, #69d6ff15, #0b1118);
+  border-top: 1px solid #63d8ff8a;
+  transform: skewY(-4deg);
+}
+
+.clubCard[data-club="tidal"] .clubArt {
+  background:
+    radial-gradient(ellipse at 50% 52%, #183b3c 0 25%, #0c2026 26% 50%, #11181e 73%);
+}
+
+.clubCard[data-club="tidal"] .clubArt::before {
+  inset: 8% 16%;
+  border: 1px solid #87e4c46e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 13px #87e4c418, 0 0 0 28px #87e4c412, inset 0 0 0 15px #87e4c414;
+  transform: scaleX(1.45);
+}
+
+.clubCard[data-club="tidal"] .clubArt::after {
+  inset: 69% 0 0;
+  border-top: 1px solid #87e4c47a;
+  background: repeating-linear-gradient(90deg, transparent 0 12%, #87e4c41b 12.3% 12.7%, transparent 13% 24%);
+  clip-path: polygon(0 36%, 50% 0, 100% 36%, 100% 100%, 0 100%);
+}
+
+.clubDistrict,
+.clubCard strong,
+.clubDescription,
+.clubLayout,
+.clubCost {
+  margin-right: 16px;
+  margin-left: 16px;
+}
+
+.clubDistrict {
+  margin-top: 15px;
+  color: var(--club-accent);
+  font-size: 10px;
+}
+
+.clubCard strong {
+  margin-top: 8px;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.clubDescription {
+  min-height: 42px;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.clubLayout {
+  margin-top: 12px;
+  color: #d3d8df;
+  font-size: 10px;
+}
+
+.clubCost {
+  min-height: 32px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff18;
+  color: #b6bdc7;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.clubFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.clubFooter p {
+  margin: 0;
+  color: #a7adb7;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.clubAction {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  background: #f3f5f7;
+  color: #101216;
+  font-weight: 800;
+  letter-spacing: .07em;
+}
+
+.clubAction:disabled {
+  border: 1px solid #ffffff20;
+  background: #1a1d23;
+  color: #828a96;
+  cursor: not-allowed;
+}
+
+#stage[data-club="skyline"] #venue,
+#stage[data-club="skyline"] #field,
+#stage[data-club="skyline"] #hands {
+  filter: hue-rotate(145deg) saturate(.86);
+}
+
+#stage[data-club="skyline"] #booth {
+  clip-path: polygon(
+    0 38%, 18% 38%, 18% 31%, 31% 31%, 31% 40%,
+    42% 40%, 42% 48%, 50% 50%, 58% 47%, 69% 40%,
+    82% 40%, 82% 31%, 94% 31%, 94% 38%, 100% 38%,
+    100% 100%, 0 100%
+  );
+}
+
+#stage[data-club="skyline"] #room::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 48%;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #64d8ff12, transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 12.2%, #6bdcff19 12.4% 12.7%, transparent 13% 25%);
+  clip-path: polygon(0 70%, 8% 70%, 8% 36%, 20% 36%, 20% 60%, 34% 60%, 34% 18%, 49% 18%, 49% 63%, 63% 63%, 63% 31%, 76% 31%, 76% 58%, 90% 58%, 90% 40%, 100% 40%, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 50px #63d8ff3b;
+}
+
+#stage[data-club="tidal"] #venue,
+#stage[data-club="tidal"] #field,
+#stage[data-club="tidal"] #hands {
+  filter: hue-rotate(92deg) saturate(.82);
+}
+
+#stage[data-club="tidal"] #booth {
+  clip-path: polygon(
+    0 35%, 14% 40%, 27% 48%, 40% 53%, 50% 55%,
+    60% 53%, 73% 48%, 86% 40%, 100% 35%,
+    100% 100%, 0 100%
+  );
+}
+
+#stage[data-club="tidal"] #room::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0 4% 45%;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 72%, transparent 0 28%, #9af4d51f 28.5% 29%, transparent 29.5% 41%, #9af4d51a 41.5% 42%, transparent 42.5%),
+    linear-gradient(180deg, #a4f3d714, transparent 70%);
+  border: 1px solid #9af4d53d;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+}
+
+@media (max-width: 700px) {
+  #clubPicker {
+    place-items: start center;
+    padding:
+      max(14px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .clubPanel {
+    padding: 18px;
+  }
+
+  .clubHeader h2 {
+    font-size: 34px;
+  }
+
+  .clubGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .clubCard {
+    display: grid;
+    grid-template-columns: minmax(100px, 32%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    padding: 0 12px 12px 0;
+    column-gap: 12px;
+  }
+
+  .clubArt {
+    width: 100%;
+    height: 100%;
+    min-height: 164px;
+    grid-row: 1 / span 5;
+  }
+
+  .clubDistrict,
+  .clubCard strong,
+  .clubDescription,
+  .clubLayout,
+  .clubCost {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .clubDistrict { margin-top: 12px; }
+  .clubDescription { min-height: 0; }
+  .clubCost { align-self: end; }
+
+  .clubFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .clubAction {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clubCard {
+    transition: none;
+  }
+}

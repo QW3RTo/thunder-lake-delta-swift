@@ -5,6 +5,12 @@
 The current release adds a beat-driven Lighting Director and GPU atmosphere to
 the imported project. The conversion notes below describe its starting point.
 
+- The Play menu opens a venue selector with three clubs: the free Warehouse,
+  Skyline Deck (1,800 fame and 12,000 credits), and Tidal Vault (6,500 fame and
+  48,000 credits). Unlocks and the selected club are saved in browser storage.
+- Skyline Deck uses a blue rooftop/terrace layout; Tidal Vault uses a green
+  underwater dome and ring-shaped hall. Club selection is applied to the
+  in-game venue and playfield.
 - Graphics defaults to Auto (High with sustained-load fallback to Medium/Low).
   Ultra is opt-in. The old Low graphics preference is preserved.
 - Light flashes scales transient lighting. Reduced motion disables the dynamic
@@ -28,8 +34,9 @@ the imported project. The conversion notes below describe its starting point.
 This is a lossless asset extraction and source reorganization of the user's original
 `Voltage-Underground.html` (26,023,157 bytes, SHA-256
 `0528b3334ef29e70cf2508cecc36516a130ac82b2857d9979403940c7aef9d58`).
-It is not a recreated game. The original source is still used. No new gameplay, songs,
-visual art or balancing changes were requested or intentionally introduced.
+It is not a recreated game. The original source is still used. Club selection,
+two venue layouts and their fame/credit unlocks have been added to the existing game;
+original songs and visual assets remain unchanged.
 
 ## Quick start / Käynnistä peli
 
