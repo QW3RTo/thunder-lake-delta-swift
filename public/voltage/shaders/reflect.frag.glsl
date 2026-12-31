@@ -92,7 +92,7 @@ void main(){
  float lum=max(outCol.r,max(outCol.g,outCol.b));
  if(lum>.01){
    float b=bayer4(ivec2(gl_FragCoord.xy));
-   outCol=max(vec3(0.),floor(outCol*26.+b+.5)/26.);
+   outCol=max(vec3(0.),floor(outCol*20.+b+.5)/20.);
  }
  color=vec4(outCol,1.);
 }

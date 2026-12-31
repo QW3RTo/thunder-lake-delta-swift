@@ -528,7 +528,9 @@ class HitFX{
       }
     }
     if(reduce)return;
-    // 2. Rotating shatter shards (dark obsidian core + glowing hot red/white bevel)
+    // 2. Rotating shatter shards (chunkier pixel blocks when pixelLook is active)
+    let pxAmt=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:55)/100));
+    let pxMode=pxAmt>=.15,pxStep=Math.max(2,Math.round(2+pxAmt*3.5));
     t.save();
     for(let o of this.shards){
       if(!o.a)continue;
@@ -536,8 +538,18 @@ class HitFX{
       if(o.t>=o.life){o.a=0;continue;}
       o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=grav*dt;o.rot+=o.vr*dt;
       let inv=1-o.t/o.life,sz=o.s*(.55+.45*inv);
-      t.save(),t.translate(o.x,o.y),t.rotate(o.rot),t.globalAlpha=R(inv*1.25);
       let pal=tapFxColors(o.fx,o.q,o.t*3+o.k);
+      if(pxMode){
+        let sx=Math.round(o.x/pxStep)*pxStep,sy=Math.round(o.y/pxStep)*pxStep;
+        let bsz=Math.max(pxStep,Math.round((sz*1.15)/pxStep)*pxStep);
+        t.globalAlpha=R(inv*1.25);
+        t.fillStyle=o.fx==="default"?(o.q===3?"#fff2d8":o.q===2?"#ff7e5c":"#ff3b28"):pal.rim;
+        t.fillRect(sx-bsz*.5-1,sy-bsz*.5-1,bsz+2,bsz+2);
+        t.fillStyle=o.fx==="default"?(o.q===3&&o.k===2?"#ff3824":"#190a0e"):pal.fill;
+        t.fillRect(sx-bsz*.5,sy-bsz*.5,bsz,bsz);
+        continue;
+      }
+      t.save(),t.translate(o.x,o.y),t.rotate(o.rot),t.globalAlpha=R(inv*1.25);
       t.beginPath();
       if(o.fx==="gold"){t.arc(0,0,sz*.68,0,U0*2);}
       else if(o.fx==="glitch"){t.rect(-sz*.65,-sz*.5,sz*1.3,sz);}
@@ -565,7 +577,16 @@ class HitFX{
       t.globalAlpha=inv*.95;
       let sp=tapFxColors(o.fx,o.q,o.t*4);t.strokeStyle=o.fx==="default"?(o.q===3?"#fff7d8":o.q===2?"#ffb266":"#ff4c2e"):(o.q===3?sp.sp1:sp.sp2);
       t.lineWidth=Ft(1.1,ph*.024*inv);
-      t.beginPath(),t.moveTo(px-o.vx*.018,py-o.vy*.018),t.lineTo(o.x,o.y),t.stroke();
+      if(pxMode){
+        let sq=Math.max(2,Math.round((2+pxAmt*3)*inv));
+        let sx=Math.round(o.x/pxStep)*pxStep,sy=Math.round(o.y/pxStep)*pxStep;
+        t.fillStyle=t.strokeStyle;
+        t.fillRect(sx,sy,sq,sq);
+        t.globalAlpha*=0.5;
+        t.fillRect(Math.round((px-o.vx*.014)/pxStep)*pxStep,Math.round((py-o.vy*.014)/pxStep)*pxStep,sq,sq);
+      }else{
+        t.beginPath(),t.moveTo(px-o.vx*.018,py-o.vy*.018),t.lineTo(o.x,o.y),t.stroke();
+      }
     }
     t.restore();
   }
@@ -889,6 +910,10 @@ var On=class{
   quality(e){
     this.low!==e&&(this.low=e,this.resize())
   }
+  setPixelLook(v){
+    v=Math.max(0,Math.min(100,Number(v)||0));
+    if(this.pixelLook!==v){this.pixelLook=v;this.resize();}
+  }
   strike(e,n=!1,q=0){
     this.scored[e]=n,this.glow[e]=performance.now();
     this.hitFx?.press(e,this.p,this.accent,H?.hitFlash??2,!!H?.reduce,this.tapFx);
@@ -908,13 +933,18 @@ var On=class{
     if(!n.width||!e.width)return;
     let{width:s,height:a}=e,o=matchMedia("(max-aspect-ratio:11/10)").matches;
     this.p=Ys(s,a,n.top-e.top,n.width,n.height,o);
+    let px=Math.max(0,Math.min(1,(typeof H!=="undefined"&&H.pixelLook!=null?H.pixelLook:this.pixelLook??55)/100));
     let i=Pt(devicePixelRatio||1,this.low?1.2:2,Math.sqrt(235e4/(s*a)));
-    let ps2Rig=Pt(this.low?.48:.72,620/s),ps2Back=Pt(this.low?.54:.76,720/s);
-    Je(this.rig,s,a*.62,ps2Rig),Je(this.back,s,a,ps2Back),Je(this.field,s,a,i),Je(this.static,s,a,i),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
+    let fieldScale=px>0?Pt(i,Ft(.46,1-px*.44)):i;
+    let ps2Rig=Pt(this.low?.48:.72,620/s)*(1-px*.46);
+    let ps2Back=Pt(this.low?.54:.76,720/s)*(1-px*.44);
+    Je(this.rig,s,a*.62,ps2Rig),Je(this.back,s,a,ps2Back),Je(this.field,s,a,fieldScale),Je(this.static,s,a,fieldScale),Je(this.edge,s,a,i),Aa(this.edge,s,a,o);
+    let smooth=px<.15;
+    for(let ctx of [this.rig,this.back,this.field,this.static,this.fallback])if(ctx)ctx.imageSmoothingEnabled=smooth;
     this.grain.resize(s,a,o);
-    this.pyro.resize(s,a,o,this.low);
-    let r=rt("fans");
-    r.width=o?380:640,r.height=o?192:220,Je(this.fallback,o?380:640,o?192:220),this.reset()
+    this.pyro.resize(s,a,o,this.low,px);
+    let r=rt("fans"),fw=Math.max(180,Math.round((o?380:640)*(1-px*.42))),fh=Math.max(96,Math.round((o?192:220)*(1-px*.42)));
+    r.width=fw,r.height=fh,Je(this.fallback,fw,fh),this.reset()
   }
   laneAt(e,n){
     let s=rt("stage").getBoundingClientRect();

@@ -23,7 +23,7 @@ float bayer4(ivec2 p){
 }
 vec3 quantPS2(vec3 c, ivec2 px){
  float d=bayer4(px);
- return floor(clamp(c,0.,1.)*28.+d+.5)/28.;
+ return floor(clamp(c,0.,1.)*20.+d+.5)/20.;
 }
 
 float flamePocketX(int i,bool tall){
